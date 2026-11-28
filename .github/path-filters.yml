@@ -6,6 +6,7 @@
 storybook:
   - .config.luau
   - .env.template
+  - .github/deploy-storybook/**
   - .github/path-filters.yml
   - .github/workflows/storybook.yml
   - .lute/**
