@@ -2,5 +2,5 @@ return {
 	bump = "patch",
 	category = "Internal",
 	kind = "ci",
-	summary = "Preview pull request stories on the pull request's Flipbook, with a link to compare against the release.",
+	summary = "Link pull request previews to a build of the pull request's Flipbook alongside the release.",
 }

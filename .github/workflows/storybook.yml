@@ -155,9 +155,13 @@ jobs:
           cli-version: 0.7.0
           comment: "false"
 
-      # The comment's buttons and QR code open the PR build's place. Its
-      # template adds a link to the release place, so a reviewer can tell
-      # whether a difference comes from this PR's Flipbook or from the Stories.
+      # The comment's buttons open the release place, so a reviewer sees the
+      # Stories as people using Flipbook will. Its template adds a link to the
+      # PR build's place, so a reviewer can also try this PR's Flipbook and
+      # tell whether a difference comes from the runtime or the Stories.
+      # flipbook-cli only knows one place, so the template builds the PR
+      # build's join link and QR code from that place's ID itself, using the
+      # same URLs as the CLI.
       # Lute and flipbook-cli come from the deploy-storybook action above. It
       # sets up Rokit, which installs the tools in rokit.toml, and adds
       # flipbook-cli.
@@ -168,29 +172,37 @@ jobs:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_STORYBOOK_PREVIEW_API_KEY }}
           UNIVERSE_ID: ${{ steps.ids.outputs.universe-id }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          release_place_id=$(lute run resolve-place-id "$UNIVERSE_ID" "$RELEASE_PLACE_NAME")
+          pr_build_place_id=$(lute run resolve-place-id "$UNIVERSE_ID" "$PR_BUILD_PLACE_NAME")
+          pr_build_url="https://www.roblox.com/games/start?placeId=$pr_build_place_id"
+          pr_build_qr_url="https://apis.flipbooklabs.com/storybook/qr/$pr_build_place_id.svg"
           template=$(cat <<EOF
-          These Stories run on the Flipbook this pull request builds.
+          ## Storybook Preview
+
+          Preview this PR's Story and storybook changes in Flipbook.
 
           {{launchButton}} {{experienceButton}}
 
-          To see them on the released Flipbook, [launch the release preview ↗](https://www.roblox.com/games/start?placeId=$release_place_id).
+          These open on the latest Flipbook release. To try them on the Flipbook this PR builds, [open the PR build ↗]($pr_build_url).
 
           <details>
-          <summary>📱 Preview on mobile</summary>
+          <summary>📱 Scan a QR code to preview on mobile</summary>
 
-          Scan to join the preview in the Roblox app.
-
-          <a href="{{launchUrl}}"><img src="{{qrCodeUrl}}" alt="QR code for the Storybook preview join link" width="160"></a>
+          | Latest release | This PR's Flipbook |
+          | :---: | :---: |
+          | <a href="{{launchUrl}}"><img src="{{qrCodeUrl}}" alt="QR code for the release preview" width="160"></a> | <a href="$pr_build_url"><img src="$pr_build_qr_url" alt="QR code for the PR build preview" width="160"></a> |
 
           </details>
+
+          <sub>Published from ${HEAD_SHA::7} in [run $GITHUB_RUN_NUMBER]($RUN_URL). Each push replaces this comment.</sub>
           EOF
           )
           flipbook-cli comment \
             --pr "$PR_NUMBER" \
             --universe-id "$UNIVERSE_ID" \
-            --place-name "$PR_BUILD_PLACE_NAME" \
+            --place-name "$RELEASE_PLACE_NAME" \
             --github-repository "$GITHUB_REPOSITORY" \
             --comment-template "$template"
