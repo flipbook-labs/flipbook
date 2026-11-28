@@ -183,7 +183,7 @@ jobs:
 
           Scan to join the preview in the Roblox app.
 
-          {{qrCodeMarkdown}}
+          <a href="{{launchUrl}}"><img src="{{qrCodeUrl}}" alt="QR code for the Storybook preview join link" width="160"></a>
 
           </details>
           EOF
