@@ -122,7 +122,7 @@ jobs:
 
       - name: Deploy main storybook
         if: github.event_name != 'pull_request_target'
-        uses: flipbook-labs/deploy-storybook@v0.4.1
+        uses: flipbook-labs/deploy-storybook@v0.5.1
         with:
           api-key: ${{ secrets.ROBLOX_STORYBOOK_PREVIEW_API_KEY }}
           universe-id: ${{ steps.ids.outputs.universe-id }}
@@ -134,7 +134,7 @@ jobs:
 
       - name: Deploy PR stories with the PR's Flipbook
         if: github.event_name == 'pull_request_target'
-        uses: flipbook-labs/deploy-storybook@v0.4.1
+        uses: flipbook-labs/deploy-storybook@v0.5.1
         with:
           api-key: ${{ secrets.ROBLOX_STORYBOOK_PREVIEW_API_KEY }}
           universe-id: ${{ steps.ids.outputs.universe-id }}
@@ -146,7 +146,7 @@ jobs:
 
       - name: Deploy PR stories with released Flipbook
         if: github.event_name == 'pull_request_target'
-        uses: flipbook-labs/deploy-storybook@v0.4.1
+        uses: flipbook-labs/deploy-storybook@v0.5.1
         with:
           api-key: ${{ secrets.ROBLOX_STORYBOOK_PREVIEW_API_KEY }}
           universe-id: ${{ steps.ids.outputs.universe-id }}
