@@ -1,3 +1,4 @@
+local Charm = require("@pkg/Charm")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
@@ -58,6 +59,35 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 		})
 		return if record and record.status == "Loaded" then record.problem else nil
 	end, { props.selectedStory.storyModule, props.selectedStory.storybook } :: { unknown })
+	--[[
+		A refresh asks Storyteller for the open Story again with a copy of its
+		Storybook. Storyteller counts a different Storybook table with the same
+		source as a new version of that Storybook, so it loads the Story again
+		with a new ModuleLoader. The Story and everything it requires run from
+		scratch, which recovers a Story whose cause of failure was fixed
+		somewhere Storyteller doesn't watch for edits.
+
+		The request is released right away. `useStory` holds its own request
+		for the same record, which keeps the record and the reload alive. Both
+		reach the same store for the reason given above.
+	]]
+	useEffect(
+		function()
+			return Charm.subscribe(flipbookStore.story.getRefreshCount, function()
+				local release = Storyteller.requestStoryModule({
+					storyModule = props.selectedStory.storyModule,
+					storybook = table.clone(props.selectedStory.storybook),
+					priority = "Interactive",
+				})
+				release()
+			end)
+		end,
+		{
+			flipbookStore,
+			props.selectedStory.storyModule,
+			props.selectedStory.storybook,
+		} :: { unknown }
+	)
 	local pluginStore = useSignalState(PluginStore.get)
 	local plugin = useSignalState(pluginStore.getPlugin)
 	local overlayGui = useOverlay()

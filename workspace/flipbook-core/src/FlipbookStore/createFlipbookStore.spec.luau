@@ -5,6 +5,7 @@ local AppMode = require("@root/Enums/AppMode")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local StorySelectionKind = require("@root/Storybook/StorySelectionKind")
 local createFlipbookStore = require("./createFlipbookStore")
+local createLoadedStorybook = require("@root/Storybook/createLoadedStorybook")
 local navigationEnums = require("@root/Navigation/enums")
 
 local expect = JestGlobals.expect
@@ -78,4 +79,57 @@ test("keeps the launch data it was created with", function()
 
 	expect(store.getLaunchData()).toBe(launchData)
 	expect(createStore().getLaunchData()).toBeUndefined()
+end)
+
+test("asks to rebuild every Storybook and reloads the open story when all Storybooks are refreshed", function()
+	local store = createStore()
+	store.openStory(Instance.new("ModuleScript"), nil)
+
+	store.refreshStorybooks()
+
+	local refresh = store.getStorybookRefresh()
+	assert(refresh ~= nil, "refreshing should request a rebuild")
+	expect(refresh.storybookModule).toBeUndefined()
+	expect(store.story.getRefreshCount()).toBe(1)
+end)
+
+test("reloads the open story when its own Storybook is refreshed", function()
+	local store = createStore()
+	local storybook = createLoadedStorybook()
+	store.openStory(Instance.new("ModuleScript"), storybook)
+
+	store.refreshStorybook(storybook.source)
+
+	local refresh = store.getStorybookRefresh()
+	assert(refresh ~= nil, "refreshing should request a rebuild")
+	expect(refresh.storybookModule).toBe(storybook.source)
+	expect(store.story.getRefreshCount()).toBe(1)
+end)
+
+test("leaves the open story alone when a different Storybook is refreshed", function()
+	local store = createStore()
+	local otherStorybookModule = Instance.new("ModuleScript")
+	store.openStory(Instance.new("ModuleScript"), createLoadedStorybook())
+
+	store.refreshStorybook(otherStorybookModule)
+
+	local refresh = store.getStorybookRefresh()
+	assert(refresh ~= nil, "refreshing should request a rebuild")
+	expect(refresh.storybookModule).toBe(otherStorybookModule)
+	expect(store.story.getRefreshCount()).toBe(0)
+end)
+
+test("makes a new request each time the same Storybook is refreshed", function()
+	local store = createStore()
+	local storybookModule = Instance.new("ModuleScript")
+	local requests = 0
+	local stop = Charm.subscribe(store.getStorybookRefresh, function()
+		requests += 1
+	end)
+
+	store.refreshStorybook(storybookModule)
+	store.refreshStorybook(storybookModule)
+	stop()
+
+	expect(requests).toBe(2)
 end)

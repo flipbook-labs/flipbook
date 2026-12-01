@@ -76,6 +76,19 @@ local function findNotice(): GuiObject?
 	return nil
 end
 
+local function hasTextContaining(text: string): boolean
+	for _, descendant in container:GetDescendants() do
+		-- The error can be syntax highlighted with rich text tags, which
+		-- `ContentText` leaves out.
+		if
+			(descendant:IsA("TextLabel") or descendant:IsA("TextBox")) and descendant.ContentText:find(text, 1, true)
+		then
+			return true
+		end
+	end
+	return false
+end
+
 local function waitUntil(predicate: () -> boolean)
 	local elapsed = 0
 	while not predicate() and elapsed < POLL_TIMEOUT_SECONDS do
@@ -86,7 +99,7 @@ local function waitUntil(predicate: () -> boolean)
 	end
 end
 
-local function renderStory(storyModule: ModuleScript)
+local function renderStory(storyModule: ModuleScript): createFlipbookStore.FlipbookStore
 	local plugin = MockPlugin.new()
 	local store = createFlipbookStore({
 		mode = AppMode.PluginWidget,
@@ -102,6 +115,8 @@ local function renderStory(storyModule: ModuleScript)
 			StoryView = e(StoryView),
 		}))
 	end)
+
+	return store
 end
 
 test("keeps the last working Story and shows the error when an edit fails to load", function()
@@ -134,4 +149,57 @@ test("keeps the last working Story and shows the error when an edit fails to loa
 	end)
 	expect(container:FindFirstChild("SecondVersion", true)).toBeDefined()
 	expect(findNotice()).toBeUndefined()
+end)
+
+test("loads the open Story again when it is refreshed", function()
+	local storyModule = Instance.new("ModuleScript")
+	storyModule.Name = "Refreshed.story"
+	storyModule.Source = createStorySource("Refreshed")
+	storyModule.Parent = container
+
+	local store = renderStory(storyModule)
+	waitUntil(function()
+		return container:FindFirstChild("Refreshed", true) ~= nil
+	end)
+	expect(storyModule:GetAttribute("Evaluations")).toBe(1)
+
+	act(function()
+		store.story.refreshStory()
+	end)
+	waitUntil(function()
+		return storyModule:GetAttribute("Evaluations") == 2
+	end)
+	expect(storyModule:GetAttribute("Evaluations")).toBe(2)
+	expect(container:FindFirstChild("Refreshed", true)).toBeDefined()
+end)
+
+test("recovers a Story that failed to load once it is refreshed", function()
+	--[[
+		The module fails while its `IsBroken` attribute is set. Clearing an
+		attribute doesn't change the module's Source, so Storyteller has no edit
+		to reload on, and only a refresh loads it again.
+	]]
+	local storyModule = Instance.new("ModuleScript")
+	storyModule.Name = "Recovering.story"
+	storyModule.Source = `if script:GetAttribute("IsBroken") then error("broken on purpose") end\n`
+		.. createStorySource("Recovered")
+	storyModule:SetAttribute("IsBroken", true)
+	storyModule.Parent = container
+
+	local store = renderStory(storyModule)
+	waitUntil(function()
+		return hasTextContaining("broken on purpose")
+	end)
+	expect(hasTextContaining("broken on purpose")).toBe(true)
+	expect(container:FindFirstChild("Recovered", true)).toBeUndefined()
+
+	storyModule:SetAttribute("IsBroken", nil)
+	act(function()
+		store.story.refreshStory()
+	end)
+	waitUntil(function()
+		return container:FindFirstChild("Recovered", true) ~= nil
+	end)
+	expect(container:FindFirstChild("Recovered", true)).toBeDefined()
+	expect(hasTextContaining("broken on purpose")).toBe(false)
 end)

@@ -4,9 +4,14 @@ local React = require("@pkg/React")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local StorybookTreeView = require("@root/Storybook/StorybookTreeView")
 
+local IconButton = Foundation.IconButton
+local IconName = Foundation.Enums.IconName
 local InputSize = Foundation.Enums.InputSize
+local PopoverAlign = Foundation.Enums.PopoverAlign
+local PopoverSide = Foundation.Enums.PopoverSide
 local ScrollView = Foundation.ScrollView
 local SearchInput = Foundation.SearchInput
+local Tooltip = Foundation.Tooltip
 local View = Foundation.View
 local withCommonProps = Foundation.Utility.withCommonProps
 
@@ -40,14 +45,32 @@ local function Sidebar(props: SidebarProps)
 		{
 			Search = e(View, {
 				LayoutOrder = 1,
-				tag = "auto-y padding-medium size-full-0",
+				tag = "align-y-center auto-y gap-small padding-medium row size-full-0",
 			}, {
-				SearchBar = e(SearchInput, {
-					onChanged = onSearchTermChanged,
-					placeholder = "Search...",
-					size = InputSize.Small,
-					text = searchTerm or "",
-					width = UDim.new(1, 0),
+				SearchBar = e(View, {
+					LayoutOrder = 1,
+					tag = "auto-y shrink size-full-0",
+				}, {
+					SearchInput = e(SearchInput, {
+						onChanged = onSearchTermChanged,
+						placeholder = "Search...",
+						size = InputSize.Small,
+						text = searchTerm or "",
+						width = UDim.new(1, 0),
+					}),
+				}),
+
+				Refresh = e(Tooltip, {
+					LayoutOrder = 2,
+					align = PopoverAlign.Center,
+					side = PopoverSide.Bottom,
+					title = "Refresh Storybooks",
+				}, {
+					Trigger = e(IconButton, {
+						icon = IconName.TwoArrowsSpinClockwise,
+						onActivated = flipbookStore.refreshStorybooks,
+						size = InputSize.Small,
+					}),
 				}),
 			}),
 

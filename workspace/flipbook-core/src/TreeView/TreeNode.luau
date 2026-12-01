@@ -107,6 +107,30 @@ local function TreeNode(props: TreeNodeProps)
 		function()
 			local items: { Foundation.MenuItem } = {}
 
+			if icon == Types.TreeNodeIcon.Storybook and instance and instance:IsA("ModuleScript") then
+				table.insert(items, {
+					id = "refresh-storybook",
+					text = "Refresh Storybook",
+					onActivated = function()
+						flipbookStore.refreshStorybook(instance)
+						setIsContextMenuOpen(false)
+					end,
+				})
+			end
+
+			-- Only the open Story can be refreshed, and the selected Story node
+			-- is the open one.
+			if icon == Types.TreeNodeIcon.Story and isSelected then
+				table.insert(items, {
+					id = "refresh-story",
+					text = "Refresh Story",
+					onActivated = function()
+						flipbookStore.story.refreshStory()
+						setIsContextMenuOpen(false)
+					end,
+				})
+			end
+
 			if icon == Types.TreeNodeIcon.Storybook then
 				table.insert(items, {
 					id = "pin",
@@ -151,7 +175,9 @@ local function TreeNode(props: TreeNodeProps)
 			return items
 		end,
 		{
+			flipbookStore,
 			isPinned,
+			isSelected,
 			icon,
 			instance,
 			nodeChildren,

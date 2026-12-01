@@ -199,6 +199,20 @@ local function Topbar(props: TopbarProps)
 							size = InputSize.Small,
 						}),
 					}),
+
+					Refresh = e(Tooltip, {
+						LayoutOrder = 4,
+						align = PopoverAlign.Center,
+						side = PopoverSide.Bottom,
+						title = "Refresh Story",
+					}, {
+						Trigger = e(IconButton, {
+							icon = IconName.ArrowRotateRight,
+							isDisabled = areStoryActionsDisabled,
+							onActivated = flipbookStore.story.refreshStory,
+							size = InputSize.Small,
+						}),
+					}),
 				}),
 
 				ViewsDivider = e(Divider, {

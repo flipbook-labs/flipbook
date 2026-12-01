@@ -36,6 +36,9 @@ export type StoryStore = {
 	openStory: (storyModule: ModuleScript?, storybook: LoadedStorybook?) -> (),
 	showUnavailableStorybook: (unavailableStorybook: UnavailableStorybook) -> (),
 
+	getRefreshCount: () -> number,
+	refreshStory: () -> (),
+
 	getActiveControlsStore: () -> StoryControlsStore?,
 	setActiveControlsStore: (store: StoryControlsStore?) -> (),
 
@@ -61,6 +64,7 @@ local function createStoryStore(options: Options): StoryStore
 	local getIsMountedInViewport, setIsMountedInViewport = Charm.signal(false)
 	local getStoryContainer, setStoryContainer = Charm.signal<<GuiBase2d?>>(nil)
 	local getZoom, setZoom = Charm.signal(0)
+	local getRefreshCount, setRefreshCount = Charm.signal(0)
 
 	local getSelectionKind = Charm.computed<<StorySelectionKind>>(function()
 		return getSelection().kind
@@ -124,6 +128,17 @@ local function createStoryStore(options: Options): StoryStore
 		end)
 	end
 
+	--[[
+		The Story view reloads the open Story each time this count goes up. The
+		count lives here so the topbar, the sidebar, and a Storybook refresh can
+		all ask for a reload without reaching into the Story view.
+	]]
+	local function refreshStory()
+		setRefreshCount(function(count)
+			return count + 1
+		end)
+	end
+
 	local function viewportPreview()
 		setIsMountedInViewport(function(isMounted)
 			return not isMounted
@@ -167,6 +182,9 @@ local function createStoryStore(options: Options): StoryStore
 		getUnavailableStorybook = getUnavailableStorybook,
 		openStory = openStory,
 		showUnavailableStorybook = showUnavailableStorybook,
+
+		getRefreshCount = getRefreshCount,
+		refreshStory = refreshStory,
 
 		getActiveControlsStore = getActiveControlsStore,
 		setActiveControlsStore = setActiveControlsStore,

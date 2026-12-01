@@ -1,3 +1,4 @@
+local Charm = require("@pkg/Charm")
 local Storyteller = require("@pkg/Storyteller")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
@@ -25,6 +26,17 @@ export type Options = {
 	telemetry: TelemetryClient?,
 }
 
+--[[
+	A request to rebuild the sidebar's tree from what Storyteller reports now.
+	Each request is a new table, so asking twice for the same Storybook still
+	rebuilds it twice.
+]]
+export type StorybookRefresh = {
+	-- The Storybook to rebuild. When nil, the whole tree is rebuilt, including
+	-- unavailable Storybooks and Stories that no Storybook covers.
+	storybookModule: ModuleScript?,
+}
+
 export type FlipbookStore = {
 	navigation: NavigationStore,
 	story: StoryStore,
@@ -32,6 +44,9 @@ export type FlipbookStore = {
 	getLaunchData: () -> LaunchData?,
 	openStory: (storyModule: ModuleScript?, storybook: LoadedStorybook?) -> (),
 	showUnavailableStorybook: (unavailableStorybook: UnavailableStorybook) -> (),
+	getStorybookRefresh: () -> StorybookRefresh?,
+	refreshStorybooks: () -> (),
+	refreshStorybook: (storybookModule: ModuleScript) -> (),
 }
 
 local function createFlipbookStore(options: Options): FlipbookStore
@@ -43,6 +58,8 @@ local function createFlipbookStore(options: Options): FlipbookStore
 		telemetry = telemetry,
 	})
 
+	local getStorybookRefresh, setStorybookRefresh = Charm.signal<<StorybookRefresh?>>(nil)
+
 	local function getLaunchData(): LaunchData?
 		return options.launchData
 	end
@@ -52,6 +69,22 @@ local function createFlipbookStore(options: Options): FlipbookStore
 		story.openStory(storyModule, storybook)
 	end
 
+	local function refreshStorybooks()
+		setStorybookRefresh({})
+		story.refreshStory()
+	end
+
+	local function refreshStorybook(storybookModule: ModuleScript)
+		setStorybookRefresh({
+			storybookModule = storybookModule,
+		})
+
+		local selectedStory = story.getSelectedStory()
+		if selectedStory and selectedStory.storybook.source == storybookModule then
+			story.refreshStory()
+		end
+	end
+
 	return {
 		navigation = navigation,
 		story = story,
@@ -59,6 +92,9 @@ local function createFlipbookStore(options: Options): FlipbookStore
 		getLaunchData = getLaunchData,
 		openStory = openStory,
 		showUnavailableStorybook = story.showUnavailableStorybook,
+		getStorybookRefresh = getStorybookRefresh,
+		refreshStorybooks = refreshStorybooks,
+		refreshStorybook = refreshStorybook,
 	}
 end
 
