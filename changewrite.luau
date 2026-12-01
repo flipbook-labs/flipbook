@@ -7,6 +7,7 @@ return {
 			{ file = "wally.toml" },
 			{ file = "pkg.luau", pattern = 'version%s*=%s*"([^"]+)"' },
 			{ file = "workspace/flipbook-core/rotriever.toml", pattern = 'version%s*=%s*"([^"]+)"' },
+			{ file = "wally.lock", pattern = 'name = "flipbook%-labs/flipbook"%s*version = "([^"]+)"' },
 		},
 	},
 	kind = {
