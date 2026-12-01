@@ -28,6 +28,14 @@ Useful flags:
 - `--filter <pattern>` runs only specs whose path matches.
 - `--build-only` and `--run-only` split the build from the cloud run, with `--place` naming the file in between.
 
+### Studio specs
+
+Specs that end in `.studio.spec.luau` drive Flipbook with real mouse and keyboard input, which only works in a real Studio, so the cloud run skips them. `lute run test --studio` runs them on your machine instead, and takes `--filter` too. It needs Roblox Studio installed and signed in, and no Open Cloud key.
+
+The run builds the dev plugin into Studio's Plugins folder, opens an empty place in a new Studio with `--task RunScript`, and calls the dev plugin's `FlipbookTestGateway` to run Jest. Studio quits when the specs finish, or is killed after five minutes. The specs render into a `FlipbookTests` plugin widget and click with `clickAsync` from `workspace/test-runner/src/studio`, which waits for its target to be laid out first.
+
+Only macOS has been tried. The Windows path finds Studio under `%LOCALAPPDATA%\Roblox\Versions` but hasn't been run.
+
 In Flipbook, `lute run check` runs the path a fork author has without a key: `changewrite check`, `lute setup`, lint, analyze, and a dev plugin build to a temporary file. Use it as the default local check for a contribution.
 
 ### When the key is missing
@@ -71,7 +79,8 @@ Tests also cannot see visual changes. Jest renders to Instances, not pixels, so 
 
 ```sh
 ls .lute/install.luau .lute/build.luau .lute/test.luau .lute/lint.luau .lute/analyze.luau .lute/check.luau
-grep -n -E "build-only|run-only" .lute/test.luau
+grep -n -E "build-only|run-only|\"studio\"" .lute/test.luau
+grep -n "studio" workspace/test-runner/src/jest.config.luau
 grep -n ROBLOX_API_KEY .env.template
 git grep -n FIXME -- workspace/flipbook-core/src/createFlipbookApp.luau
 ```
