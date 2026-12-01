@@ -36,10 +36,9 @@ Install [Rokit](https://github.com/rojo-rbx/rokit/), then run these commands fro
 ```sh
 rokit install
 lute run install
-cp .env.template .env
 ```
 
-The checked-in `.env.template` values are enough for builds, linting, and static analysis. Keep `.env` local and never commit credentials.
+The install creates a local `.env` from `.env.template` if you don't have one. The template's values are enough for builds, linting, and static analysis. Keep `.env` local and never commit credentials.
 
 > [!tip]
 > In Visual Studio Code, press `Ctrl+Shift+B` on Windows or `Cmd+Shift+B` on macOS to run the included plugin build task.
@@ -96,7 +95,7 @@ lute run build --output Flipbook.rbxm
 
 ## Run Cloud Tests Locally
 
-Local cloud tests are optional. They require an Open Cloud API key and test universe that you control, with the corresponding values configured in your local `.env` file:
+Local cloud tests are optional, since CI runs them on every pull request. Running them yourself takes an Open Cloud API key with Luau Execution access to a test place you control. Set `ROBLOX_API_KEY`, `ROBLOX_UNIT_TESTING_PLACE_ID`, and `ROBLOX_UNIT_TESTING_UNIVERSE_ID` in your local `.env`, replacing the template's IDs, which belong to Flipbook Labs:
 
 ```sh
 lute run test

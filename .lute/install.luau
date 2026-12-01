@@ -219,8 +219,22 @@ do
 		end
 	end
 
+	-- The template's values are enough to build, lint, and analyze, so a fresh
+	-- checkout gets them without a manual copy. An existing `.env` is left
+	-- alone because it may hold someone's own keys.
+	local function createEnvFile()
+		local envPath = path.join(project.REPO_PATH, ".env")
+		if fs.exists(envPath) then
+			return
+		end
+		local template = fs.readFileToString(path.join(project.REPO_PATH, ".env.template"))
+		fs.writeStringToFile(envPath, template)
+		print("Created .env from .env.template")
+	end
+
 	run("lute", { "setup" })
 
+	createEnvFile()
 	installObsidianPlugin()
 	installRobloxPackages()
 	patchFoundationMainGui()
