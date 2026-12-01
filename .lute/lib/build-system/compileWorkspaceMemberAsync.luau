@@ -39,24 +39,24 @@ local function compileWorkspaceMemberAsync(memberPath: path.Pathlike, context: B
 		end,
 	})
 
+	--[[
+		Every channel compiles this member into the same build folder, so a dev
+		or beta build leaves spec and story files there for prod to remove.
+		runBuildGroupAsync skips a step when its paths hash the same as on the
+		previous prod build. The folder can hash the same while still holding
+		those files, so the removal runs on every prod build instead.
+	]]
 	if context.channel == types.Channel.Prod then
-		runBuildGroupAsync({
-			name = `✂️ prune {relativeMemberPath}`,
-			paths = { memberBuildPath },
-			context = context,
-			step = function()
-				for _, pattern in project.PROD_CONFIG.prunedFiles do
-					run("find", {
-						memberBuildPath,
-						"-type",
-						"f",
-						"-name",
-						`"{pattern}"`,
-						"-delete",
-					})
-				end
-			end,
-		})
+		for _, pattern in project.PROD_CONFIG.prunedFiles do
+			run("find", {
+				memberBuildPath,
+				"-type",
+				"f",
+				"-name",
+				`"{pattern}"`,
+				"-delete",
+			})
+		end
 	end
 
 	local dest = path.join(context.dest, relativeMemberPath)
