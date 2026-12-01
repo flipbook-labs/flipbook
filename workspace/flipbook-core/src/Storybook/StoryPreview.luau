@@ -6,6 +6,7 @@ local ReactCharm = require("@pkg/ReactCharm")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Storyteller = require("@pkg/Storyteller")
 
+local ErrorBoundary = require("@root/Common/ErrorBoundary")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local StoryError = require("@root/Storybook/StoryError")
 local types = require("@root/Storybook/types")
@@ -43,18 +44,35 @@ local function StoryPreview(props: Props): React.Node
 		})
 	end
 
+	--[[
+		Storyteller reports most Story errors through `onError`, but an error
+		that escapes the Story would otherwise unmount all of Flipbook. The
+		boundary shows it like any other Story error, and clears once a
+		different Story is selected.
+	]]
+	local storyContainer = e(ErrorBoundary, {
+		resetKey = props.story,
+		fallback = function(problem: string)
+			return e(StoryError, {
+				errorMessage = problem,
+			})
+		end,
+	}, {
+		StoryContainer = e(Storyteller.StoryContainer, {
+			story = props.story,
+			controls = controls,
+			extraProps = props.extraProps,
+			onError = setErr,
+		}),
+	})
+
 	if isMountedInViewport then
 		return ReactRoblox.createPortal({
 			Story = e("ScreenGui", {
 				ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 				ref = flipbookStore.story.setStoryContainer,
 			}, {
-				StoryContainer = e(Storyteller.StoryContainer, {
-					story = props.story,
-					controls = controls,
-					extraProps = props.extraProps,
-					onError = setErr,
-				}),
+				StoryContainer = storyContainer,
 			}),
 		}, CoreGui)
 	end
@@ -76,13 +94,20 @@ local function StoryPreview(props: Props): React.Node
 			Scale = 1 + zoom,
 		}),
 
-		StoryContainer = e(Storyteller.StoryContainer, {
-			story = props.story,
-			controls = controls,
-			extraProps = props.extraProps,
-			onError = setErr,
-		}),
+		StoryContainer = storyContainer,
 	})
 end
 
-return StoryPreview
+--[[
+	Memoized so the preview renders again only when its own props change. The
+	Story view around it renders again for other reasons, such as the problem
+	notice appearing or clearing while someone edits a Story that fails to
+	load.
+
+	That matters because Storyteller's StoryContainer updates the Story the
+	first time it renders again after mounting, even when nothing changed.
+	Most renderers update in place. The manual renderer, used for Stories
+	that are a function or an Instance, updates by tearing the Story down and
+	running it again, so the Story would lose whatever state it had.
+]]
+return React.memo(StoryPreview)
