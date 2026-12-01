@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.8.0
+
+Features 1 · Fixes 1 · Internal 3
+
+### Features
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-preview-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-preview-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-preview-light.png" alt="Preview" height="18" align="texttop" /></picture> When an edit to a Story fails to load, keep showing the last version that loaded, with the error over the preview. ([#734](https://github.com/flipbook-labs/flipbook/pull/734))
+
+### Fixes
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-preview-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-preview-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-preview-light.png" alt="Preview" height="18" align="texttop" /></picture> Show a Story's error in its preview instead of closing Flipbook, and offer to reload Flipbook if something else goes wrong. ([#733](https://github.com/flipbook-labs/flipbook/pull/733))
+
+### Internal
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.png" alt="Contributing" height="18" align="texttop" /></picture> Describe how to overlay local Storyteller and ModuleLoader builds into a Flipbook worktree. ([#747](https://github.com/flipbook-labs/flipbook/pull/747))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.png" alt="CI" height="18" align="texttop" /></picture> Link pull request previews to a build of the pull request's Flipbook alongside the release. ([#638](https://github.com/flipbook-labs/flipbook/pull/638))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.png" alt="CI" height="18" align="texttop" /></picture> Fix pull request Storybook previews, which failed when deploying to the second place. ([#751](https://github.com/flipbook-labs/flipbook/pull/751))
+
 ## v2.7.0
 
 Features 2 · Changes 2 · Fixes 2 · Dependencies 1 · Internal 8
