@@ -40,6 +40,6 @@ Install [Rokit](https://github.com/rojo-rbx/rokit/) before running the setup com
 
 Fork pull requests run builds without secrets. Cloud tests and storybook preview publishing consume those build artifacts on separate protected runners and may wait for a maintainer to approve them. You do not need a Flipbook Labs Open Cloud key for this process.
 
-Screenshots of visible changes help reviewers, but a maintainer can capture them if you can't. An automated reviewer, Greptile, also comments on each pull request. Address the comments that make sense and reply to the ones that don't. Maintainers handle approvals and merging.
+If your change affects what people see, add screenshots from Studio to the pull request. An automated reviewer, Greptile, also comments on each pull request. Address the comments that make sense and reply to the ones that don't. Maintainers handle approvals and merging.
 
 See the [full onboarding guide](docs/obsidian-vault/contributing/onboarding.md) for build options, local cloud testing, and using Flipbook to develop Flipbook.

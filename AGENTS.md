@@ -17,7 +17,7 @@ All three repos (`flipbook`, `storyteller`, `module-loader`) use the same toolch
 Anyone can contribute to Flipbook with Rokit and Roblox Studio alone. No step in this repository needs a Flipbook Labs key, account, or service. When a step calls for something the person you're working with doesn't have, skip it, carry on, and say in the pull request what was skipped. Don't ask them for credentials or block the change waiting on access. CI and the maintainers fill the gaps:
 
 - **Unit tests** run in Roblox's cloud with an Open Cloud key. CI runs them on every pull request, so open a draft PR rather than asking for a key. `lute run check` is the local check, and it needs no key.
-- **Screenshots** for visible changes are welcome when Studio MCP is available. Without it, describe what changed and a maintainer will capture them before merging.
+- **Screenshots** of visible changes go in the PR. With Studio MCP, an agent can capture them. Without it, ask the person to take them in Studio and drag them into the PR.
 - **Greptile reviews and approvals** happen on the pull request. Address Greptile's findings that make sense, and leave merge requirements to the maintainers.
 - **Releases, telemetry, and publishing** are maintainer work. Their secrets, such as 1Password or PostHog, aren't needed for anything else.
 
@@ -204,7 +204,7 @@ Flipbook's own design contracts and runbooks live in [`.claude/skills/`](.claude
 
 Before preparing, reviewing, or merging a pull request, read [.github/MERGE_POLICY.md](.github/MERGE_POLICY.md). When the change touches releases, workflows, telemetry, or dependencies, also read the [`release`](.claude/skills/release/SKILL.md) skill. Ownership is inferred from changed files. Mixed application and engine changes require application review. Workspace release manifests are an explicit engine-owned exception; every other path outside the application domain, including repository-stewardship files, also belongs to `@flipbook-labs/flipbook-engine`.
 
-Preserve `.github/pull_request_template.md` instead of replacing it with an agent-authored structure. For user-visible changes, attach screenshots or video that let the application reviewer evaluate the result, as the [`story-screenshots`](.claude/skills/story-screenshots/SKILL.md) skill describes. That skill needs Studio MCP. Without it, describe the visible change in the PR instead.
+Preserve `.github/pull_request_template.md` instead of replacing it with an agent-authored structure. For user-visible changes, attach screenshots or video that let the application reviewer evaluate the result, as the [`story-screenshots`](.claude/skills/story-screenshots/SKILL.md) skill describes. That skill needs Studio MCP. Without it, the person you're working with can take the screenshots in Studio.
 
 Greptile must treat this file, `.github/MERGE_POLICY.md`, and the relevant skills as authoritative repository guidance. The repositories listed in `.greptile/config.json` provide shared conventions and cross-repository implementation context. Keep `.greptile/files.json` limited to stable initial context, then follow this index and the changed code into specialized skills. When sources conflict, prefer this repository and then the shared skills. Assess implementation safety independently from merge authorization: a change requiring human application approval is not inherently lower quality.
 

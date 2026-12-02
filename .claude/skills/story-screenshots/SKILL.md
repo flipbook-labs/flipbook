@@ -7,7 +7,7 @@ description: "Capture screenshots of Flipbook Stories in Roblox Studio and attac
 
 A reviewer of a visible change needs to see the result, so a pull request that changes what people see in Flipbook carries screenshots or video in its body. Greptile's `visual-evidence` rule flags one that doesn't. This skill covers what to capture, how to save it from Studio, and how to get it into the pull request.
 
-Capturing needs Studio MCP, and attaching needs a browser signed in to GitHub. When either isn't available, describe the visible change in the PR's Visuals section, or save the images locally and tell the person you're working with to drag them into the PR. A maintainer can also capture them from the PR's Storybook preview.
+Capturing needs Studio MCP, and attaching needs a browser signed in to GitHub. When either isn't available, tell the person you're working with which Stories and states to capture, and have them take the screenshots in Studio and drag them into the PR.
 
 ## What to capture
 
