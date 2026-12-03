@@ -331,7 +331,7 @@ local function renderSizeReport(report: Report, baseReport: Report?, options: Op
 	-- stays closed until a reviewer opens it.
 	add("")
 	add("<details>")
-	add("<summary>📊 <b>Charts of the prod plugin</b> · over time, and what it's made of</summary>")
+	add("<summary>📊 <b>Prod charts</b></summary>")
 	add("")
 	add("#### 📈 Prod plugin over time")
 	add("")
@@ -407,7 +407,7 @@ local function renderSizeReport(report: Report, baseReport: Report?, options: Op
 
 	add("")
 	add("<details>")
-	add(`<summary>🔬 <b>Every part in every channel</b> · {pluralize(#report.parts, "part")}</summary>`)
+	add("<summary>🔬 <b>Breakdown by channel</b></summary>")
 	add("")
 	add("A part that changed from `main` shows by how much. A dash means the channel leaves that part out.")
 	add("")
