@@ -12,16 +12,11 @@ All three repos (`flipbook`, `storyteller`, `module-loader`) use the same toolch
 
 ---
 
-## Contributing Without Maintainer Access
+## Contribution Workflow
 
-Anyone can contribute to Flipbook with Rokit and Roblox Studio alone. No step in this repository needs a Flipbook Labs key, account, or service. When a step calls for something the person you're working with doesn't have, skip it, carry on, and say in the pull request what was skipped. Don't ask them for credentials or block the change waiting on access. CI and the maintainers fill the gaps:
+Every change follows the same path: `lute run install`, make the change, `lute run check`, then a draft pull request. CI runs the unit tests on the pull request, and Greptile reviews it there.
 
-- **Unit tests** run in Roblox's cloud with an Open Cloud key. CI runs them on every pull request, so open a draft PR rather than asking for a key. `lute run check` is the local check, and it needs no key.
-- **Screenshots** of visible changes go in the PR. With Studio MCP, an agent can capture them. Without it, ask the person to take them in Studio and drag them into the PR.
-- **Greptile reviews and approvals** happen on the pull request. Address Greptile's findings that make sense, and leave merge requirements to the maintainers.
-- **Releases, telemetry, and publishing** are maintainer work. Their secrets, such as 1Password or PostHog, aren't needed for anything else.
-
-If `lute run install` fails, keep going with the skills in `.claude/skills/` and mention the failure in the PR.
+When a step needs a tool or account the person you're working with doesn't have, skip it, keep going, and say in the pull request what didn't run. Don't ask them for credentials or wait on access. For screenshots of a visible change without Studio MCP, ask the person to take them in Studio and drag them into the PR. If `lute run install` fails, keep going with the skills in `.claude/skills/` and mention the failure in the PR.
 
 ---
 
@@ -213,7 +208,7 @@ Greptile findings must be evaluated rather than accepted mechanically. Fix valid
 ### Flipbook skills
 
 - [`architecture`](.claude/skills/architecture/SKILL.md): the contracts the code does not make obvious. Pluginlike and embedding, the Flipbook to Storyteller to ModuleLoader layering, why state lives in Charm, reload behavior, plugin versus embedded limits, and the community-first policy for the internal build, telemetry, and claims about other tools. Use when changing embedding or bootstrap code, story loading, stores, telemetry, or the internal build.
-- [`dev-env`](.claude/skills/dev-env/SKILL.md): set up, repair, and validate the environment. Installs, `.env`, `lute run check`, unit tests (which run in CI, so no Open Cloud key is needed), testing local Storyteller or ModuleLoader changes in Flipbook, StudioPlugins, and what counts as evidence for a fix. Use when setting up, running checks, when tests cannot run, or when testing a dependency change in Flipbook.
+- [`dev-env`](.claude/skills/dev-env/SKILL.md): set up, repair, and validate the environment. Installs, `.env`, `lute run check`, where unit tests run, testing local Storyteller or ModuleLoader changes in Flipbook, StudioPlugins, and what counts as evidence for a fix. Use when setting up, running checks, when tests cannot run, or when testing a dependency change in Flipbook.
 - [`release`](.claude/skills/release/SKILL.md): how releases happen and what an agent must not do in them. Channels and assets, CI environments and secrets, storybook previews, PostHog release reporting, and the rules for telemetry, community parity, and dependency bumps. Use when a change touches releases, publishing, workflows, telemetry, or dependencies.
 - [`story-screenshots`](.claude/skills/story-screenshots/SKILL.md): capture screenshots of Stories in Studio and attach them to a pull request. Use when a pull request changes what people see in Flipbook, or Greptile's visual-evidence rule flags one.
 - [`troubleshooting`](.claude/skills/troubleshooting/SKILL.md): non-obvious runtime and build failures, past incidents not to repeat, and measurement techniques. Use when the plugin is stale, an injected global is wrong, tests wait on a fork PR, a Windows or Rotriever build breaks, or you need evidence for a build or re-render fix.

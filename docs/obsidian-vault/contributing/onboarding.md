@@ -53,15 +53,13 @@ Run the repository checks before opening or updating a pull request:
 lute run check
 ```
 
-This command verifies the branch has a change entry, sets up local type definitions, checks formatting and static analysis, and produces a development plugin build. It does not require an Open Cloud API key.
+This command verifies the branch has a change entry, sets up local type definitions, checks formatting and static analysis, and produces a development plugin build.
 
 ## Open a Pull Request
 
 Push your branch to your fork, then open a pull request against `flipbook-labs/flipbook:main`.
 
-GitHub runs fork code in jobs that have no repository secrets and only read access. Cloud tests and Storybook preview publishing consume the resulting build artifacts on separate protected runners. Those protected jobs may wait for a maintainer to review the contribution and approve them.
-
-You do not need to request a Flipbook Labs Open Cloud key. If GitHub shows a first-time contributor approval banner or a protected job is waiting, no action is required from you.
+CI builds the pull request, runs the unit tests, and publishes a Storybook preview. On a fork, those jobs wait for a maintainer to approve them, so a waiting job or a first-time contributor banner needs nothing from you.
 
 ## Building
 
@@ -93,15 +91,15 @@ Pass `--output` to choose where Flipbook writes the model. For example, this com
 lute run build --output Flipbook.rbxm
 ```
 
-## Run Cloud Tests Locally
+## Unit Tests
 
-Local cloud tests are optional, since CI runs them on every pull request. Running them yourself takes an Open Cloud API key with Luau Execution access to a test place you control. Set `ROBLOX_API_KEY`, `ROBLOX_UNIT_TESTING_PLACE_ID`, and `ROBLOX_UNIT_TESTING_UNIVERSE_ID` in your local `.env`, replacing the template's IDs, which belong to Flipbook Labs:
+Flipbook uses Roblox's Jest port for unit tests, in `.spec.luau` modules next to the code they test. Existing specs show the expected patterns. The tests run in Roblox's cloud, and CI runs them on every pull request.
+
+To run them from your own machine, you need an Open Cloud API key with Luau Execution access to a test place you control. Set `ROBLOX_API_KEY`, `ROBLOX_UNIT_TESTING_PLACE_ID`, and `ROBLOX_UNIT_TESTING_UNIVERSE_ID` in your local `.env`, replacing the template's IDs, which belong to Flipbook Labs. Then run:
 
 ```sh
 lute run test
 ```
-
-Flipbook uses Roblox's Jest port for unit tests. Existing `.spec.luau` modules show the expected patterns.
 
 ## Using Flipbook to Develop Flipbook
 

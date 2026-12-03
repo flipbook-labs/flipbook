@@ -1,6 +1,6 @@
 # Contributing to Flipbook
 
-Thanks for helping improve Flipbook. You can prepare a pull request without access to any Flipbook Labs secrets.
+Thanks for helping improve Flipbook.
 
 ## Quick start
 
@@ -38,8 +38,8 @@ Install [Rokit](https://github.com/rojo-rbx/rokit/) before running the setup com
 
 6. Push your branch to your fork and open a pull request against `flipbook-labs/flipbook:main`.
 
-Fork pull requests run builds without secrets. Cloud tests and storybook preview publishing consume those build artifacts on separate protected runners and may wait for a maintainer to approve them. You do not need a Flipbook Labs Open Cloud key for this process.
+CI builds your pull request, runs the unit tests, and publishes a Storybook preview. On a fork, those jobs wait for a maintainer to approve them.
 
 If your change affects what people see, add screenshots from Studio to the pull request. An automated reviewer, Greptile, also comments on each pull request. Address the comments that make sense and reply to the ones that don't. Maintainers handle approvals and merging.
 
-See the [full onboarding guide](docs/obsidian-vault/contributing/onboarding.md) for build options, local cloud testing, and using Flipbook to develop Flipbook.
+See the [full onboarding guide](docs/obsidian-vault/contributing/onboarding.md) for build options, unit tests, and using Flipbook to develop Flipbook.

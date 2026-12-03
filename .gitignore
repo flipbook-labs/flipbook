@@ -26,3 +26,6 @@ __pycache__
 
 # Dependencies vendored by `lute run install`
 /.lpm/
+
+# Claude Code writes per-machine settings here
+.claude/settings.local.json

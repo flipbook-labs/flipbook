@@ -1,6 +1,6 @@
 ---
 name: dev-env
-description: "Set up, repair, and validate the Flipbook, Storyteller, and ModuleLoader development environment. Covers dependency installs, .env, the local `lute run check`, unit tests (which run in CI, so no key is needed to contribute), testing local Storyteller or ModuleLoader changes inside Flipbook with the try-in scripts, verifying through StudioPlugins, and what counts as evidence that a fix works. Use when: first-time setup, tooling or packages look stale, running checks, tests cannot run, testing a Storyteller or ModuleLoader change in Flipbook, or deciding whether you have proven a fix."
+description: "Set up, repair, and validate the Flipbook, Storyteller, and ModuleLoader development environment. Covers dependency installs, .env, the local `lute run check`, unit tests in CI and locally, testing local Storyteller or ModuleLoader changes inside Flipbook with the try-in scripts, verifying through StudioPlugins, and what counts as evidence that a fix works. Use when: first-time setup, tooling or packages look stale, running checks, tests cannot run, testing a Storyteller or ModuleLoader change in Flipbook, or deciding whether you have proven a fix."
 ---
 
 # Dev Environment
@@ -19,15 +19,13 @@ If `lute run` reports unresolved imports, rerun `lute run install`. It vendors t
 
 ## Checks
 
-In Flipbook, `lute run check` is the local check for every change. It runs `changewrite check`, `lute setup`, lint, analyze, the `.lute` script specs, and a dev plugin build to a temporary file. It needs no keys or accounts. In Storyteller and ModuleLoader, run `lute run lint` and `lute run analyze`. If analyze reports missing sourcemap or alias errors, rerun the install first.
+In Flipbook, `lute run check` is the local check for every change. It runs `changewrite check`, `lute setup`, lint, analyze, the `.lute` script specs, and a dev plugin build to a temporary file. In Storyteller and ModuleLoader, run `lute run lint` and `lute run analyze`. If analyze reports missing sourcemap or alias errors, rerun the install first.
 
-### Unit tests run in CI
+### Unit tests
 
-The Jest unit tests run in Roblox's cloud, not on your machine, so running them needs an Open Cloud API key. Nobody needs a key to contribute. Open a draft pull request and CI runs the tests with its own key. Same-repository PRs start them right away, and fork PRs wait for a maintainer to approve the run.
+The Jest unit tests run in Roblox's cloud. CI runs them on every pull request, so push to a draft PR to get results. Same-repository PRs start them right away, and fork PRs wait for a maintainer to approve the run. Read the `tests` job's log with `gh pr checks` and `gh run view --log-failed`.
 
-Never ask the person you're working with for an Open Cloud key, and never stop work for lack of one. If `ROBLOX_API_KEY` is empty in `.env`, skip `lute run test`, run `lute run check`, and push to a draft PR to get test results. Read the `tests` job's log from there, for example with `gh pr checks` and `gh run view --log-failed`. When you write the PR, say the tests ran in CI rather than locally.
-
-If `ROBLOX_API_KEY` is already set, `lute run test` builds a dev plugin, packs a test place, and runs Jest through Rocale. It's faster than a CI round trip while iterating. Useful flags:
+`lute run test` runs them from your machine when `ROBLOX_API_KEY` is set in `.env`, which saves a CI round trip while iterating. It builds a dev plugin, packs a test place, and runs Jest through Rocale. Useful flags:
 
 - `--filter <pattern>` runs only specs whose path matches.
 - `--build-only` and `--run-only` split the build from the cloud run, with `--place` naming the file in between.

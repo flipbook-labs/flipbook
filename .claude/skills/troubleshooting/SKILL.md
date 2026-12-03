@@ -25,7 +25,7 @@ Flipbook's root `AGENTS.md` covers the commands and the Charm workaround. This s
 
 **Jest suites fail to load in the cloud with a "MainGui not found" assertion.** Foundation modules create instances at require time and expect `getMainGui` to return something. Headless Rocale sessions have no GUI. `.lute/install.luau` patches this (grep `patchFoundationMainGui`). If a Foundation upgrade brings back the failure, the patch no longer matches. Do not add more patches (see the history entry below).
 
-**Tests never start on a fork PR.** `.github/workflows/strict.yml` runs the `tests` job in the `luau-execution-gated` environment for fork PRs, which waits for a maintainer approval. Same-repo PRs use `luau-execution`. Locally, `lute run test` needs `ROBLOX_API_KEY` and always does a clean dev build first, so `--filter` also rebuilds. Without a key, rely on the CI run; see the `dev-env` skill.
+**Tests never start on a fork PR.** `.github/workflows/strict.yml` runs the `tests` job in the `luau-execution-gated` environment for fork PRs, which waits for a maintainer approval. Same-repo PRs use `luau-execution`. Locally, `lute run test` needs `ROBLOX_API_KEY` and always does a clean dev build first, so `--filter` also rebuilds.
 
 **A new build channel fails to deploy.** Channels map to asset names in `creator-store.luau` at the repo root, which defines only `Prod`, `Dev`, and `Smoketest`. The beta channel reuses the `Dev` asset through `ASSET_NAMES_BY_CHANNEL` in the same file. A channel without an entry there fails at publish time, not at build time (#596, `0d045ce9`).
 
