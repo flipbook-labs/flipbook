@@ -59,7 +59,7 @@ This command verifies the branch has a change entry, sets up local type definiti
 
 Push your branch to your fork, then open a pull request against `flipbook-labs/flipbook:main`.
 
-CI builds the pull request, runs the unit tests, and publishes a Storybook preview. On a fork, those jobs wait for a maintainer to approve them, so a waiting job or a first-time contributor banner needs nothing from you.
+CI builds the pull request and runs the unit tests. When the change touches the plugin or its Stories, CI also publishes a Storybook preview. On a fork, those jobs wait for a maintainer to approve them, so a waiting job or a first-time contributor banner needs nothing from you.
 
 ## Building
 

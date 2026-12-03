@@ -38,7 +38,7 @@ Install [Rokit](https://github.com/rojo-rbx/rokit/) before running the setup com
 
 6. Push your branch to your fork and open a pull request against `flipbook-labs/flipbook:main`.
 
-CI builds your pull request, runs the unit tests, and publishes a Storybook preview. On a fork, those jobs wait for a maintainer to approve them.
+CI builds your pull request and runs the unit tests. When the change touches the plugin or its Stories, CI also publishes a Storybook preview. On a fork, those jobs wait for a maintainer to approve them.
 
 If your change affects what people see, add screenshots from Studio to the pull request. An automated reviewer, Greptile, also comments on each pull request. Address the comments that make sense and reply to the ones that don't. Maintainers handle approvals and merging.
 
