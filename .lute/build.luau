@@ -1,5 +1,4 @@
 local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.13.1")
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
 local fs = require("@std/fs")
 local path = require("@std/path")
 local pp = require("@lpm/batteries@v1.0.1-nightly.20261115/pp")
@@ -9,6 +8,7 @@ local toml = require("@lpm/batteries@v1.0.1-nightly.20261115/toml")
 
 local buildSystem = require("@scripts/lib/build-system")
 local getStudioPluginsPath = require("@scripts/lib/getStudioPluginsPath")
+local parseBuildArgs = require("@scripts/lib/parseBuildArgs")
 local project = require("@repo/project")
 local rojoBuild = require("@scripts/lib/rojoBuild")
 
@@ -22,64 +22,11 @@ type BuildContext = buildSystem.BuildContext
 
 FlipbookBatteries.dotenv()
 
-local args = cli.parser()
-
-args:add("script", "positional", {
-	help = "Path to the script being run. Provided automatically by Lute",
-})
-args:add("subcommand", "positional", {
-	help = `Can be "plugin", "workspace", or "storybook"`,
-	default = "plugin",
-})
-
-args:add("channel", "option", {
-	help = "Channel to build for",
-	aliases = { "c" },
-	default = "prod",
-})
-args:add("target", "option", {
-	help = "Target to build for",
-	aliases = { "t" },
-	default = "roblox",
-})
-args:add("output", "option", {
-	help = "Full path to the rbxm file to build",
-	aliases = { "o" },
-	default = tostring(path.join(getStudioPluginsPath(), project.PLUGIN_FILENAME)),
-})
-args:add("watch", "flag", {
-	help = "Watch for changes and recompile automatically",
-	aliases = { "w" },
-})
-args:add("skip-reload", "flag", {
-	help = "Skip reloading the plugin in Roblox Studio",
-})
-args:add("clean", "flag", {
-	help = "Performs a full rebuild of the project",
-})
-
-args:parse({ ... })
-
-local subcommand = args:get("subcommand")
-assert(
-	subcommand == "plugin" or subcommand == "workspace" or subcommand == "storybook",
-	`bad value for subcommand (must be one of "plugin", "workspace", or "storybook", got "{subcommand}")`
-)
-
-local channel = args:get("channel")
-assert(
-	channel == "dev" or channel == "beta" or channel == "prod",
-	`bad value for channel (must be one of "dev", "beta", or "prod", got "{channel}")`
-)
-
-local target = args:get("target")
-assert(
-	target == "roblox" or target == "rotriever",
-	`bad value for target (must be one of "roblox" or "rotriever", got "{target}")`
-)
-
-local output = args:get("output")
-assert(typeof(output) == "string", `bad value for output (string expected, got {typeof(output)})`)
+local buildArgs = parseBuildArgs({ ... }, tostring(path.join(getStudioPluginsPath(), project.PLUGIN_FILENAME)))
+local subcommand = buildArgs.subcommand
+local channel = buildArgs.channel
+local target = buildArgs.target
+local output = buildArgs.output
 
 local function readWallyManifestAsync()
 	return toml.deserialize(fs.readFileToString(WALLY_MANIFEST_PATH))
@@ -106,7 +53,7 @@ end
 local context: BuildContext = {
 	channel = channel,
 	target = target,
-	shouldRebuild = args:has("clean"),
+	shouldRebuild = buildArgs.clean,
 	dest = path.join(project.BUILD_PATH, channel, target),
 	env = {
 		BUILD_VERSION = (readWallyManifestAsync() :: { package: { version: string } }).package.version,
@@ -142,7 +89,7 @@ local function buildPluginBinary()
 				},
 			})
 
-			if args:has("skip-reload") then
+			if buildArgs.skipReload then
 				if output:match(tostring(getStudioPluginsPath())) then
 					return
 				end
@@ -221,7 +168,7 @@ end
 
 build()
 
-if args:has("watch") then
+if buildArgs.watch then
 	local function onChanged(filePath: path.Path)
 		-- A dev build recompiles only the workspace member that changed. A
 		-- prod or beta build has removed the packages nothing required, and
