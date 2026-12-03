@@ -37,19 +37,23 @@ Capture every Story in one Play session. When you're done, stop Play mode and re
 GitHub has no API for adding an image to a pull request body. It hosts an image when someone drops it into a comment box, and the resulting `https://github.com/user-attachments/assets/…` URL works anywhere on GitHub. So attaching takes a browser where the person is signed in to GitHub, and a browser tool that can set a file input, such as Claude in Chrome's `file_upload` or Chrome DevTools' `upload_file`.
 
 1. Open the pull request page.
-2. Find the comment box's file input. GitHub's newer comment box has no file input until someone clicks its "Paste, drop, or click to add files" button, and that click opens the system's file picker, which a browser tool can't drive. Run this in the page instead. It makes the button's file input appear in the page without opening the picker:
+2. Find the comment box's file input. GitHub's newer comment box has no file input until someone clicks its "Paste, drop, or click to add files" button, and that click opens the system's file picker, which a browser tool can't drive. Run this in the page instead. It makes the button's file input appear in the page without opening the picker. The button opens the picker through the input's `showPicker()` or `click()`, depending on GitHub's version, so the snippet catches both and puts both back once it has the input:
 
    ```js
-   const click = HTMLInputElement.prototype.click;
+   const { click, showPicker } = HTMLInputElement.prototype;
    window.agentDraft = document.querySelector(
    	'textarea[aria-label="Markdown value"]',
    ).value;
-   HTMLInputElement.prototype.click = function () {
-   	if (this.type !== "file") return click.call(this);
-   	HTMLInputElement.prototype.click = click;
-   	this.id = "agent-file-input";
-   	if (!this.isConnected) document.body.append(this);
-   };
+   const catchFileInput = (original) =>
+   	function () {
+   		if (this.type !== "file") return original.call(this);
+   		HTMLInputElement.prototype.click = click;
+   		HTMLInputElement.prototype.showPicker = showPicker;
+   		this.id = "agent-file-input";
+   		if (!this.isConnected) document.body.append(this);
+   	};
+   HTMLInputElement.prototype.click = catchFileInput(click);
+   HTMLInputElement.prototype.showPicker = catchFileInput(showPicker);
    [...document.querySelectorAll("button")]
    	.find((button) =>
    		button.textContent
