@@ -219,9 +219,6 @@ do
 		end
 	end
 
-	-- The template's values are enough to build, lint, and analyze, so a fresh
-	-- checkout gets them without a manual copy. An existing `.env` is left
-	-- alone because it may hold someone's own keys.
 	local function createEnvFile()
 		local envPath = path.join(project.REPO_PATH, ".env")
 		if fs.exists(envPath) then

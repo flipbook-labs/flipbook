@@ -41,7 +41,6 @@ if buildOnly and runOnly then
 	error("--build-only and --run-only cannot be used together")
 end
 
--- Check for the key before the slow build, so a missing key fails right away.
 -- The flag comes first because `.env.template` sets ROBLOX_API_KEY to an empty
 -- string, which would otherwise hide a key passed with --apiKey.
 local apiKey = args:get("apiKey")
