@@ -12,6 +12,14 @@ All three repos (`flipbook`, `storyteller`, `module-loader`) use the same toolch
 
 ---
 
+## Contribution Workflow
+
+Every change follows the same path: `lute run install`, make the change, `lute run check`, then a draft pull request. CI runs the unit tests on the pull request, and Greptile reviews it there.
+
+When a step needs a tool or account the person you're working with doesn't have, skip it, keep going, and say in the pull request what didn't run. Don't ask them for credentials or wait on access. For screenshots of a visible change without Studio MCP, ask the person to take them in Studio and drag them into the PR. If `lute run install` fails, keep going with the skills in `.claude/skills/` and mention the failure in the PR.
+
+---
+
 ## Tech Stack
 
 | Tool                     | Role                                                                               |
@@ -191,7 +199,7 @@ Flipbook's own design contracts and runbooks live in [`.claude/skills/`](.claude
 
 Before preparing, reviewing, or merging a pull request, read [.github/MERGE_POLICY.md](.github/MERGE_POLICY.md). When the change touches releases, workflows, telemetry, or dependencies, also read the [`release`](.claude/skills/release/SKILL.md) skill. Ownership is inferred from changed files. Mixed application and engine changes require application review. Workspace release manifests are an explicit engine-owned exception; every other path outside the application domain, including repository-stewardship files, also belongs to `@flipbook-labs/flipbook-engine`.
 
-Preserve `.github/pull_request_template.md` instead of replacing it with an agent-authored structure. For user-visible changes, attach screenshots or video that let the application reviewer evaluate the result, as the [`story-screenshots`](.claude/skills/story-screenshots/SKILL.md) skill describes.
+Preserve `.github/pull_request_template.md` instead of replacing it with an agent-authored structure. For user-visible changes, attach screenshots or video that let the application reviewer evaluate the result, as the [`story-screenshots`](.claude/skills/story-screenshots/SKILL.md) skill describes. That skill needs Studio MCP. Without it, the person you're working with can take the screenshots in Studio.
 
 Greptile must treat this file, `.github/MERGE_POLICY.md`, and the relevant skills as authoritative repository guidance. The repositories listed in `.greptile/config.json` provide shared conventions and cross-repository implementation context. Keep `.greptile/files.json` limited to stable initial context, then follow this index and the changed code into specialized skills. When sources conflict, prefer this repository and then the shared skills. Assess implementation safety independently from merge authorization: a change requiring human application approval is not inherently lower quality.
 
@@ -200,7 +208,7 @@ Greptile findings must be evaluated rather than accepted mechanically. Fix valid
 ### Flipbook skills
 
 - [`architecture`](.claude/skills/architecture/SKILL.md): the contracts the code does not make obvious. Pluginlike and embedding, the Flipbook to Storyteller to ModuleLoader layering, why state lives in Charm, reload behavior, plugin versus embedded limits, and the community-first policy for the internal build, telemetry, and claims about other tools. Use when changing embedding or bootstrap code, story loading, stores, telemetry, or the internal build.
-- [`dev-env`](.claude/skills/dev-env/SKILL.md): set up, repair, and validate the environment. Installs, `.env`, lint, analyze, cloud tests and their Open Cloud key, testing local Storyteller or ModuleLoader changes in Flipbook, StudioPlugins, and what counts as evidence for a fix. Use when setting up, running checks, when tests cannot run, or when testing a dependency change in Flipbook.
+- [`dev-env`](.claude/skills/dev-env/SKILL.md): set up, repair, and validate the environment. Installs, `.env`, `lute run check`, where unit tests run, testing local Storyteller or ModuleLoader changes in Flipbook, StudioPlugins, and what counts as evidence for a fix. Use when setting up, running checks, when tests cannot run, or when testing a dependency change in Flipbook.
 - [`release`](.claude/skills/release/SKILL.md): how releases happen and what an agent must not do in them. Channels and assets, CI environments and secrets, storybook previews, PostHog release reporting, and the rules for telemetry, community parity, and dependency bumps. Use when a change touches releases, publishing, workflows, telemetry, or dependencies.
 - [`story-screenshots`](.claude/skills/story-screenshots/SKILL.md): capture screenshots of Stories in Studio and attach them to a pull request. Use when a pull request changes what people see in Flipbook, or Greptile's visual-evidence rule flags one.
 - [`troubleshooting`](.claude/skills/troubleshooting/SKILL.md): non-obvious runtime and build failures, past incidents not to repeat, and measurement techniques. Use when the plugin is stale, an injected global is wrong, tests wait on a fork PR, a Windows or Rotriever build breaks, or you need evidence for a build or re-render fix.

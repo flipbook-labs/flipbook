@@ -219,8 +219,19 @@ do
 		end
 	end
 
+	local function createEnvFile()
+		local envPath = path.join(project.REPO_PATH, ".env")
+		if fs.exists(envPath) then
+			return
+		end
+		local template = fs.readFileToString(path.join(project.REPO_PATH, ".env.template"))
+		fs.writeStringToFile(envPath, template)
+		print("Created .env from .env.template")
+	end
+
 	run("lute", { "setup" })
 
+	createEnvFile()
 	installObsidianPlugin()
 	installRobloxPackages()
 	patchFoundationMainGui()

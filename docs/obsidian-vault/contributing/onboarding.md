@@ -36,10 +36,9 @@ Install [Rokit](https://github.com/rojo-rbx/rokit/), then run these commands fro
 ```sh
 rokit install
 lute run install
-cp .env.template .env
 ```
 
-The checked-in `.env.template` values are enough for builds, linting, and static analysis. Keep `.env` local and never commit credentials.
+The install creates a local `.env` from `.env.template` if you don't have one. The template's values are enough for builds, linting, and static analysis. Keep `.env` local and never commit credentials.
 
 > [!tip]
 > In Visual Studio Code, press `Ctrl+Shift+B` on Windows or `Cmd+Shift+B` on macOS to run the included plugin build task.
@@ -54,15 +53,13 @@ Run the repository checks before opening or updating a pull request:
 lute run check
 ```
 
-This command verifies the branch has a change entry, sets up local type definitions, checks formatting and static analysis, and produces a development plugin build. It does not require an Open Cloud API key.
+This command verifies the branch has a change entry, sets up local type definitions, checks formatting and static analysis, and produces a development plugin build.
 
 ## Open a Pull Request
 
 Push your branch to your fork, then open a pull request against `flipbook-labs/flipbook:main`.
 
-GitHub runs fork code in jobs that have no repository secrets and only read access. Cloud tests and Storybook preview publishing consume the resulting build artifacts on separate protected runners. Those protected jobs may wait for a maintainer to review the contribution and approve them.
-
-You do not need to request a Flipbook Labs Open Cloud key. If GitHub shows a first-time contributor approval banner or a protected job is waiting, no action is required from you.
+CI builds the pull request and runs the unit tests. When the change touches the plugin or its Stories, CI also publishes a Storybook preview. On a fork, those jobs wait for a maintainer to approve them, so a waiting job or a first-time contributor banner needs nothing from you.
 
 ## Building
 
@@ -94,15 +91,15 @@ Pass `--output` to choose where Flipbook writes the model. For example, this com
 lute run build --output Flipbook.rbxm
 ```
 
-## Run Cloud Tests Locally
+## Unit Tests
 
-Local cloud tests are optional. They require an Open Cloud API key and test universe that you control, with the corresponding values configured in your local `.env` file:
+Flipbook uses Roblox's Jest port for unit tests, in `.spec.luau` modules next to the code they test. Existing specs show the expected patterns. The tests run in Roblox's cloud, and CI runs them on every pull request.
+
+To run them from your own machine, you need an Open Cloud API key with Luau Execution access to a test place you control. Set `ROBLOX_API_KEY`, `ROBLOX_UNIT_TESTING_PLACE_ID`, and `ROBLOX_UNIT_TESTING_UNIVERSE_ID` in your local `.env`, replacing the template's IDs, which belong to Flipbook Labs. Then run:
 
 ```sh
 lute run test
 ```
-
-Flipbook uses Roblox's Jest port for unit tests. Existing `.spec.luau` modules show the expected patterns.
 
 ## Using Flipbook to Develop Flipbook
 

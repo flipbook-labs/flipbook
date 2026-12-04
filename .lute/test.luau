@@ -41,6 +41,19 @@ if buildOnly and runOnly then
 	error("--build-only and --run-only cannot be used together")
 end
 
+-- The flag comes first because `.env.template` sets ROBLOX_API_KEY to an empty
+-- string, which would otherwise hide a key passed with --apiKey.
+local apiKey = args:get("apiKey")
+if not apiKey or apiKey == "" then
+	apiKey = process.env.ROBLOX_API_KEY
+end
+if not buildOnly and (not apiKey or apiKey == "") then
+	error(table.concat({
+		"Cloud tests need an Open Cloud API key, from ROBLOX_API_KEY in .env or the --apiKey flag.",
+		"You don't need one to contribute. Run `lute run check` locally, then open a draft pull request, and CI runs the cloud tests for you.",
+	}, "\n\n"))
+end
+
 local placePath = args:get("place")
 assert(typeof(placePath) == "string", `bad value for place (string expected, got {typeof(placePath)})`)
 
@@ -82,13 +95,6 @@ if not runOnly then
 end
 
 if not buildOnly then
-	local apiKey = process.env.ROBLOX_API_KEY or args:get("apiKey")
-	if not apiKey or apiKey == "" then
-		error(
-			"A valid Open Cloud API key must be supplied with either the --apiKey flag or the ROBLOX_API_KEY environment variable"
-		)
-	end
-
 	run("rocale", {
 		"run",
 		"--script",

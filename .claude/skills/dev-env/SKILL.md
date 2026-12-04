@@ -1,6 +1,6 @@
 ---
 name: dev-env
-description: "Set up, repair, and validate the Flipbook, Storyteller, and ModuleLoader development environment. Covers dependency installs, .env, lint, analyze, and cloud tests (which need an Open Cloud key), testing local Storyteller or ModuleLoader changes inside Flipbook with the try-in scripts, verifying through StudioPlugins, and what counts as evidence that a fix works. Use when: first-time setup, tooling or packages look stale, running checks, tests cannot run, testing a Storyteller or ModuleLoader change in Flipbook, or deciding whether you have proven a fix."
+description: "Set up, repair, and validate the Flipbook, Storyteller, and ModuleLoader development environment. Covers dependency installs, .env, the local `lute run check`, unit tests in CI and locally, testing local Storyteller or ModuleLoader changes inside Flipbook with the try-in scripts, verifying through StudioPlugins, and what counts as evidence that a fix works. Use when: first-time setup, tooling or packages look stale, running checks, tests cannot run, testing a Storyteller or ModuleLoader change in Flipbook, or deciding whether you have proven a fix."
 ---
 
 # Dev Environment
@@ -9,9 +9,9 @@ Flipbook's `AGENTS.md` lists the tools and the common commands. This skill cover
 
 ## Setup and repair
 
-Run `rokit install` and then `lute run install` from the repo root. Copy `.env.template` to `.env` in Flipbook before building. The build fails without `BASE_URL`, and `lute run test` reads the Open Cloud values from the same file.
+Run `rokit install` and then `lute run install` from the repo root. In Flipbook, the install also creates `.env` from `.env.template` when it's missing. The template's values are enough to build, lint, and analyze. The build fails without `BASE_URL`, so if a build says environment variables are missing, compare `.env` with the template.
 
-`Packages/`, `RobloxPackages/`, `.lpm/`, `.env`, and `build/` are all gitignored. A new worktree starts with none of them, so run the install and create `.env` again in each one. Never edit them by hand.
+`Packages/`, `RobloxPackages/`, `.lpm/`, `.env`, and `build/` are all gitignored. A new worktree starts with none of them, so run the install again in each one. Never edit them by hand.
 
 `lute run install` also patches some third-party packages after fetching them, so a hand-edited `Packages/` does not survive it.
 
@@ -19,20 +19,16 @@ If `lute run` reports unresolved imports, rerun `lute run install`. It vendors t
 
 ## Checks
 
-Run `lute run lint`, `lute run analyze`, and `lute run test` from the repo root. Storyteller and ModuleLoader have the same three scripts. If analyze reports missing sourcemap or alias errors, rerun the install first.
+In Flipbook, `lute run check` is the local check for every change. It runs `changewrite check`, `lute setup`, lint, analyze, the `.lute` script specs, and a dev plugin build to a temporary file. In Storyteller and ModuleLoader, run `lute run lint` and `lute run analyze`. If analyze reports missing sourcemap or alias errors, rerun the install first.
 
-`lute run test` builds a dev plugin, packs a test place, and runs Jest in Roblox's cloud through Rocale. Nothing runs locally, so the test needs an Open Cloud key with Luau Execution access. Supply it as `ROBLOX_API_KEY` in `.env` or with `--apiKey`. The place and universe IDs are already in `.env.template`.
+### Unit tests
 
-Useful flags:
+The Jest unit tests run in Roblox's cloud. CI runs them on every pull request, so push to a draft PR to get results. Same-repository PRs start them right away, and fork PRs wait for a maintainer to approve the run. Read the `tests` job's log with `gh pr checks` and `gh run view --log-failed`.
+
+`lute run test` runs them from your machine when `ROBLOX_API_KEY` is set in `.env`, which saves a CI round trip while iterating. It builds a dev plugin, packs a test place, and runs Jest through Rocale. Useful flags:
 
 - `--filter <pattern>` runs only specs whose path matches.
 - `--build-only` and `--run-only` split the build from the cloud run, with `--place` naming the file in between.
-
-In Flipbook, `lute run check` runs the path a fork author has without a key: `changewrite check`, `lute setup`, lint, analyze, and a dev plugin build to a temporary file. Use it as the default local check for a contribution.
-
-### When the key is missing
-
-Do not claim the change is tested. Run `lute run check` in Flipbook, or lint and analyze in Storyteller and ModuleLoader, and say in the PR that the cloud tests did not run and why. List what you ran in their place. Neither lint nor analyze proves behavior, so for anything beyond a rename or a typo, say so plainly. CI runs the cloud tests with its own key, and for fork PRs a maintainer approves that run.
 
 ## Testing Storyteller or ModuleLoader changes in Flipbook
 
