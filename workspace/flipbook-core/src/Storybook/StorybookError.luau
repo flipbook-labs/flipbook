@@ -17,7 +17,9 @@ export type Props = {
 local function StorybookError(props: Props)
 	local tokens = useTokens()
 
-	local storybookSource = props.unavailableStorybook.storybook.source.Source
+	local canReadSource, storybookSource = pcall(function()
+		return props.unavailableStorybook.storybook.source.Source
+	end)
 
 	return React.createElement(Foundation.ScrollView, {
 		tag = "size-full padding-large gap-large",
@@ -54,7 +56,7 @@ local function StorybookError(props: Props)
 			}),
 		}),
 
-		StorybookSource = React.createElement(Foundation.View, {
+		StorybookSource = canReadSource and React.createElement(Foundation.View, {
 			tag = "auto-xy gap-medium col",
 			LayoutOrder = nextLayoutOrder(),
 		}, {

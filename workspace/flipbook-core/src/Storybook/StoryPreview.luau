@@ -51,7 +51,7 @@ local function StoryPreview(props: Props): React.Node
 		different Story is selected.
 	]]
 	local storyContainer = e(ErrorBoundary, {
-		resetKey = props.story,
+		resetKeys = { props.story },
 		fallback = function(problem: string)
 			return e(StoryError, {
 				errorMessage = problem,

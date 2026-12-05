@@ -68,6 +68,8 @@ local function createFlipbookApp(container: GuiBase2d, options: Options?)
 	]]
 	local store: createFlipbookStore.FlipbookStore? = nil
 
+	local reload: () -> ()
+
 	local function createApp(): React.Node
 		local newStore = createFlipbookStore({
 			mode = appMode,
@@ -89,16 +91,25 @@ local function createFlipbookApp(container: GuiBase2d, options: Options?)
 			-- An error that escapes the app shows a way to reload it, instead of
 			-- unmounting Flipbook until Studio restarts.
 			ErrorBoundary = React.createElement(ErrorBoundary, {
-				fallback = function(problem: string, reset: () -> ())
+				fallback = function(problem: string)
 					return React.createElement(AppErrorFallback, {
 						problem = problem,
-						onReload = reset,
+						onReload = reload,
 					})
 				end,
 			}, {
 				FlipbookApp = React.createElement(FlipbookApp),
 			}),
 		})
+	end
+
+	reload = function()
+		logger:Info("reloading app...")
+		local elapsedMs = stopwatch(function()
+			root:unmount()
+			root:render(createApp())
+		end)
+		logger:Info(`reloaded app in {elapsedMs}`)
 	end
 
 	local function unmount()
@@ -138,6 +149,7 @@ local function createFlipbookApp(container: GuiBase2d, options: Options?)
 	return {
 		mount = mount,
 		unmount = unmount,
+		reload = reload,
 		destroy = destroy,
 	}
 end
