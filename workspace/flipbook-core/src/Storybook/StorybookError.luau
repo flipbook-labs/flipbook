@@ -17,7 +17,16 @@ export type Props = {
 local function StorybookError(props: Props)
 	local tokens = useTokens()
 
-	local storybookSource = props.unavailableStorybook.storybook.source.Source
+	--[[
+		Only plugins can read a ModuleScript's Source. Flipbook also runs
+		embedded in experiences, like the storybook previews deployed for pull
+		requests, and there the read throws. When it does, this screen still
+		shows the storybook's error and leaves out the source section.
+	]]
+	local storybookModule = props.unavailableStorybook.storybook.source
+	local canReadSource, storybookSource = pcall(function()
+		return storybookModule.Source
+	end)
 
 	return React.createElement(Foundation.ScrollView, {
 		tag = "size-full padding-large gap-large",
@@ -54,7 +63,7 @@ local function StorybookError(props: Props)
 			}),
 		}),
 
-		StorybookSource = React.createElement(Foundation.View, {
+		StorybookSource = canReadSource and React.createElement(Foundation.View, {
 			tag = "auto-xy gap-medium col",
 			LayoutOrder = nextLayoutOrder(),
 		}, {

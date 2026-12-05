@@ -68,6 +68,17 @@ local function createFlipbookApp(container: GuiBase2d, options: Options?)
 	]]
 	local store: createFlipbookStore.FlipbookStore? = nil
 
+	--[[
+		The fallback's Reload Flipbook button renders the app again with a new
+		store. Each reload also changes the key on ContextProviders, the root
+		element createApp returns, so React mounts the whole tree fresh
+		instead of keeping the boundary that is showing the error. Keeping the
+		old store would bring back whatever state caused the error, like a
+		storybook that fails to render, and the error with it.
+	]]
+	local reloadCount = 0
+	local reload: () -> ()
+
 	local function createApp(): React.Node
 		local newStore = createFlipbookStore({
 			mode = appMode,
@@ -80,6 +91,7 @@ local function createFlipbookApp(container: GuiBase2d, options: Options?)
 		-- FIXME: ContextProviders having an error won't fail tests. We really need
 		-- a smoketest for this file
 		return React.createElement(ContextProviders, {
+			key = `App{reloadCount}`,
 			plugin = appPlugin,
 			overlayGui = appOptions.overlayGui or container,
 			mode = appMode,
@@ -89,16 +101,22 @@ local function createFlipbookApp(container: GuiBase2d, options: Options?)
 			-- An error that escapes the app shows a way to reload it, instead of
 			-- unmounting Flipbook until Studio restarts.
 			ErrorBoundary = React.createElement(ErrorBoundary, {
-				fallback = function(problem: string, reset: () -> ())
+				fallback = function(problem: string)
 					return React.createElement(AppErrorFallback, {
 						problem = problem,
-						onReload = reset,
+						onReload = reload,
 					})
 				end,
 			}, {
 				FlipbookApp = React.createElement(FlipbookApp),
 			}),
 		})
+	end
+
+	reload = function()
+		logger:Info("reloading app...")
+		reloadCount += 1
+		root:render(createApp())
 	end
 
 	local function unmount()
