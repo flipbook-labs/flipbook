@@ -43,12 +43,8 @@ local function Screen()
 		return nil :: never
 	end, { currentScreen, storySelectionKind, unavailableStorybook } :: { unknown })
 
-	local resetKey = useMemo(function()
-		return {}
-	end, { currentScreen, selectedStory, unavailableStorybook } :: { unknown })
-
 	return React.createElement(ErrorBoundary, {
-		resetKey = resetKey,
+		resetKeys = { currentScreen, selectedStory, unavailableStorybook } :: { unknown },
 		fallback = function(problem: string)
 			return React.createElement(StoryError, {
 				errorMessage = problem,

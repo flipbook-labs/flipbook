@@ -27,6 +27,7 @@ local function createEmbeddedFlipbookApp(screenGui: ScreenGui, launchData: Launc
 	return {
 		mount = app.mount,
 		unmount = app.unmount,
+		reload = app.reload,
 		destroy = destroy,
 	}
 end

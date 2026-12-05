@@ -68,7 +68,6 @@ local function createFlipbookApp(container: GuiBase2d, options: Options?)
 	]]
 	local store: createFlipbookStore.FlipbookStore? = nil
 
-	local reloadCount = 0
 	local reload: () -> ()
 
 	local function createApp(): React.Node
@@ -83,7 +82,6 @@ local function createFlipbookApp(container: GuiBase2d, options: Options?)
 		-- FIXME: ContextProviders having an error won't fail tests. We really need
 		-- a smoketest for this file
 		return React.createElement(ContextProviders, {
-			key = `App{reloadCount}`,
 			plugin = appPlugin,
 			overlayGui = appOptions.overlayGui or container,
 			mode = appMode,
@@ -107,8 +105,11 @@ local function createFlipbookApp(container: GuiBase2d, options: Options?)
 
 	reload = function()
 		logger:Info("reloading app...")
-		reloadCount += 1
-		root:render(createApp())
+		local elapsedMs = stopwatch(function()
+			root:unmount()
+			root:render(createApp())
+		end)
+		logger:Info(`reloaded app in {elapsedMs}`)
 	end
 
 	local function unmount()
@@ -148,6 +149,7 @@ local function createFlipbookApp(container: GuiBase2d, options: Options?)
 	return {
 		mount = mount,
 		unmount = unmount,
+		reload = reload,
 		destroy = destroy,
 	}
 end
