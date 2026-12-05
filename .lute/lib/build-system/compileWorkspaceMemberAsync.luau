@@ -40,23 +40,16 @@ local function compileWorkspaceMemberAsync(memberPath: path.Pathlike, context: B
 	})
 
 	if context.channel == types.Channel.Prod then
-		runBuildGroupAsync({
-			name = `✂️ prune {relativeMemberPath}`,
-			paths = { memberBuildPath },
-			context = context,
-			step = function()
-				for _, pattern in project.PROD_CONFIG.prunedFiles do
-					run("find", {
-						memberBuildPath,
-						"-type",
-						"f",
-						"-name",
-						`"{pattern}"`,
-						"-delete",
-					})
-				end
-			end,
-		})
+		for _, pattern in project.PROD_CONFIG.prunedFiles do
+			run("find", {
+				memberBuildPath,
+				"-type",
+				"f",
+				"-name",
+				`"{pattern}"`,
+				"-delete",
+			})
+		end
 	end
 
 	local dest = path.join(context.dest, relativeMemberPath)
