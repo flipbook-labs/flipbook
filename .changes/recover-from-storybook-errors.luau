@@ -1,6 +1,6 @@
 return {
 	bump = "patch",
 	category = "Fixes",
-	kind = "embedded",
-	summary = "Fix unavailable storybooks breaking embedded Flipbook, and make Reload Flipbook start fresh.",
+	kind = "app",
+	summary = "Keep a screen's errors from replacing all of Flipbook, and make Reload Flipbook start fresh.",
 }

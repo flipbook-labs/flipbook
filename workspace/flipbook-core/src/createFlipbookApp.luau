@@ -68,14 +68,6 @@ local function createFlipbookApp(container: GuiBase2d, options: Options?)
 	]]
 	local store: createFlipbookStore.FlipbookStore? = nil
 
-	--[[
-		The fallback's Reload Flipbook button renders the app again with a new
-		store. Each reload also changes the key on ContextProviders, the root
-		element createApp returns, so React mounts the whole tree fresh
-		instead of keeping the boundary that is showing the error. Keeping the
-		old store would bring back whatever state caused the error, like a
-		storybook that fails to render, and the error with it.
-	]]
 	local reloadCount = 0
 	local reload: () -> ()
 

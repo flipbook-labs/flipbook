@@ -43,18 +43,6 @@ local function Screen()
 		return nil :: never
 	end, { currentScreen, storySelectionKind, unavailableStorybook } :: { unknown })
 
-	--[[
-		An error thrown by any screen, including Settings and About, shows in
-		the screen's place. The sidebar sits outside this boundary, so it keeps
-		working. Without it, the error would reach the boundary around the
-		whole app in createFlipbookApp, which replaces all of Flipbook.
-
-		The boundary clears the error when this key changes, which happens
-		whenever the screen changes or a different story or storybook is
-		selected. The key is an empty table made fresh for each of those
-		changes, because `screenElement` alone stays the same when one story
-		is swapped for another.
-	]]
 	local resetKey = useMemo(function()
 		return {}
 	end, { currentScreen, selectedStory, unavailableStorybook } :: { unknown })

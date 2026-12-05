@@ -81,7 +81,6 @@ test("shows the storybook's source alongside the error", function()
 end)
 
 test("shows the error without the source when Source can't be read", function()
-	-- Outside a plugin, reading Source throws.
 	local unreadableSource = setmetatable({}, {
 		__index = function(_, key)
 			error(`The current thread cannot read '{key}' (lacking capability PluginOrOpenCloud)`)

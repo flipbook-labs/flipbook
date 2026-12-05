@@ -36,8 +36,6 @@ beforeEach(function()
 	end)
 
 	-- Stands in for Flipbook's UI, and throws while `shouldAppThrow` is set.
-	-- It also adds each store it renders with to `renderedStores`, skipping
-	-- repeats, so specs can tell when the app starts over with a new store.
 	jest.mock(script.Parent.FlipbookApp, function()
 		local React = require("@pkg/React")
 		local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
