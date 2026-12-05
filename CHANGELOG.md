@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.8.1
+
+Internal 6
+
+### Internal
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.png" alt="Tooling" height="18" align="texttop" /></picture> Give `lute run build` real subcommands, and reject a mistyped one instead of building the plugin. ([#758](https://github.com/flipbook-labs/flipbook/pull/758))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.png" alt="Contributing" height="18" align="texttop" /></picture> Catch GitHub's file input in the story-screenshots skill when it opens the picker through showPicker. ([#756](https://github.com/flipbook-labs/flipbook/pull/756))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-release-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-release-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-release-light.png" alt="Release" height="18" align="texttop" /></picture> Keep Flipbook's version in wally.lock in step with wally.toml when publishing a release. ([#755](https://github.com/flipbook-labs/flipbook/pull/755))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.png" alt="CI" height="18" align="texttop" /></picture> Fold the bundle size comment's charts into a dropdown so the comment is shorter. ([#763](https://github.com/flipbook-labs/flipbook/pull/763))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.png" alt="Contributing" height="18" align="texttop" /></picture> Make the Open Cloud key optional for contributors and create .env during install. ([#760](https://github.com/flipbook-labs/flipbook/pull/760))
+
+<details>
+<summary>See 1 more</summary>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-build-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-build-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-build-light.png" alt="Build" height="18" align="texttop" /></picture> Leave spec and story files out of local prod builds that run after a dev or beta build. ([#757](https://github.com/flipbook-labs/flipbook/pull/757))
+
+</details>
+
 ## v2.8.0
 
 Features 1 · Fixes 1 · Internal 3

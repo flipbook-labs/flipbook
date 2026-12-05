@@ -2,7 +2,7 @@ return {
 	categories = { "Features", "Changes", "Fixes", "Dependencies", "Internal" },
 	collapsed = { "Dependencies", "Internal" },
 	version = {
-		current = "2.8.0",
+		current = "2.8.1",
 		mirror = {
 			{ file = "wally.toml" },
 			{ file = "pkg.luau", pattern = 'version%s*=%s*"([^"]+)"' },
