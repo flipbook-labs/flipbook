@@ -16,6 +16,7 @@ Install Flipbook and write stories for your UI.
 - [Writing Stories](./writing-stories.md): Storybooks, Stories, and writing them for your framework
 - [Controls](./controls.md): On-the-fly UI configuration via story controls
 - [Typechecking](./typechecking.md): Type-safe stories with Storyteller
+- [SurfaceGui and BillboardGui](./surface-and-billboard-guis.md): Mounting 3D world-space GUIs onto parts in Stories
 
 ## Frameworks
 
