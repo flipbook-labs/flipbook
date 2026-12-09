@@ -55,3 +55,7 @@ workspace/code-samples/src/React/React.storybook.luau
 
 > [!tip]
 > Stories can individually override the global `packages` so if you need to use another UI library for a particular Story, you can do that.
+
+> [!seealso]
+> [SurfaceGui and BillboardGui](./surface-and-billboard-guis.md): examples for mounting 3D world-space GUIs onto parts
+> [Controls](./controls.md) · [Story Format](../api/story-format.md) · [Story Props](../api/story-props.md)
