@@ -19,10 +19,12 @@ jobs:
     steps:
       # Pull request code stays on this secretless runner. Protected jobs consume
       # only its built artifacts on fresh runners.
+      # Opting into fork checkout is safe while no workflow uses actions/cache.
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+          allow-unsafe-pr-checkout: true
 
       - uses: CompeyDev/setup-rokit@1d9390883f7ebce19d48f5b8d006e11d387c92ab # v0.2.1
         with:
