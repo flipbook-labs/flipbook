@@ -85,11 +85,7 @@ Run the local repository checks before opening a pull request:
 lute run check
 ```
 
-This command validates the change entry, runs formatting and static analysis, and produces a clean development plugin build. Cloud tests require an Open Cloud key and a test universe that you control:
-
-```sh
-lute run test
-```
+This command validates the change entry, runs formatting and static analysis, and produces a clean development plugin build. CI runs the unit tests in Roblox's cloud. [Onboarding](./onboarding.md) covers running them locally.
 
 The strict workflow builds the test place from pull-request code on a secretless runner. A protected runner then executes that artifact against Roblox after environment approval.
 

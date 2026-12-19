@@ -327,8 +327,13 @@ local function renderSizeReport(report: Report, baseReport: Report?, options: Op
 		end
 	end
 
+	-- Each chart is a few hundred pixels tall, so both go in a dropdown that
+	-- stays closed until a reviewer opens it.
 	add("")
-	add("### 📈 Prod plugin over time")
+	add("<details>")
+	add("<summary>📊 <b>Prod charts</b></summary>")
+	add("")
+	add("#### 📈 Prod plugin over time")
 	add("")
 	if #chartSizes >= 2 then
 		add("```mermaid")
@@ -350,7 +355,7 @@ local function renderSizeReport(report: Report, baseReport: Report?, options: Op
 	end
 
 	add("")
-	add("### 🧩 What the prod plugin is made of")
+	add("#### 🧩 What the prod plugin is made of")
 	add("")
 	-- One bar for each part of the prod plugin, biggest first, with the
 	-- small parts added up into a last bar.
@@ -390,6 +395,8 @@ local function renderSizeReport(report: Report, baseReport: Report?, options: Op
 	add(`    y-axis "Size (MB)" 0 --> {math.ceil(largestPartBytes / 1_000_000)}`)
 	add(`    bar [{table.concat(barSizes, ", ")}]`)
 	add("```")
+	add("")
+	add("</details>")
 
 	local header = { "Part" }
 	local divider = { "---" }
@@ -400,7 +407,7 @@ local function renderSizeReport(report: Report, baseReport: Report?, options: Op
 
 	add("")
 	add("<details>")
-	add(`<summary>🔬 <b>Every part in every channel</b> · {pluralize(#report.parts, "part")}</summary>`)
+	add("<summary>🔬 <b>Breakdown by channel</b></summary>")
 	add("")
 	add("A part that changed from `main` shows by how much. A dash means the channel leaves that part out.")
 	add("")

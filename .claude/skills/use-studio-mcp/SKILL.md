@@ -22,7 +22,7 @@ Open the generated Storybook experience in a new Studio instance. The repository
 
 The plugin build writes to the Studio Plugins folder that every checkout shares, so another checkout's build can replace yours mid-session. Before trusting a result, check that the widget under `PluginGuiService` is named `Flipbook [<sha>]` with the commit you built.
 
-If Studio MCP reports `Not connected to the WS host`, stop and ask the user to enable Studio MCP in the open Studio session. Selecting the instance again does not repair that connection.
+If Studio MCP reports `Not connected to the WS host`, ask the user to enable Studio MCP in the open Studio session. If they can't or would rather not, skip the Studio checks and say in the PR which ones didn't run. Selecting the instance again does not repair that connection.
 
 ## Drive Flipbook
 
