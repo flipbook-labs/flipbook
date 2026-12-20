@@ -61,12 +61,53 @@ test("reports a spec module that failed without a failing test", function()
 	})
 
 	expect(summary.isSuccess).toBe(false)
+	expect(summary.numFailedSpecModules).toBe(1)
 	expect(summary.failures).toEqual({
 		{
 			path = "workspace/flipbook-core/Broken.studio.spec",
 			message = "attempt to index nil",
 		},
 	})
+end)
+
+test("reports a spec module's own error alongside its failed tests", function()
+	local summary = summarizeTestResults({
+		success = false,
+		numPassedTests = 0,
+		numFailedTests = 1,
+		numTotalTests = 1,
+		numTotalTestSuites = 1,
+		testResults = {
+			{
+				testFilePath = "workspace/flipbook-core/Foo.studio.spec",
+				failureMessage = "the module's combined failure output",
+				testExecError = {
+					message = "",
+					stack = "afterAll hook errored",
+				},
+				testResults = {
+					{
+						fullName = "Foo toggles",
+						status = "failed",
+						failureMessages = { "expected true" },
+					},
+				},
+			},
+		},
+	})
+
+	expect(summary.numFailedSpecModules).toBe(1)
+	expect(summary.failures).toEqual({
+		{
+			path = "workspace/flipbook-core/Foo.studio.spec",
+			name = "Foo toggles",
+			message = "expected true",
+		},
+		{
+			path = "workspace/flipbook-core/Foo.studio.spec",
+			message = "afterAll hook errored",
+		},
+	} :: { unknown })
 end)
 
 test("has no failures when every test passes", function()
@@ -91,5 +132,6 @@ test("has no failures when every test passes", function()
 	})
 
 	expect(summary.isSuccess).toBe(true)
+	expect(summary.numFailedSpecModules).toBe(0)
 	expect(summary.failures).toEqual({})
 end)
