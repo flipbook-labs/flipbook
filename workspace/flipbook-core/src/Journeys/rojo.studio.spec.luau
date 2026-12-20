@@ -11,6 +11,8 @@ local test = JestGlobals.test
 -- These journeys add, replace, and remove whole modules while Flipbook is
 -- open, the way a Rojo sync changes the place.
 
+local currentJourney: mountJourney.Journey?
+local currentFixtures: createJourneyFixtures.JourneyFixtures?
 local journey: mountJourney.Journey
 local fixtures: createJourneyFixtures.JourneyFixtures
 
@@ -32,17 +34,39 @@ local function storySource(text: string): string
 	return STORY_TEMPLATE:format(text)
 end
 
+local function startJourney()
+	local mounted = mountJourney()
+	currentJourney = mounted
+	journey = mounted
+end
 beforeEach(function()
-	fixtures = createJourneyFixtures()
+	currentJourney = nil
+	local created = createJourneyFixtures()
+	currentFixtures = created
+	fixtures = created
 end)
 
 afterEach(function()
-	journey.destroy()
-	fixtures.destroy()
+	local mounted = currentJourney
+	currentJourney = nil
+	local created = currentFixtures
+	currentFixtures = nil
+
+	local journeyDestroyed = true
+	local journeyProblem: unknown = nil
+	if mounted then
+		journeyDestroyed, journeyProblem = pcall(mounted.destroy)
+	end
+	if created then
+		created.destroy()
+	end
+	if not journeyDestroyed then
+		error(journeyProblem, 0)
+	end
 end)
 
 test("a Storybook synced in while Flipbook is open can be opened", function()
-	journey = mountJourney()
+	startJourney()
 	local storybook = fixtures.addStorybook("Synced Storybook")
 	local story = fixtures.addModule(storybook, "Synced.story", storySource("Hello from a sync"))
 	journey.settle()
@@ -62,7 +86,7 @@ end)
 test("removing the open Story leaves Flipbook working", function()
 	local storybook = fixtures.addStorybook("Removed Story Storybook")
 	local story = fixtures.addModule(storybook, "Synced.story", storySource("Hello from a sync"))
-	journey = mountJourney()
+	startJourney()
 	journey.clickText("Removed Story Storybook")
 	journey.clickText("Synced")
 	journey.waitForText("Hello from a sync", "TextLabel")
@@ -81,7 +105,7 @@ end)
 test("removing a whole Storybook takes it out of the sidebar", function()
 	local storybook = fixtures.addStorybook("Removed Storybook")
 	fixtures.addModule(storybook, "Synced.story", storySource("Hello from a sync"))
-	journey = mountJourney()
+	startJourney()
 	journey.clickText("Removed Storybook")
 	journey.clickText("Synced")
 	journey.waitForText("Hello from a sync", "TextLabel")
