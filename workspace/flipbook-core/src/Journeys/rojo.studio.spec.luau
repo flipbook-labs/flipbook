@@ -33,12 +33,11 @@ local function storySource(text: string): string
 end
 
 --[[
-	Storyteller 1.16.0 misses Storybooks added while it runs, and ones added
-	between one app unmounting and the next mounting. These journeys run once
-	Flipbook picks up the fix in
-	https://github.com/flipbook-labs/storyteller/pull/255.
+	The sidebar builds a Storybook's Story rows once when it discovers the
+	Storybook, so Stories added to or removed from an already-listed Storybook
+	aren't reflected yet (#773).
 ]]
-local testAfterStorytellerFix = test.skip
+local testAfterSidebarFix = test.skip
 
 beforeEach(function()
 	fixtures = createJourneyFixtures()
@@ -49,7 +48,7 @@ afterEach(function()
 	fixtures.destroy()
 end)
 
-testAfterStorytellerFix("a Storybook synced in while Flipbook is open can be opened", function()
+testAfterSidebarFix("a Storybook synced in while Flipbook is open can be opened", function()
 	journey = mountJourney()
 	local storybook = fixtures.addStorybook("Synced Storybook")
 	local story = fixtures.addModule(storybook, "Synced.story", storySource("Hello from a sync"))
@@ -67,7 +66,7 @@ testAfterStorytellerFix("a Storybook synced in while Flipbook is open can be ope
 	expect(journey.hasText("Flipbook ran into a problem")).toBe(false)
 end)
 
-testAfterStorytellerFix("removing the open Story leaves Flipbook working", function()
+testAfterSidebarFix("removing the open Story leaves Flipbook working", function()
 	local storybook = fixtures.addStorybook("Removed Story Storybook")
 	local story = fixtures.addModule(storybook, "Synced.story", storySource("Hello from a sync"))
 	journey = mountJourney()
@@ -86,7 +85,7 @@ testAfterStorytellerFix("removing the open Story leaves Flipbook working", funct
 	journey.waitForText("Functional Story", "TextLabel")
 end)
 
-testAfterStorytellerFix("removing a whole Storybook takes it out of the sidebar", function()
+test("removing a whole Storybook takes it out of the sidebar", function()
 	local storybook = fixtures.addStorybook("Removed Storybook")
 	fixtures.addModule(storybook, "Synced.story", storySource("Hello from a sync"))
 	journey = mountJourney()
