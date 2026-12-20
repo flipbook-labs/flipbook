@@ -1,3 +1,5 @@
+local HttpService = game:GetService("HttpService")
+
 local AgentGateway = require("@pkg/AgentGateway")
 
 local constants = require("@root/constants")
@@ -78,8 +80,16 @@ local function createTestGateway(plugin: Plugin): () -> ()
 				return widget
 			end
 
+			--[[
+				Studio saves a widget's layout under its ID and restores it the
+				next time a widget with that ID is created. Someone who docks,
+				resizes, or closes the test widget would change every later run,
+				and one layout left it with no size at all. A new ID each run
+				means the widget always opens floating at this size.
+			]]
 			local info = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Float, false, true, 800, 600)
-			local newWidget = plugin:CreateDockWidgetPluginGuiAsync(constants.TEST_WIDGET_NAME, info)
+			local widgetId = `{constants.TEST_WIDGET_NAME}-{HttpService:GenerateGUID(false)}`
+			local newWidget = plugin:CreateDockWidgetPluginGuiAsync(widgetId, info)
 			newWidget.Name = constants.TEST_WIDGET_NAME
 			newWidget.Title = "Flipbook Tests"
 			newWidget.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
