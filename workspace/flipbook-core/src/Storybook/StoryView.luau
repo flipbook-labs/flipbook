@@ -91,6 +91,8 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 		}, {
 			Error = storyError ~= nil and e(StoryError, {
 				errorMessage = storyError,
+				storyModule = props.selectedStory.storyModule,
+				onOpenScript = flipbookStore.story.viewCode,
 			}),
 
 			Story = story ~= nil and e(View, {

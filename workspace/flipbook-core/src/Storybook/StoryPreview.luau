@@ -41,6 +41,8 @@ local function StoryPreview(props: Props): React.Node
 		return e(StoryError, {
 			LayoutOrder = props.LayoutOrder,
 			errorMessage = err,
+			storyModule = props.story.source,
+			onOpenScript = flipbookStore.story.viewCode,
 		})
 	end
 
@@ -55,6 +57,8 @@ local function StoryPreview(props: Props): React.Node
 		fallback = function(problem: string)
 			return e(StoryError, {
 				errorMessage = problem,
+				storyModule = props.story.source,
+				onOpenScript = flipbookStore.story.viewCode,
 			})
 		end,
 	}, {
