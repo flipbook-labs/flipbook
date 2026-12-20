@@ -23,9 +23,9 @@ export type JourneyFixtures = {
 
 --[[
 	Creates and changes Storybooks and Stories in the open place while a
-	journey runs, the two ways people author them: a Rojo sync that adds,
-	replaces, and removes modules whole, and someone typing in the script
-	editor. Everything lives in one folder in ReplicatedStorage, which
+	journey runs, the two ways people author them: a Rojo sync that adds
+	and replaces whole modules, and someone typing in the script editor.
+	Journeys remove a module by destroying it. Everything lives in one folder in ReplicatedStorage, which
 	`destroy` removes.
 
 	Each change runs inside `act`, since the app reacts to it by rendering.

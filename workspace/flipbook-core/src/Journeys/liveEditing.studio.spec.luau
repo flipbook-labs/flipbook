@@ -50,8 +50,8 @@ local function openEditedStory(storybookName: string)
 	journey.clickText("Edited")
 end
 
--- Each journey adds its modules first, then mounts the app, so the app
--- finds them when it starts.
+-- Each journey adds its modules to these fixtures before it mounts the app,
+-- so the app finds them when it starts.
 beforeEach(function()
 	fixtures = createJourneyFixtures()
 end)

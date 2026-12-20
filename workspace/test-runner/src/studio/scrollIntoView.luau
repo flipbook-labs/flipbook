@@ -1,5 +1,6 @@
--- How far a ScrollingFrame must move along one axis to show the span from
--- `start` to `start + size` inside its window.
+-- How far a ScrollingFrame's canvas must move along one axis to show the
+-- span from `start` to `start + size` inside its window. A positive result
+-- scrolls down or right.
 local function getScrollDelta(start: number, size: number, windowStart: number, windowSize: number): number
 	local offset = start - windowStart
 	if offset < 0 then
@@ -12,7 +13,7 @@ local function getScrollDelta(start: number, size: number, windowStart: number, 
 end
 
 --[[
-	Scrolls every ScrollingFrame above a GuiObject, innermost first, until the
+	Scrolls every ScrollingFrame above a GuiObject, innermost first, so the
 	object sits inside each one's window. A person scrolls a row into view
 	before clicking it. A click aimed at a row below the fold would land
 	outside the frame, or on whatever covers that spot.

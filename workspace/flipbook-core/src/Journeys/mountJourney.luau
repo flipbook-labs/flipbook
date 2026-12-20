@@ -36,7 +36,7 @@ export type Journey = {
 	waitForTestId: (testId: string) -> GuiObject,
 	--- Waits until no shown element has this Foundation `testId`.
 	waitForTestIdGone: (testId: string) -> (),
-	--- Waits for the app to stop changing, after something outside the app,
+	--- Waits for the app's layout to stop changing, after something outside the app,
 	--- such as a module being edited, gives it work to do.
 	settle: () -> (),
 	destroy: () -> (),
