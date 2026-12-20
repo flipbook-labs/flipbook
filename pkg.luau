@@ -75,6 +75,7 @@ return {
 		dev_dependencies = {
 			["code-samples"] = member("code-samples"),
 			example = member("example"),
+			["flipbook-journeys"] = member("flipbook-journeys"),
 			template = member("template"),
 			["test-runner"] = member("test-runner"),
 

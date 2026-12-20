@@ -53,6 +53,7 @@ flipbook/
 │   ├── flipbook-core/      # Main library — React app, story browser, telemetry, settings
 │   ├── flipbook-agents/    # AgentGateway actions, controller lifecycle, and protocol types
 │   ├── flipbook-next/      # Experimental next-gen package
+│   ├── flipbook-journeys/  # Studio specs that drive the whole app with real input
 │   ├── test-runner/        # Runs Jest.runCLI against flipbook-core tests
 │   ├── example/            # Dogfood stories/components
 │   ├── code-samples/       # Sample stories for Roact, Fusion, React+Storyteller
