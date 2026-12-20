@@ -1,6 +1,8 @@
 local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.13.1")
+local fs = require("@std/fs")
 local json = require("@std/json")
 local path = require("@std/path")
+local process = require("@std/process")
 local system = require("@std/system")
 
 local rojoBuild = require("@scripts/lib/rojoBuild")
@@ -95,7 +97,9 @@ local function runStudioSpecs(options: RunStudioSpecsOptions): boolean
 	end
 
 	local placePath = rojoBuild({
-		output = path.join(system.tmpdir(), "flipbook-studio-tests.rbxl"),
+		-- Each run gets its own place, so runs from two checkouts at once
+		-- don't open each other's place and its filter.
+		output = path.join(system.tmpdir(), `flipbook-studio-tests-{process.pid()}.rbxl`),
 		project = {
 			name = "FlipbookStudioTests",
 			tree = {
@@ -111,6 +115,7 @@ local function runStudioSpecs(options: RunStudioSpecsOptions): boolean
 		script = ".lute/tasks/run-studio-tests.luau",
 		timeout = TIMEOUT_SECONDS,
 	})
+	fs.remove(placePath)
 
 	if result.isTimedOut then
 		print(`Studio didn't finish within {TIMEOUT_SECONDS} seconds, so it was killed`)
