@@ -32,13 +32,6 @@ local function storySource(text: string): string
 	return STORY_TEMPLATE:format(text)
 end
 
---[[
-	The sidebar builds a Storybook's Story rows once when it discovers the
-	Storybook, so Stories added to or removed from an already-listed Storybook
-	aren't reflected yet (#773).
-]]
-local testAfterSidebarFix = test.skip
-
 beforeEach(function()
 	fixtures = createJourneyFixtures()
 end)
@@ -48,7 +41,7 @@ afterEach(function()
 	fixtures.destroy()
 end)
 
-testAfterSidebarFix("a Storybook synced in while Flipbook is open can be opened", function()
+test("a Storybook synced in while Flipbook is open can be opened", function()
 	journey = mountJourney()
 	local storybook = fixtures.addStorybook("Synced Storybook")
 	local story = fixtures.addModule(storybook, "Synced.story", storySource("Hello from a sync"))
@@ -66,7 +59,7 @@ testAfterSidebarFix("a Storybook synced in while Flipbook is open can be opened"
 	expect(journey.hasText("Flipbook ran into a problem")).toBe(false)
 end)
 
-testAfterSidebarFix("removing the open Story leaves Flipbook working", function()
+test("removing the open Story leaves Flipbook working", function()
 	local storybook = fixtures.addStorybook("Removed Story Storybook")
 	local story = fixtures.addModule(storybook, "Synced.story", storySource("Hello from a sync"))
 	journey = mountJourney()
