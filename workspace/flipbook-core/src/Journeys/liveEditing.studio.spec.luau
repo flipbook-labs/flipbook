@@ -14,14 +14,6 @@ local test = JestGlobals.test
 local journey: mountJourney.Journey
 local fixtures: createJourneyFixtures.JourneyFixtures
 
---[[
-	Storyteller 1.16.0 misses Storybooks added between one app unmounting and
-	the next mounting, so only the first journey here finds its Storybook.
-	The rest run once Flipbook picks up the fix in
-	https://github.com/flipbook-labs/storyteller/pull/255.
-]]
-local testAfterStorytellerFix = test.skip
-
 -- The first line gives a journey somewhere to type before any code.
 local STORY_TEMPLATE = [[
 -- A Story for journeys to edit
@@ -73,7 +65,7 @@ test("typing in a Story's source updates it as you go", function()
 	expect(journey.hasText("Flipbook ran into a problem")).toBe(false)
 end)
 
-testAfterStorytellerFix("a Story that stops loading mid-edit shows a problem until it loads again", function()
+test("a Story that stops loading mid-edit shows a problem until it loads again", function()
 	local storybook = fixtures.addStorybook("Problem Storybook")
 	local story = fixtures.addModule(storybook, "Edited.story", storySource(`"Still here"`))
 	openEditedStory("Problem Storybook")
@@ -92,7 +84,7 @@ testAfterStorytellerFix("a Story that stops loading mid-edit shows a problem unt
 	expect(journey.hasText("Still here", "TextLabel")).toBe(true)
 end)
 
-testAfterStorytellerFix("typing in a module the Story requires updates the Story", function()
+test("typing in a module the Story requires updates the Story", function()
 	local storybook = fixtures.addStorybook("Component Storybook")
 	local greeting = fixtures.addModule(storybook, "Greeting", `return "Hello from a component"`)
 	fixtures.addModule(storybook, "Edited.story", storySource("require(script.Parent.Greeting)"))
