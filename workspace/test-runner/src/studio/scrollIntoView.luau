@@ -1,0 +1,58 @@
+-- How far a ScrollingFrame must move along one axis to show the span from
+-- `start` to `start + size` inside its window.
+local function getScrollDelta(start: number, size: number, windowStart: number, windowSize: number): number
+	local offset = start - windowStart
+	if offset < 0 then
+		return offset
+	elseif offset + size > windowSize then
+		-- A target taller than the window lines up with the window's start.
+		return math.min(offset, offset + size - windowSize)
+	end
+	return 0
+end
+
+--[[
+	Scrolls every ScrollingFrame above a GuiObject, innermost first, until the
+	object sits inside each one's window. A person scrolls a row into view
+	before clicking it. A click aimed at a row below the fold would land
+	outside the frame, or on whatever covers that spot.
+
+	Studio moves the target on the next layout pass, so this waits a frame
+	after scrolling.
+]]
+local function scrollIntoView(target: GuiObject)
+	local didScroll = false
+	local ancestor = target.Parent
+
+	while ancestor do
+		if ancestor:IsA("ScrollingFrame") then
+			local delta = Vector2.new(
+				getScrollDelta(
+					target.AbsolutePosition.X,
+					target.AbsoluteSize.X,
+					ancestor.AbsolutePosition.X,
+					ancestor.AbsoluteWindowSize.X
+				),
+				getScrollDelta(
+					target.AbsolutePosition.Y,
+					target.AbsoluteSize.Y,
+					ancestor.AbsolutePosition.Y,
+					ancestor.AbsoluteWindowSize.Y
+				)
+			)
+
+			if delta.Magnitude > 0 then
+				ancestor.CanvasPosition += delta
+				didScroll = true
+				task.wait()
+			end
+		end
+		ancestor = ancestor.Parent
+	end
+
+	if didScroll then
+		task.wait()
+	end
+end
+
+return scrollIntoView

@@ -6,6 +6,7 @@ local MockPlugin = require("@root/Testing/MockPlugin")
 local clickAsync = require("@workspace/test-runner/src/studio/clickAsync")
 local createFlipbookApp = require("@root/createFlipbookApp")
 local getTestWidget = require("@workspace/test-runner/src/studio/getTestWidget")
+local scrollIntoView = require("@workspace/test-runner/src/studio/scrollIntoView")
 local typeAsync = require("@workspace/test-runner/src/studio/typeAsync")
 
 local act = ReactRoblox.act
@@ -24,10 +25,20 @@ export type Journey = {
 	waitForText: (text: string, className: string?) -> GuiObject,
 	--- Returns whether any shown element displays `text` right now.
 	hasText: (text: string, className: string?) -> boolean,
-	--- Waits for the element that displays `text`, then clicks it.
+	--- Waits for the element that displays `text`, scrolls it into view, then
+	--- clicks it.
 	clickText: (text: string, className: string?) -> (),
 	--- Waits for the TextBox showing `placeholder`, then replaces its text.
 	typeInto: (placeholder: string, text: string) -> (),
+	--- Waits until no shown element displays `text`.
+	waitForTextGone: (text: string, className: string?) -> (),
+	--- Waits until exactly one shown element has this Foundation `testId`.
+	waitForTestId: (testId: string) -> GuiObject,
+	--- Waits until no shown element has this Foundation `testId`.
+	waitForTestIdGone: (testId: string) -> (),
+	--- Waits for the app to stop changing, after something outside the app,
+	--- such as a module being edited, gives it work to do.
+	settle: () -> (),
 	destroy: () -> (),
 }
 
@@ -205,6 +216,7 @@ local function mountJourney(): Journey
 	local function clickText(text: string, className: string?)
 		local target = waitForText(text, className)
 		act(function()
+			scrollIntoView(target)
 			clickAsync(widget, target)
 		end)
 		settle(`clicking "{text}"`)
@@ -215,9 +227,42 @@ local function mountJourney(): Journey
 			return guiObject:IsA("TextBox") and guiObject.PlaceholderText == placeholder
 		end) :: TextBox
 		act(function()
+			scrollIntoView(target)
 			typeAsync(widget, target, text)
 		end)
 		settle(`typing "{text}"`)
+	end
+
+	local function waitForGone(description: string, predicate: (guiObject: GuiObject) -> boolean)
+		local elapsed = 0
+		while #findShown(container, predicate) > 0 do
+			if elapsed > WAIT_TIMEOUT then
+				error(`{description} was still shown after {WAIT_TIMEOUT} seconds`)
+			end
+			act(function()
+				elapsed += task.wait()
+			end)
+		end
+	end
+
+	local function waitForTextGone(text: string, className: string?)
+		waitForGone(`text "{text}"`, matchText(text, className))
+	end
+
+	-- Foundation tags a component given a `testId` with `data-testid=<testId>`.
+	local function matchTestId(testId: string): (guiObject: GuiObject) -> boolean
+		local tag = `data-testid={testId}`
+		return function(guiObject)
+			return guiObject:HasTag(tag)
+		end
+	end
+
+	local function waitForTestId(testId: string): GuiObject
+		return waitFor(`test ID "{testId}"`, matchTestId(testId))
+	end
+
+	local function waitForTestIdGone(testId: string)
+		waitForGone(`test ID "{testId}"`, matchTestId(testId))
 	end
 
 	--[[
@@ -240,6 +285,12 @@ local function mountJourney(): Journey
 		hasText = hasText,
 		clickText = clickText,
 		typeInto = typeInto,
+		waitForTextGone = waitForTextGone,
+		waitForTestId = waitForTestId,
+		waitForTestIdGone = waitForTestIdGone,
+		settle = function()
+			settle("an outside change")
+		end,
 		destroy = destroy,
 	}
 end
