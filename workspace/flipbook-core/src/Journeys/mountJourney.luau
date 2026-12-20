@@ -153,10 +153,36 @@ local function mountJourney(): Journey
 		end
 	end
 
-	act(function()
-		app.mount()
+	--[[
+		The local storage store lives at module level, so every app mounted in
+		one spec file shares it. Clearing it when a journey ends keeps the Story
+		it opened, or anything it pinned, from being restored in the next one.
+	]]
+	local function destroy()
+		local ok, problem = pcall(function()
+			local localStorageStore = LocalStorageStore.get()
+			localStorageStore.waitForLoaded()
+			act(function()
+				localStorageStore.setStorage({})
+				app.destroy()
+			end)
+		end)
+		container:Destroy()
+		if not ok then
+			error(problem, 0)
+		end
+	end
+
+	local mounted, problem = pcall(function()
+		act(function()
+			app.mount()
+		end)
+		settle("mounting")
 	end)
-	settle("mounting")
+	if not mounted then
+		pcall(destroy)
+		error(problem, 0)
+	end
 
 	-- Matches labels and buttons. A TextBox's text is what someone typed, not
 	-- something the app displays, so typing a search term doesn't make the
@@ -218,21 +244,6 @@ local function mountJourney(): Journey
 			typeAsync(widget, target, text)
 		end)
 		settle(`typing "{text}"`)
-	end
-
-	--[[
-		The local storage store lives at module level, so every app mounted in
-		one spec file shares it. Clearing it when a journey ends keeps the Story
-		it opened, or anything it pinned, from being restored in the next one.
-	]]
-	local function destroy()
-		local localStorageStore = LocalStorageStore.get()
-		localStorageStore.waitForLoaded()
-		act(function()
-			localStorageStore.setStorage({})
-			app.destroy()
-		end)
-		container:Destroy()
 	end
 
 	return {

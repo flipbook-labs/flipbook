@@ -7,14 +7,22 @@ local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
 local test = JestGlobals.test
 
+local currentJourney: mountJourney.Journey?
 local journey: mountJourney.Journey
 
 beforeEach(function()
-	journey = mountJourney()
+	currentJourney = nil
+	local mounted = mountJourney()
+	currentJourney = mounted
+	journey = mounted
 end)
 
 afterEach(function()
-	journey.destroy()
+	if currentJourney then
+		local mounted = currentJourney
+		currentJourney = nil
+		mounted.destroy()
+	end
 end)
 
 test("open a Story from the sidebar", function()
