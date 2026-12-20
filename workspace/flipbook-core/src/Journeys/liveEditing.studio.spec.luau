@@ -11,6 +11,8 @@ local test = JestGlobals.test
 -- These journeys type into modules one character at a time through the
 -- script editor, the way someone editing in Studio changes a Story.
 
+local currentJourney: mountJourney.Journey?
+local currentFixtures: createJourneyFixtures.JourneyFixtures?
 local journey: mountJourney.Journey
 local fixtures: createJourneyFixtures.JourneyFixtures
 
@@ -37,7 +39,9 @@ end
 -- Each journey names its Storybook, so it can't be confused with one an
 -- earlier journey removed.
 local function openEditedStory(storybookName: string)
-	journey = mountJourney()
+	local mounted = mountJourney()
+	currentJourney = mounted
+	journey = mounted
 	journey.clickText(storybookName)
 	journey.clickText("Edited")
 end
@@ -45,12 +49,29 @@ end
 -- Each journey adds its modules to these fixtures before it mounts the app,
 -- so the app finds them when it starts.
 beforeEach(function()
-	fixtures = createJourneyFixtures()
+	currentJourney = nil
+	local created = createJourneyFixtures()
+	currentFixtures = created
+	fixtures = created
 end)
 
 afterEach(function()
-	journey.destroy()
-	fixtures.destroy()
+	local mounted = currentJourney
+	currentJourney = nil
+	local created = currentFixtures
+	currentFixtures = nil
+
+	local journeyDestroyed = true
+	local journeyProblem: unknown = nil
+	if mounted then
+		journeyDestroyed, journeyProblem = pcall(mounted.destroy)
+	end
+	if created then
+		created.destroy()
+	end
+	if not journeyDestroyed then
+		error(journeyProblem, 0)
+	end
 end)
 
 test("typing in a Story's source updates it as you go", function()
