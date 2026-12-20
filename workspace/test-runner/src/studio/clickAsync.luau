@@ -1,10 +1,6 @@
 local UserInputService = game:GetService("UserInputService")
 
--- Studio needs a moment between input events to dispatch each one. These gaps
--- worked for Foundation's buttons and checkboxes in Studio 0.749.
-local MOVE_DELAY = 0.1
-local PRESS_DELAY = 0.08
-local RELEASE_DELAY = 0.15
+local inputTiming = require("./inputTiming")
 
 -- How long to wait for the target to be laid out before giving up.
 local LAYOUT_TIMEOUT = 2
@@ -56,11 +52,11 @@ local function clickAsync(widget: DockWidgetPluginGui, target: GuiObject)
 	local position = target.AbsolutePosition - widget.AbsolutePosition + target.AbsoluteSize / 2
 
 	virtualInput:SendMousePosition(position)
-	task.wait(MOVE_DELAY)
+	task.wait(inputTiming.move)
 	virtualInput:SendMouseButton(position, Enum.UserInputType.MouseButton1, true)
-	task.wait(PRESS_DELAY)
+	task.wait(inputTiming.press)
 	virtualInput:SendMouseButton(position, Enum.UserInputType.MouseButton1, false)
-	task.wait(RELEASE_DELAY)
+	task.wait(inputTiming.release)
 end
 
 return clickAsync

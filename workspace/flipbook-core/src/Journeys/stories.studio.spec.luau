@@ -1,0 +1,47 @@
+local JestGlobals = require("@pkg/JestGlobals")
+
+local mountJourney = require("./mountJourney")
+
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local expect = JestGlobals.expect
+local test = JestGlobals.test
+
+local journey: mountJourney.Journey
+
+beforeEach(function()
+	journey = mountJourney()
+end)
+
+afterEach(function()
+	journey.destroy()
+end)
+
+test("open a Story from the sidebar", function()
+	journey.clickText("Example Storybook")
+	journey.clickText("Functional")
+
+	journey.waitForText("Functional Story", "TextLabel")
+	expect(journey.hasText("Select a story to preview it")).toBe(false)
+end)
+
+test("change a control and see the Story update", function()
+	journey.clickText("Example Storybook")
+	journey.clickText("Functional")
+	journey.waitForText("Functional Story", "TextLabel")
+
+	journey.typeInto("Enter text...", "Hello from a journey")
+
+	journey.waitForText("Hello from a journey", "TextLabel")
+	expect(journey.hasText("Functional Story", "TextLabel")).toBe(false)
+end)
+
+test("search the sidebar and open the match", function()
+	expect(journey.hasText("FlipbookCore")).toBe(true)
+
+	journey.typeInto("Search...", "Functional")
+
+	journey.clickText("Functional")
+	journey.waitForText("Functional Story", "TextLabel")
+	expect(journey.hasText("FlipbookCore")).toBe(false)
+end)
