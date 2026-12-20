@@ -26,8 +26,11 @@ export type JestResults = {
 }
 
 --[[
-	Reduces Jest's aggregated results to counts and the failures, small enough
-	to send back from a Studio run and print in a terminal.
+	Jest's aggregated results hold an entry for every test, passing or not.
+	`lute run test --studio` prints only the totals and the failures, so this
+	keeps just those: the counts, whether the run passed, and each failure's
+	spec path, test name, and message. The summary travels back from Studio as
+	one JSON line in its Output.
 
 	A spec module can fail without any test failing, for example when it throws
 	while loading. Jest reports that only as the module's failure message, so it
