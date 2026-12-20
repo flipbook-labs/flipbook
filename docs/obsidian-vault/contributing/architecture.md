@@ -15,6 +15,7 @@ flipbook/
   workspace/
     flipbook-core/         # React app, story browser, settings, and telemetry
     flipbook-agents/       # AgentGateway actions, controller, and protocol types
+    flipbook-journeys/     # Studio specs that drive the whole app with real input
     test-runner/           # Jest runner
     example/               # Dogfood Stories and components
     code-samples/          # Source-backed documentation examples
