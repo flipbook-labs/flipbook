@@ -30,6 +30,7 @@ type TestSummary = {
 	numFailedTests: number,
 	numTotalTests: number,
 	numTotalTestSuites: number,
+	numFailedSpecModules: number,
 	failures: { TestFailure },
 }
 
@@ -64,8 +65,11 @@ local function printSummary(summary: TestSummary)
 		print()
 	end
 
+	local moduleFailures = if summary.numFailedSpecModules > 0
+		then `; {summary.numFailedSpecModules} spec modules failed outside their tests`
+		else ""
 	print(
-		`Studio specs: {summary.numPassedTests} passed, {summary.numFailedTests} failed, {summary.numTotalTests} total, in {summary.numTotalTestSuites} spec modules`
+		`Studio specs: {summary.numPassedTests} passed, {summary.numFailedTests} failed, {summary.numTotalTests} total, in {summary.numTotalTestSuites} spec modules{moduleFailures}`
 	)
 end
 
