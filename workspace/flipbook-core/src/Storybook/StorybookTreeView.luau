@@ -10,8 +10,10 @@ local createTreeNodeForStoryModule = require("@root/Storybook/createTreeNodeForS
 local createTreeNodesForStorybook = require("@root/Storybook/createTreeNodesForStorybook")
 local doesTreeNodeMatchSearch = require("@root/Storybook/doesTreeNodeMatchSearch")
 local findTreeNodeFromPath = require("@root/TreeView/findTreeNodeFromPath")
+local syncStoryNodes = require("@root/Storybook/syncStoryNodes")
 local useLastOpenedStory = require("@root/Storybook/useLastOpenedStory")
 local usePrevious = require("@root/Common/usePrevious")
+local watchStoryRoots = require("@root/Storybook/watchStoryRoots")
 
 type TreeNodeStore = TreeView.TreeNodeStore
 type LoadedStorybook = Storyteller.LoadedStorybook
@@ -39,6 +41,7 @@ local function StorybookTreeView(props: Props)
 	local storybooks = useStorybooks()
 	local orphanedStoryModules = useOrphanedStoryModules()
 	local nodesByInstance = useRef<<{ [Instance]: TreeNodeStore }>>({})
+	local stopWatchingByInstance = useRef<<{ [Instance]: () -> () }>>({})
 
 	local pinnedInstanceStore = useSignalState(PinnedInstanceStore.get)
 
@@ -139,6 +142,11 @@ local function StorybookTreeView(props: Props)
 
 				nodesByInstance.current[storybook.source] = node
 				storybookByNodeId.current[node.id] = storybook
+				-- The Storybook's rows are built once here. Watching its story
+				-- roots keeps them current as Stories are added, removed, or renamed.
+				stopWatchingByInstance.current[storybook.source] = watchStoryRoots(storybook, function()
+					syncStoryNodes(node, storybook)
+				end)
 
 				if pinnedInstanceStore.isPinned(storybook.source) then
 					node.setIsPinned(true)
@@ -209,9 +217,24 @@ local function StorybookTreeView(props: Props)
 			if not table.find(instances, instance) then
 				node.parentTo(nil)
 				nodesByInstance.current[instance] = nil
+
+				local stopWatching = stopWatchingByInstance.current[instance]
+				if stopWatching then
+					stopWatching()
+					stopWatchingByInstance.current[instance] = nil
+				end
 			end
 		end
 	end, { storybooks.available, storybooks.unavailable, orphanedStoryModules } :: { unknown })
+
+	useEffect(function()
+		return function()
+			for _, stopWatching in stopWatchingByInstance.current do
+				stopWatching()
+			end
+			table.clear(stopWatchingByInstance.current)
+		end
+	end, {})
 
 	-- Open the requested story, or reopen the story from the previous session.
 	local wasInitialStoryOpened = useRef(false)
