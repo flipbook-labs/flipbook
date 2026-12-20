@@ -221,7 +221,7 @@ local function StoryError(props: Props)
 					text = openScriptButtonText,
 					icon = IconName.Code,
 					variant = ButtonVariant.Emphasis,
-					size = InputSize.Small,
+					size = InputSize.Medium,
 					testId = "open-story-script",
 					onActivated = function()
 						if props.onOpenScript then
