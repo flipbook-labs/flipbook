@@ -45,6 +45,9 @@ local function watchStoryRoots(storybook: LoadedStorybook, onChange: () -> ()): 
 		table.insert(
 			connections,
 			root.DescendantAdded:Connect(function(descendant)
+				if not descendant:IsA("ModuleScript") then
+					return
+				end
 				watchName(descendant)
 				queueChange()
 			end)
@@ -53,10 +56,13 @@ local function watchStoryRoots(storybook: LoadedStorybook, onChange: () -> ()): 
 		table.insert(
 			connections,
 			root.DescendantRemoving:Connect(function(descendant)
-				local nameConnection = if descendant:IsA("ModuleScript") then nameConnections[descendant] else nil
+				if not descendant:IsA("ModuleScript") then
+					return
+				end
+				local nameConnection = nameConnections[descendant]
 				if nameConnection then
 					nameConnection:Disconnect()
-					nameConnections[descendant :: ModuleScript] = nil
+					nameConnections[descendant] = nil
 				end
 				queueChange()
 			end)

@@ -40,7 +40,12 @@ local function removeStoryNode(storybookNode: TreeNodeStore, node: TreeNodeStore
 	local parent = node.getParent()
 	node.parentTo(nil)
 
-	while parent and parent ~= storybookNode and #parent.getChildren() == 0 do
+	while
+		parent
+		and parent ~= storybookNode
+		and parent.getIcon() == TreeView.TreeNodeIcon.Folder
+		and #parent.getChildren() == 0
+	do
 		local grandparent = parent.getParent()
 		parent.parentTo(nil)
 		parent = grandparent
@@ -69,7 +74,13 @@ local function syncStoryNodes(storybookNode: TreeNodeStore, storybook: LoadedSto
 		end
 	end
 
+	local seenModules: { [Instance]: boolean } = {}
 	for _, storyModule in storyModules do
+		if seenModules[storyModule] then
+			continue
+		end
+		seenModules[storyModule] = true
+
 		local existingNode = storyNodes[storyModule]
 		if existingNode then
 			local name = storyModule.Name:gsub("%.story", "")

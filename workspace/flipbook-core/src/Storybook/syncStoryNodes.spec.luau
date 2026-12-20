@@ -105,3 +105,27 @@ test("removes the row for a module renamed so it's no longer a Story", function(
 
 	expect(getPaths()).toEqual({})
 end)
+
+test("keeps a surviving parent Story when a child Story beneath it is removed", function()
+	local parentStory = addModule(storyRoot, "Parent.story")
+	local childStory = addModule(parentStory, "Child.story")
+	syncStoryNodes(storybookNode, storybook)
+
+	childStory:Destroy()
+	syncStoryNodes(storybookNode, storybook)
+
+	expect(getPaths()).toEqual({ "Storybook/Parent" })
+end)
+
+test("does not duplicate rows when overlapping storyRoots return the same Story twice", function()
+	local folder = Instance.new("Folder")
+	folder.Name = "Forms"
+	folder.Parent = storyRoot
+	addModule(folder, "Input.story")
+	storybook.storyRoots = { storyRoot, folder }
+
+	syncStoryNodes(storybookNode, storybook)
+	syncStoryNodes(storybookNode, storybook)
+
+	expect(getPaths()).toEqual({ "Storybook/Input" })
+end)
