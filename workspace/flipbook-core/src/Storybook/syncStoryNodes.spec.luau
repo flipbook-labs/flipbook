@@ -117,6 +117,30 @@ test("keeps a surviving parent Story when a child Story beneath it is removed", 
 	expect(getPaths()).toEqual({ "Storybook/Parent" })
 end)
 
+test("keeps a child Story when its parent Story is renamed to a non-Story", function()
+	local parentStory = addModule(storyRoot, "Parent.story")
+	local childStory = addModule(parentStory, "Child.story")
+	syncStoryNodes(storybookNode, storybook)
+
+	local parentRow = storybookNode.getChildren()[1]
+	local childRow = parentRow.getChildren()[1]
+	childRow.setIsSelected(true)
+
+	parentStory.Name = "Parent"
+	syncStoryNodes(storybookNode, storybook)
+
+	expect(getPaths()).toEqual({ "Storybook/Parent", "Storybook/Parent/Child" })
+	expect(parentRow.getIcon()).toBe(TreeView.TreeNodeIcon.Folder)
+	expect(childRow.getIsSelected()).toBe(true)
+
+	parentStory.Name = "Parent.story"
+	syncStoryNodes(storybookNode, storybook)
+
+	expect(getPaths()).toEqual({ "Storybook/Parent", "Storybook/Parent/Child" })
+	expect(parentRow.getIcon()).toBe(TreeView.TreeNodeIcon.Story)
+	expect(childStory.Parent).toBe(parentStory)
+end)
+
 test("does not duplicate rows when overlapping storyRoots return the same Story twice", function()
 	local folder = Instance.new("Folder")
 	folder.Name = "Forms"

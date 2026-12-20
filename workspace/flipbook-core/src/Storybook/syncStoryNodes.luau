@@ -35,8 +35,23 @@ local function addStoryNode(storybookNode: TreeNodeStore, storybook: LoadedStory
 	end
 end
 
--- Removes the node, then any folders above it that it leaves empty.
+--[[
+	Removes the node, then any folders above it that it leaves empty. If the
+	node still has child rows (such as a parent Story renamed so it's no longer
+	a Story while a child Story remains beneath it), turns it into a folder row
+	so the surviving children stay in place.
+]]
 local function removeStoryNode(storybookNode: TreeNodeStore, node: TreeNodeStore)
+	if #node.getChildren() > 0 then
+		local instance = node.getInstance()
+		if instance then
+			node.setName(instance.Name)
+		end
+		node.setIcon(TreeView.TreeNodeIcon.Folder)
+		node.setIsSelected(false)
+		return
+	end
+
 	local parent = node.getParent()
 	node.parentTo(nil)
 
@@ -67,10 +82,16 @@ local function syncStoryNodes(storybookNode: TreeNodeStore, storybook: LoadedSto
 	local storyModules = Storyteller.findStoryModulesForStorybook(storybook)
 
 	local storyNodes: { [Instance]: TreeNodeStore } = {}
+	local folderNodes: { [Instance]: TreeNodeStore } = {}
 	for _, descendant in storybookNode.getDescendants() do
 		local instance = descendant.getInstance()
-		if instance and descendant.getIcon() == TreeView.TreeNodeIcon.Story then
+		if not instance then
+			continue
+		end
+		if descendant.getIcon() == TreeView.TreeNodeIcon.Story then
 			storyNodes[instance] = descendant
+		elseif descendant.getIcon() == TreeView.TreeNodeIcon.Folder then
+			folderNodes[instance] = descendant
 		end
 	end
 
@@ -86,6 +107,11 @@ local function syncStoryNodes(storybookNode: TreeNodeStore, storybook: LoadedSto
 			local name = storyModule.Name:gsub("%.story", "")
 			existingNode.setName(name)
 			storyNodes[storyModule] = nil
+		elseif folderNodes[storyModule] then
+			local existingFolder = folderNodes[storyModule]
+			local name = storyModule.Name:gsub("%.story", "")
+			existingFolder.setName(name)
+			existingFolder.setIcon(TreeView.TreeNodeIcon.Story)
 		else
 			addStoryNode(storybookNode, storybook, storyModule)
 		end
