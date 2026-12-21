@@ -1,3 +1,4 @@
+local JestGlobals = require("@pkg/JestGlobals")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Telemetry = require(script.Parent.Parent["flipbook-telemetry"])
 
@@ -9,6 +10,7 @@ local getTestWidget = require("@workspace/test-runner/src/studio/getTestWidget")
 local typeAsync = require("@workspace/test-runner/src/studio/typeAsync")
 
 local act = ReactRoblox.act
+local expect = JestGlobals.expect
 
 -- How long a step waits for what it's looking for before failing.
 local WAIT_TIMEOUT = 5
@@ -93,6 +95,8 @@ end
 	through it. The app lists the dev plugin's own Storybooks, including the
 	example Storybook in `workspace/example`.
 
+	The widget's title shows the running test's name until `destroy` is called.
+
 	The app's telemetry client starts out declined. So the consent dialog stays
 	closed, and nothing a journey does is sent.
 
@@ -102,6 +106,8 @@ end
 ]]
 local function mountJourney(): Journey
 	local widget = getTestWidget()
+	local widgetTitle = widget.Title
+	widget.Title = `{widgetTitle}: {expect.getState().currentTestName}`
 
 	local container = Instance.new("Frame")
 	container.Name = "Journey"
@@ -168,6 +174,7 @@ local function mountJourney(): Journey
 			end)
 		end)
 		container:Destroy()
+		widget.Title = widgetTitle
 		if not ok then
 			error(problem, 0)
 		end
