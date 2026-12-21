@@ -114,12 +114,18 @@ local function runStudioSpecs(options: RunStudioSpecsOptions): boolean
 	})
 
 	print("Running Studio specs in a new Roblox Studio...")
-	local result = runStudioScript({
-		place = placePath,
-		script = ".lute/tasks/run-studio-tests.luau",
-		timeout = TIMEOUT_SECONDS,
-	})
+	local ok, resultOrProblem = pcall(function()
+		return runStudioScript({
+			place = placePath,
+			script = ".lute/tasks/run-studio-tests.luau",
+			timeout = TIMEOUT_SECONDS,
+		})
+	end)
 	fs.remove(placePath)
+	if not ok then
+		error(resultOrProblem, 0)
+	end
+	local result = resultOrProblem :: runStudioScript.RunStudioScriptResult
 
 	if result.isTimedOut then
 		print(`Studio didn't finish within {TIMEOUT_SECONDS} seconds, so it was killed`)
