@@ -333,7 +333,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 		speedButtons[`Speed_{index}`] = e(Button, {
 			LayoutOrder = index,
 			text = label,
-			size = Foundation.Enums.ButtonSize.XSmall,
+			size = Foundation.Enums.ButtonSize.Small,
 			variant = if speed == option
 				then Foundation.Enums.ButtonVariant.Emphasis
 				else Foundation.Enums.ButtonVariant.Subtle,
@@ -352,7 +352,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 		}, {
 			Row = e(View, {
 				LayoutOrder = 1,
-				tag = "auto-y align-y-center gap-small padding-x-medium padding-y-small row size-full-0",
+				tag = "auto-y align-y-center gap-medium padding-x-medium padding-y-small row size-full-0",
 			}, {
 				Status = e(Text, {
 					LayoutOrder = 1,
@@ -409,14 +409,14 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 	}, {
 		Toolbar = e(View, {
 			LayoutOrder = 1,
-			tag = "auto-y align-y-center gap-small padding-x-medium padding-y-small row size-full-0",
+			tag = "auto-y align-y-center gap-medium padding-x-medium padding-y-medium row size-full-0",
 		}, {
 			JourneyPicker = if #journeyNames > 1
 				then e(Foundation.Dropdown.Root, {
 					LayoutOrder = 1,
 					size = Foundation.Enums.InputSize.Small,
 					label = "",
-					width = UDim.new(0, 170),
+					width = UDim.new(0, 180),
 					value = selectedName,
 					isDisabled = isLocked,
 					items = dropdownItems,
@@ -453,13 +453,22 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 				onActivated = onStop,
 			}),
 
-			SpeedGroup = e(View, {
+			SpeedDivider = e(View, {
 				LayoutOrder = 4,
-				tag = "auto-xy align-y-center gap-xsmall row",
+				tag = "auto-x size-0-600",
+			}, {
+				Line = e(Divider, {
+					orientation = Foundation.Enums.DividerOrientation.Vertical,
+				}),
+			}),
+
+			SpeedGroup = e(View, {
+				LayoutOrder = 5,
+				tag = "auto-xy align-y-center gap-small row",
 			}, speedButtons),
 
 			Status = e(Text, {
-				LayoutOrder = 5,
+				LayoutOrder = 6,
 				Text = statusText,
 				tag = `auto-y fill text-align-x-right text-caption-medium {statusTag}`,
 			}),

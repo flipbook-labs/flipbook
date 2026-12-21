@@ -26,7 +26,7 @@ local useMemo = React.useMemo
 local useSignalState = ReactCharm.useSignalState
 local useState = React.useState
 
-local COLLAPSED_HEADER_HEIGHT = 40
+local COLLAPSED_HEADER_HEIGHT = 48
 
 type StoryJourneys = FlipbookJourneys.StoryJourneys
 
@@ -138,26 +138,31 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 		}, {
 			TabsWrapper = e(View, {
 				LayoutOrder = 1,
-				tag = "align-y-center auto-y flex-x-between padding-x-medium row size-full-0",
+				tag = "auto-y padding-x-medium size-full-0",
 			}, {
 				Tabs = e(Foundation.Tabs, {
 					tabs = tabs,
 					activeTabId = activeTabId,
 					onActivated = onTabActivated,
 					fillBehavior = Foundation.Enums.FillBehavior.Fit,
-					LayoutOrder = 1,
 				}),
 
-				CollapseToggle = e(Tooltip, {
-					LayoutOrder = 2,
-					align = PopoverAlign.End,
-					side = PopoverSide.Top,
-					title = if isCollapsed then "Expand Panel" else "Collapse Panel",
+				CollapseToggle = e(View, {
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.fromScale(1, 0.5),
+					ZIndex = 5,
+					tag = "auto-xy",
 				}, {
-					Trigger = e(IconButton, {
-						icon = if isCollapsed then IconName.ChevronSmallUp else IconName.ChevronSmallDown,
-						onActivated = onToggleCollapse,
-						size = InputSize.XSmall,
+					Tooltip = e(Tooltip, {
+						align = PopoverAlign.End,
+						side = PopoverSide.Top,
+						title = if isCollapsed then "Expand Panel" else "Collapse Panel",
+					}, {
+						Trigger = e(IconButton, {
+							icon = if isCollapsed then IconName.ChevronSmallUp else IconName.ChevronSmallDown,
+							onActivated = onToggleCollapse,
+							size = InputSize.XSmall,
+						}),
 					}),
 				}),
 			}),
