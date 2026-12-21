@@ -14,6 +14,7 @@ local defaultSettings = require("@root/UserSettings/defaultSettings")
 local Object = LuauPolyfill.Object
 
 local Badge = Foundation.Badge
+local ButtonVariant = Foundation.Enums.ButtonVariant
 local Dialog = Foundation.Dialog
 local Divider = Foundation.Divider
 local Dropdown = Foundation.Dropdown
@@ -133,6 +134,9 @@ local function Topbar(props: TopbarProps)
 								name = IconName.Sidebar,
 								variant = if props.isSidebarCollapsed then IconVariant.Regular else IconVariant.Filled,
 							},
+							variant = if props.isSidebarCollapsed
+								then ButtonVariant.Utility
+								else ButtonVariant.SoftEmphasis,
 							onActivated = props.onToggleSidebar,
 							size = InputSize.Small,
 						}),
