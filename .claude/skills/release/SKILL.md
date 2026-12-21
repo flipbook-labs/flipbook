@@ -58,7 +58,7 @@ Community first. Flipbook may run inside internal Roblox environments, but the i
 
 Telemetry. Collection is opt-in. The telemetry client's `capture` sends nothing unless consent is `Granted`. Any change that adds events, fields, or a new kind of collection must stay behind that consent and must say in the pull request what is collected, why, and how it respects privacy. Do not add collection that bypasses `capture`.
 
-Dependency bumps. After changing `wally.toml`, `pkg.luau`, `rokit.toml`, or `RobloxPackages`, rebuild with `--clean` before you trust any result, because a cached build can hide a broken require. For Storyteller or ModuleLoader changes, verify through Flipbook with the overlay described in [`dev-env`](../dev-env/SKILL.md) before relying on a release of the dependency. Confirm the overlay is the code that ran. Do not bump tool versions as a side effect of another change.
+Dependency bumps. After changing `wally.toml`, `pkg.luau`, `rokit.toml`, or `RobloxPackages`, rebuild with `--clean` before you trust any result, because a cached build can hide a broken require. For Storyteller or ModuleLoader changes, verify through Flipbook with the overlay described in [`dev-env`](../dev-env/SKILL.md) before relying on a release of the dependency. Confirm the overlay is the code that ran. When upgrading Storyteller, mirror any new or changed Story, Storybook, StoryGroup, `ControlType`, or control schema fields into `workspace/flipbook-api` and its compatibility specs in the same pull request, because `workspace/flipbook-api` deliberately carries no runtime dependency on Storyteller. Do not bump tool versions as a side effect of another change.
 
 ## Re-verify
 
