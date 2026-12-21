@@ -56,7 +56,7 @@ local function runStudioScript(options: RunStudioScriptOptions): RunStudioScript
 	}
 	-- Keeps Studio from taking focus while it runs. Studio only supports this
 	-- argument on macOS.
-	if system.os == "Darwin" then
+	if system.macos then
 		table.insert(args, "--background")
 	end
 
