@@ -1,11 +1,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ScriptEditorService = game:GetService("ScriptEditorService")
 
+local FlipbookJourneys = require("@workspace/flipbook-journeys/src")
 local ReactRoblox = require("@pkg/ReactRoblox")
 
-local inputTiming = require("@workspace/test-runner/src/studio/inputTiming")
-
 local act = ReactRoblox.act
+local inputTiming = FlipbookJourneys.inputTiming
 
 export type JourneyFixtures = {
 	--- Adds a Folder holding a Storybook module named `name`, whose Stories

@@ -23,6 +23,7 @@ export type Props = {
 	story: LoadedStory,
 
 	extraProps: types.ExtraStoryProps?,
+	resetVersion: number?,
 	LayoutOrder: number?,
 }
 
@@ -50,21 +51,25 @@ local function StoryPreview(props: Props): React.Node
 		boundary shows it like any other Story error, and clears once a
 		different Story is selected.
 	]]
-	local storyContainer = e(ErrorBoundary, {
-		resetKey = props.story,
-		fallback = function(problem: string)
-			return e(StoryError, {
-				errorMessage = problem,
-			})
-		end,
-	}, {
-		StoryContainer = e(Storyteller.StoryContainer, {
+	local storyInstanceKey = `StoryContainer_{props.resetVersion or 0}`
+
+	local storyChildren: { [string]: React.Node } = {
+		[storyInstanceKey] = e(Storyteller.StoryContainer, {
 			story = props.story,
 			controls = controls,
 			extraProps = props.extraProps,
 			onError = setErr,
 		}),
-	})
+	}
+
+	local storyContainer = e(ErrorBoundary, {
+		resetKey = `{props.story}_{props.resetVersion or 0}`,
+		fallback = function(problem: string)
+			return e(StoryError, {
+				errorMessage = problem,
+			})
+		end,
+	}, storyChildren)
 
 	if isMountedInViewport then
 		return ReactRoblox.createPortal({

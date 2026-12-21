@@ -12,9 +12,9 @@ export type RunStudioTestsOptions = {
 }
 
 --[[
-	Runs the `.studio.spec` modules with Jest and returns a summary of the
+	Runs the `.journey` modules with Jest and returns a summary of the
 	results. Unlike the Open Cloud run, this happens inside Flipbook's dev
-	plugin in a real Studio, so specs can send real input to a plugin widget.
+	plugin in a real Studio, so journeys can send real input to a plugin widget.
 
 	The specs get the same globals and Charm flags as in the Open Cloud run
 	(see `init.luau`). The plugin keeps running after the specs finish, so these

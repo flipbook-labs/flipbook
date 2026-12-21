@@ -67,6 +67,14 @@ local function FlipbookApp()
 			dragHandles = { PanelTypes.DragHandle.Right },
 			minSize = Vector2.new(constants.SIDEBAR_MIN_WIDTH, 0),
 			maxSize = Vector2.new(constants.SIDEBAR_MAX_WIDTH, math.huge),
+			minRemainingSize = Vector2.new(constants.SIDEBAR_MIN_REMAINING_WIDTH, 0),
+			onResizeEnd = function(newSize: Vector2)
+				userSettingsStore.setStorage(function(prev)
+					local nextStorage = table.clone(prev)
+					nextStorage.sidebarWidth = newSize.X
+					return nextStorage
+				end)
+			end,
 		}, {
 			Sidebar = React.createElement(Sidebar, {
 				topbarInset = occludingTopbarInset,

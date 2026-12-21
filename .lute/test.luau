@@ -34,7 +34,7 @@ args:add("run-only", "flag", {
 	help = "Run cloud tests from an existing test place",
 })
 args:add("studio", "flag", {
-	help = "Run the .studio.spec modules in a local Roblox Studio instead of the Open Cloud suite",
+	help = "Run the .journey modules in a local Roblox Studio instead of the Open Cloud suite",
 })
 
 args:parse({ ... })

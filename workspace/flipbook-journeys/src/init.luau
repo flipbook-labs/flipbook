@@ -1,1 +1,50 @@
-return {}
+local PlaybackMode = require("@root/runner/PlaybackMode")
+local StepStatus = require("@root/runner/StepStatus")
+local clickAsync = require("@root/input/clickAsync")
+local createJourneyContext = require("@root/runner/createJourneyContext")
+local createRunController = require("@root/runner/createRunController")
+local inputTiming = require("@root/input/inputTiming")
+local normalizeJourney = require("@root/runner/normalizeJourney")
+local pressKeyAsync = require("@root/input/pressKeyAsync")
+local queryShown = require("@root/selectors/queryShown")
+local runJourney = require("@root/runner/runJourney")
+local scrollIntoView = require("@root/input/scrollIntoView")
+local typeAsync = require("@root/input/typeAsync")
+local types = require("@root/runner/types")
+
+export type Journey = types.Journey
+export type JourneyAction = types.JourneyAction
+export type JourneyConfig = types.JourneyConfig
+export type JourneyContext = types.JourneyContext
+export type JourneyContextOptions = types.JourneyContextOptions
+export type JourneyPlayFn = types.JourneyPlayFn
+export type JourneyRunController = types.JourneyRunController
+export type JourneyRunOptions = types.JourneyRunOptions
+export type JourneyRunResult = types.JourneyRunResult
+export type NormalizedJourney = types.NormalizedJourney
+export type PlaybackMode = types.PlaybackMode
+export type RunControllerOptions = types.RunControllerOptions
+export type StepRecord = types.StepRecord
+export type StepStatus = types.StepStatus
+export type StoryJourneys = types.StoryJourneys
+
+return {
+	PlaybackMode = PlaybackMode,
+	StepStatus = StepStatus,
+
+	clickAsync = clickAsync,
+	createJourneyContext = createJourneyContext,
+	createRunController = createRunController,
+	describeMatches = queryShown.describeMatches,
+	describeScreen = queryShown.describeScreen,
+	inputTiming = inputTiming,
+	isShown = queryShown.isShown,
+	normalizeJourney = normalizeJourney,
+	pressKeyAsync = pressKeyAsync,
+	queryShown = queryShown.queryShown,
+	queryShownByPlaceholder = queryShown.queryShownByPlaceholder,
+	queryShownByText = queryShown.queryShownByText,
+	runJourney = runJourney,
+	scrollIntoView = scrollIntoView,
+	typeAsync = typeAsync,
+}
