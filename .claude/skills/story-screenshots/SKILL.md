@@ -11,7 +11,7 @@ Capturing needs Studio MCP, and attaching needs a browser signed in to GitHub. W
 
 ## What to capture
 
-Capture each Story the change affects, in the state that shows the change. When the change alters UI that already exists, capture the same Story from `main`'s build too, and show them as before and after. When the change depends on the theme, capture light and dark.
+Capture each Story the change affects, in the state that shows the change. Use a screenshot for layout, styling, copy, or one steady state, and record a short video when the behavior depends on hover, motion, input, timing, or a transition between states. When the change alters UI that already exists, capture the same Story from `main`'s build too, and show them as before and after. When no real prior behavior exists, capture an after-only result and label any staged demonstration as illustrative rather than Before. When the change depends on the theme, capture light and dark.
 
 Every image is evidence of something, so check each one before using it. A blank, loading, or solid-color capture isn't evidence.
 
@@ -81,6 +81,20 @@ GitHub has no API for adding an image to a pull request body. It hosts an image 
 6. Put the images in the pull request template's Visuals section, which sits between Solution and Testing, with a line before each one saying what it shows. Lay out a before and after as a two-column table.
 
 If no browser is available, don't skip the evidence silently. Say in Testing which screenshots were captured and where they are, so the person can attach them.
+
+## Video
+
+When a change needs video instead of a screenshot, drive the interaction with Studio MCP input or gateway actions and leave the physical cursor out of the recording. Do not move the user's real pointer unless they ask for it. Before recording the full clip, take a short probe and inspect a few frames to confirm the UI repaints while the recorder watches it, because background or window-targeted capture can freeze accelerated surfaces.
+
+Keep matched before and after clips on the same Story, controls, viewport dimensions, crop, theme, input sequence, and timing, so the revision is the only variable. Confirm the widget's `Flipbook [<sha>]` name before each clip to be sure Studio loaded the build you expect, and rebuild your branch's plugin when you finish.
+
+Before attaching a clip, check the encoded file rather than uploading the first output:
+
+- Decode the whole file, rather than probing only its header, so truncated or broken files fail early.
+- Inspect frames from before, during, and after the interaction to confirm the target UI changes. A pointer moving over unchanged pixels is not evidence of application behavior.
+- Watch the final encode at normal speed for framing, readability, timing, and unrelated content.
+
+Upload verified clips through the same comment-box flow as screenshots. GitHub inserts a bare `user-attachments` URL for video instead of an `<img>` tag. Label each clip Before, After, or Illustrative with one line naming the visible difference.
 
 ## Re-verify
 
