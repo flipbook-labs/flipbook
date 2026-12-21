@@ -23,32 +23,31 @@ end
 ]]
 local function scrollIntoView(target: GuiObject)
 	local didScroll = false
-	local ancestor = target.Parent
+	local scrollingFrame = target:FindFirstAncestorWhichIsA("ScrollingFrame")
 
-	while ancestor do
-		if ancestor:IsA("ScrollingFrame") then
-			local delta = Vector2.new(
-				getScrollDelta(
-					target.AbsolutePosition.X,
-					target.AbsoluteSize.X,
-					ancestor.AbsolutePosition.X,
-					ancestor.AbsoluteWindowSize.X
-				),
-				getScrollDelta(
-					target.AbsolutePosition.Y,
-					target.AbsoluteSize.Y,
-					ancestor.AbsolutePosition.Y,
-					ancestor.AbsoluteWindowSize.Y
-				)
+	while scrollingFrame do
+		local delta = Vector2.new(
+			getScrollDelta(
+				target.AbsolutePosition.X,
+				target.AbsoluteSize.X,
+				scrollingFrame.AbsolutePosition.X,
+				scrollingFrame.AbsoluteWindowSize.X
+			),
+			getScrollDelta(
+				target.AbsolutePosition.Y,
+				target.AbsoluteSize.Y,
+				scrollingFrame.AbsolutePosition.Y,
+				scrollingFrame.AbsoluteWindowSize.Y
 			)
+		)
 
-			if delta.Magnitude > 0 then
-				ancestor.CanvasPosition += delta
-				didScroll = true
-				task.wait()
-			end
+		if delta.Magnitude > 0 then
+			scrollingFrame.CanvasPosition += delta
+			didScroll = true
+			task.wait()
 		end
-		ancestor = ancestor.Parent
+
+		scrollingFrame = scrollingFrame:FindFirstAncestorWhichIsA("ScrollingFrame")
 	end
 
 	if didScroll then
