@@ -26,8 +26,12 @@ local json = require("@std/json")
 local path = require("@std/path")
 local process = require("@std/process")
 
+local chooseViewportDataModel = require("@scripts/lib/chooseViewportDataModel")
+local findWidgetId = require("@scripts/lib/findWidgetId")
+
 local DEFAULT_STUDIO_MCP_PATH = "/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP"
 local RESPONSE_TIMEOUT_SECONDS = 30
+local CONNECT_TIMEOUT_SECONDS = 10
 
 --[[
 	Bash runs the MCP session because Lute can't write to a running process's
@@ -36,22 +40,29 @@ local RESPONSE_TIMEOUT_SECONDS = 30
 	responses to the output file, and the script waits for each response, found
 	by its request id, before sending the next request.
 
-	Until the server has connected to Studio, it rejects tool calls as an
-	unknown method (-32601 in JSON-RPC, the message format MCP uses). So the
-	script repeats the call until the server accepts it. Each attempt gets a new
-	id, because the rejected attempt's response stays in the output file. The
-	request arrives without an id, and `${request:1}` drops its opening brace
-	so the id can go in front.
+	A new server can take a few seconds to connect to Studio. Until then it
+	either rejects tool calls as an unknown method (-32601 in JSON-RPC, the
+	message format MCP uses) or answers as if no Studio were open. So the script
+	first repeats `list_roblox_studios` until a Studio is listed, and then sends
+	the request it was given. The list is JSON inside a JSON string, so its
+	quotes are escaped in the response. If no Studio is listed before the connect
+	timeout, the script sends the request anyway, and the caller reports what's
+	wrong.
 
-	The script prints the accepted call's response, then closes file
-	descriptor 3, which ends the server's input so the server exits.
+	Each call gets a new id, because earlier responses stay in the output file.
+	Requests are passed to `call` without an id, and `${1:1}` drops the opening
+	brace so the id can go in front.
+
+	The script prints the last response, then closes file descriptor 3, which
+	ends the server's input so the server exits.
 ]]
 local SESSION_SCRIPT = [==[
 set -euo pipefail
-server="$1"; output="$2"; request="$3"; timeout="$4"
+server="$1"; output="$2"; request="$3"; timeout="$4"; connectTimeout="$5"
 
 exec 3> >("$server" > "$output" 2>/dev/null)
 deadline=$((SECONDS + timeout))
+connectDeadline=$((SECONDS + connectTimeout))
 
 waitFor() {
 	until grep -q "\"id\":$1," "$output" 2>/dev/null; do
@@ -67,18 +78,24 @@ echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 waitFor 1
 echo '{"jsonrpc":"2.0","method":"notifications/initialized"}' >&3
 
-id=2
-while true; do
-	echo "{\"jsonrpc\":\"2.0\",\"id\":$id,${request:1}" >&3
+id=1
+call() {
+	id=$((id + 1))
+	echo "{\"jsonrpc\":\"2.0\",\"id\":$id,${1:1}" >&3
 	waitFor "$id"
 	response=$(grep "\"id\":$id," "$output")
-	if [[ "$response" != *'"code":-32601'* ]]; then
-		echo "$response"
+}
+
+while ((SECONDS < connectDeadline)); do
+	call '{"method":"tools/call","params":{"name":"list_roblox_studios","arguments":{}}}'
+	if [[ "$response" == *'\"studios\":[{'* ]]; then
 		break
 	fi
-	id=$((id + 1))
 	sleep 0.25
 done
+
+call "$request"
+echo "$response"
 exec 3>&-
 ]==]
 
@@ -155,6 +172,7 @@ local function callTool(serverPath: string, name: string, arguments: { [string]:
 		tostring(outputPath),
 		request,
 		tostring(RESPONSE_TIMEOUT_SECONDS),
+		tostring(CONNECT_TIMEOUT_SECONDS),
 	})
 	if fs.exists(outputPath) then
 		fs.remove(outputPath)
@@ -195,51 +213,26 @@ local function getText(content: { McpContent }): string
 	return table.concat(messages, "\n")
 end
 
---[[
-	Studio MCP gives each open widget an id made from the plugin's file name and
-	the widget's name, and lists each one on a line like this:
-
-		- plugin_gui_id: edit_user_Flipbook.rbxm_Flipbook [7c3bdc773] | plugin: Flipbook.rbxm | ...
-
-	This finds the one id that contains `query`, so callers can pass the part
-	they know, such as the commit.
-]]
-local function findOnlyWidget(serverPath: string, studioId: string, query: string): string
+local function captureWidget(serverPath: string, studioId: string, query: string): { McpContent }
 	local listing = getText(callTool(serverPath, "list_plugin_guis", {
 		studio_id = studioId,
 	}))
 
-	local widgetIds = {}
-	for widgetId in listing:gmatch("plugin_gui_id: (.-) | plugin:") do
-		if widgetId:find(query, 1, true) then
-			table.insert(widgetIds, widgetId)
-		end
-	end
-	if #widgetIds ~= 1 then
-		error(`expected one visible widget matching "{query}", found {#widgetIds}. Studio lists:\n{listing}`)
-	end
-	return widgetIds[1]
-end
-
-local function captureWidget(serverPath: string, studioId: string, query: string): { McpContent }
 	return callTool(serverPath, "capture_plugin_gui", {
 		studio_id = studioId,
-		plugin_gui_id = findOnlyWidget(serverPath, studioId, query),
+		plugin_gui_id = findWidgetId(listing, query),
 	})
 end
 
--- Embedded Flipbook runs in the Client data model, which Studio only has during
--- a playtest. So this captures Client when it's there, and Edit when it isn't.
 local function captureViewport(serverPath: string, studioId: string): { McpContent }
 	local state = getText(callTool(serverPath, "get_studio_state", {
 		studio_id = studioId,
 	}))
-	local dataModels = state:match("Available DataModels: ([^\n]*)") or ""
 
 	return callTool(serverPath, "screen_capture", {
 		studio_id = studioId,
 		capture_id = "flipbook-screenshot",
-		datamodel_type = if dataModels:find("Client", 1, true) then "Client" else "Edit",
+		datamodel_type = chooseViewportDataModel(state),
 	})
 end
 
