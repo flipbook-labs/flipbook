@@ -1,3 +1,6 @@
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
@@ -34,6 +37,10 @@ export type Props = {
 
 type InternalProps = Props & typeof(defaultProps)
 
+local function isInputFinished(input: InputObject): boolean
+	return input.UserInputState == Enum.UserInputState.End or input.UserInputState == Enum.UserInputState.Cancel
+end
+
 local function DragHandle(providedProps: Props)
 	local props: InternalProps = Sift.Dictionary.merge(defaultProps, providedProps)
 	local brandAccent = useBrandAccent()
@@ -45,30 +52,126 @@ local function DragHandle(providedProps: Props)
 
 	local isDragging, setIsDragging = useState(false)
 	local isHovered, setIsHovered = useState(false)
+
 	local dragOriginRef = useRef<<Vector2?>>(nil)
+	local lastReportedPosRef = useRef<<Vector2?>>(nil)
+	local activeDragInputRef = useRef<<InputObject?>>(nil)
+	local hostWidgetRef = useRef<<DockWidgetPluginGui?>>(nil)
+	local stateConnRef = useRef<<RBXScriptConnection?>>(nil)
+	local onDragRef = useRef(props.onDrag)
+	onDragRef.current = props.onDrag
+	local onDragEndRef = useRef(props.onDragEnd)
+	onDragEndRef.current = props.onDragEnd
 
 	local isHorizontal = props.handle == types.DragHandle.Left or props.handle == types.DragHandle.Right
 
 	local endDrag = useCallback(function()
+		if stateConnRef.current then
+			stateConnRef.current:Disconnect()
+			stateConnRef.current = nil
+		end
+		activeDragInputRef.current = nil
+		hostWidgetRef.current = nil
+		lastReportedPosRef.current = nil
 		if dragOriginRef.current == nil then
 			return
 		end
 		dragOriginRef.current = nil
 		setIsDragging(false)
-		if props.onDragEnd then
-			props.onDragEnd()
+		if onDragEndRef.current then
+			onDragEndRef.current()
 		end
-	end, { props.onDragEnd } :: { unknown })
+	end, {})
 
-	local onInputBegan = useCallback(function(_rbx: GuiObject, input: InputObject)
+	useEffect(function()
+		return function()
+			if stateConnRef.current then
+				stateConnRef.current:Disconnect()
+				stateConnRef.current = nil
+			end
+		end
+	end, {})
+
+	--[[
+		Drive pointer tracking from DockWidgetPluginGui:GetRelativeMousePosition()
+		on every Heartbeat while dragging. That reads the exact cursor position
+		1:1 even on the first frame before the overlay mounts, during fast moves,
+		or when dragging past the edge of the widget to snap-close a panel.
+	]]
+	useEffect(function(): (() -> ())?
+		if not isDragging then
+			return nil
+		end
+
+		local dragInput = activeDragInputRef.current
+		if dragInput and isInputFinished(dragInput) then
+			endDrag()
+			return nil
+		end
+
+		local heartbeatConn = RunService.Heartbeat:Connect(function()
+			local origin = dragOriginRef.current
+			if origin == nil then
+				return
+			end
+
+			local activeInput = activeDragInputRef.current
+			if activeInput and isInputFinished(activeInput) then
+				endDrag()
+				return
+			end
+
+			local hostWidget = hostWidgetRef.current
+			if hostWidget then
+				local currentPos = hostWidget:GetRelativeMousePosition()
+				if lastReportedPosRef.current ~= currentPos then
+					lastReportedPosRef.current = currentPos
+					onDragRef.current(currentPos - origin)
+				end
+			end
+		end)
+
+		local uisConn = UserInputService.InputEnded:Connect(function(input: InputObject)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 then
+				endDrag()
+			end
+		end)
+
+		return function()
+			heartbeatConn:Disconnect()
+			uisConn:Disconnect()
+		end
+	end, { isDragging, endDrag } :: { unknown })
+
+	local onInputBegan = useCallback(function(rbx: GuiObject, input: InputObject)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
-			dragOriginRef.current = Vector2.new(input.Position.X, input.Position.Y)
+			if stateConnRef.current then
+				stateConnRef.current:Disconnect()
+				stateConnRef.current = nil
+			end
+
+			local hostWidget = rbx:FindFirstAncestorWhichIsA("DockWidgetPluginGui")
+			hostWidgetRef.current = hostWidget
+
+			local origin = if hostWidget
+				then hostWidget:GetRelativeMousePosition()
+				else Vector2.new(input.Position.X, input.Position.Y)
+			dragOriginRef.current = origin
+			lastReportedPosRef.current = origin
+			activeDragInputRef.current = input
 			setIsDragging(true)
+
+			stateConnRef.current = input:GetPropertyChangedSignal("UserInputState"):Connect(function()
+				if isInputFinished(input) then
+					endDrag()
+				end
+			end)
+
 			if props.onDragStart then
 				props.onDragStart()
 			end
 		end
-	end, { props.onDragStart } :: { unknown })
+	end, { props.onDragStart, endDrag } :: { unknown })
 
 	local onPointerMoved = useCallback(function(_rbx: GuiObject, input: InputObject)
 		if input.UserInputType ~= Enum.UserInputType.MouseMovement then
@@ -78,15 +181,27 @@ local function DragHandle(providedProps: Props)
 		if origin == nil then
 			return
 		end
-		local current = Vector2.new(input.Position.X, input.Position.Y)
-		props.onDrag(current - origin)
-	end, { props.onDrag } :: { unknown })
+		local activeInput = activeDragInputRef.current
+		if activeInput and isInputFinished(activeInput) then
+			endDrag()
+			return
+		end
+		-- When inside a DockWidgetPluginGui, GetRelativeMousePosition on Heartbeat
+		-- is authoritative; this handles embedded ScreenGui contexts cleanly too.
+		local current = if hostWidgetRef.current
+			then hostWidgetRef.current:GetRelativeMousePosition()
+			else Vector2.new(input.Position.X, input.Position.Y)
+		if lastReportedPosRef.current ~= current then
+			lastReportedPosRef.current = current
+			onDragRef.current(current - origin)
+		end
+	end, { endDrag })
 
 	local onPointerEnded = useCallback(function(_rbx: GuiObject, input: InputObject)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
 			endDrag()
 		end
-	end, { endDrag } :: { unknown })
+	end, { endDrag })
 
 	local onMouseEnter = useCallback(function()
 		setIsHovered(true)
@@ -147,12 +262,8 @@ local function DragHandle(providedProps: Props)
 
 	local isActive = isHovered or isDragging
 
-	--[[
-		Inside a Studio DockWidgetPluginGui, UserInputService does not receive
-		widget mouse events and the thin 8px handle loses events as soon as the
-		pointer moves past it. While dragging, capture pointer movement and
-		button release across the entire overlay so resizing tracks 1:1.
-	]]
+	-- While dragging, cover the overlay with an invisible input sink so moving
+	-- over buttons or inputs underneath doesn't trigger hovers or steal clicks.
 	local dragOverlay: React.Node = nil
 	if isDragging and overlayGui then
 		dragOverlay = ReactRoblox.createPortal({
@@ -164,23 +275,12 @@ local function DragHandle(providedProps: Props)
 				AutoButtonColor = false,
 				Active = true,
 				ZIndex = 10000,
+				[React.Event.InputBegan] = onPointerMoved,
 				[React.Event.InputChanged] = onPointerMoved,
 				[React.Event.InputEnded] = onPointerEnded,
 			}),
 		}, overlayGui)
 	end
-
-	local onHandlePointerMoved = useCallback(function(rbx: GuiObject, input: InputObject)
-		if overlayGui == nil then
-			onPointerMoved(rbx, input)
-		end
-	end, { overlayGui, onPointerMoved } :: { unknown })
-
-	local onHandlePointerEnded = useCallback(function(rbx: GuiObject, input: InputObject)
-		if overlayGui == nil then
-			onPointerEnded(rbx, input)
-		end
-	end, { overlayGui, onPointerEnded } :: { unknown })
 
 	-- lute-lint-ignore(no_any)
 	local untypedOnMouseEnter, untypedOnMouseLeave = onMouseEnter :: any, onMouseLeave :: any
@@ -196,8 +296,8 @@ local function DragHandle(providedProps: Props)
 			AutoButtonColor = false,
 			ZIndex = 10,
 			[React.Event.InputBegan] = onInputBegan,
-			[React.Event.InputChanged] = onHandlePointerMoved,
-			[React.Event.InputEnded] = onHandlePointerEnded,
+			[React.Event.InputChanged] = onPointerMoved,
+			[React.Event.InputEnded] = onPointerEnded,
 			[React.Event.MouseEnter] = untypedOnMouseEnter,
 			[React.Event.MouseLeave] = untypedOnMouseLeave,
 		}, {
