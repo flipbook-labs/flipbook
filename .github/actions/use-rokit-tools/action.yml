@@ -1,0 +1,19 @@
+name: Use Rokit tools
+description: >-
+  Restores the tools that share-rokit-tools uploaded earlier in this run and
+  puts them on PATH.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: rokit-tools
+        path: ${{ runner.temp }}
+
+    - name: Unpack the tools
+      shell: bash
+      run: |
+        tar -C "$HOME" -xf "$RUNNER_TEMP/rokit-tools.tar"
+        rm "$RUNNER_TEMP/rokit-tools.tar"
+        echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
