@@ -256,12 +256,6 @@ local function StorybookTreeView(props: Props)
 
 			if node and node.getIcon() == TreeView.TreeNodeIcon.Story then
 				wasInitialStoryOpened.current = true
-				--[[
-					When nothing was restored at startup, the first Story someone
-					clicks is saved as the last opened Story, and this effect then
-					finds it already selected. Activating toggles selection, so it
-					would deselect that Story.
-				]]
 				if not node.getIsSelected() then
 					node.activate()
 				end

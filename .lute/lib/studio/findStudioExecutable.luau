@@ -6,24 +6,20 @@ local system = require("@std/system")
 local MAC_EXECUTABLE = "/Applications/RobloxStudio.app/Contents/MacOS/RobloxStudio"
 local WINDOWS_EXECUTABLE_NAME = "RobloxStudioBeta.exe"
 
---[[
-	Returns the path to the Roblox Studio program, at the install locations
-	that Roblox's Studio command-line docs give:
-	https://create.roblox.com/docs/studio/cli
+local function findMacExecutable(): string
+	if not fs.exists(MAC_EXECUTABLE) then
+		error(`Roblox Studio isn't installed at {MAC_EXECUTABLE}`)
+	end
+	return MAC_EXECUTABLE
+end
 
+--[[
 	On Windows, Studio installs into a new folder under
 	`%LOCALAPPDATA%\Roblox\Versions` on each update, and older folders can stay
 	behind. The Studio program that was modified most recently is the current
 	install.
 ]]
-local function findStudioExecutable(): string
-	if system.os == "Darwin" then
-		if not fs.exists(MAC_EXECUTABLE) then
-			error(`Roblox Studio isn't installed at {MAC_EXECUTABLE}`)
-		end
-		return MAC_EXECUTABLE
-	end
-
+local function findWindowsExecutable(): string
 	local localAppData = process.env.LOCALAPPDATA
 	if not localAppData then
 		error("LOCALAPPDATA isn't set, so Roblox Studio's install folder can't be found")
@@ -47,6 +43,21 @@ local function findStudioExecutable(): string
 		error(`no {WINDOWS_EXECUTABLE_NAME} found under {versionsPath}`)
 	end
 	return newestPath
+end
+
+--[[
+	Returns the path to the Roblox Studio program, at the install locations
+	that Roblox's Studio command-line docs give:
+	https://create.roblox.com/docs/studio/cli
+]]
+local function findStudioExecutable(): string
+	if system.macos then
+		return findMacExecutable()
+	elseif system.win32 then
+		return findWindowsExecutable()
+	else
+		error(`Roblox Studio only runs on macOS and Windows, not {system.os}`)
+	end
 end
 
 return findStudioExecutable
