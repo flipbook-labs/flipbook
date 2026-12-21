@@ -45,10 +45,10 @@ local function waitFrames(count: number)
 	end
 end
 
-local function findHandle(): TextButton
-	local buttons = container:QueryDescendants("TextButton")
-	assert(#buttons >= 1, "expected DragHandle TextButton to mount")
-	return buttons[1] :: TextButton
+local function findHandle(): GuiObject
+	local detectors = container:QueryDescendants("UIDragDetector")
+	assert(#detectors >= 1, "expected DragHandle UIDragDetector to mount")
+	return detectors[1].Parent :: GuiObject
 end
 
 test("drag tracks pointer 1:1, releases cleanly, and ignores motion after release", function()
