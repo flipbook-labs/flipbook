@@ -1,4 +1,5 @@
 name: Use Rokit tools
+author: flipbook-labs
 description: >-
   Restores the tools that share-rokit-tools uploaded earlier in this run and
   puts them on PATH.
@@ -11,9 +12,10 @@ runs:
         name: rokit-tools
         path: ${{ runner.temp }}
 
-    - name: Unpack the tools
+    - name: Unpack the Tools
       shell: bash
       run: |
+        set -euo pipefail
         tar -C "$HOME" -xf "$RUNNER_TEMP/rokit-tools.tar"
         rm "$RUNNER_TEMP/rokit-tools.tar"
         echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"

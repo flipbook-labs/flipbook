@@ -1,4 +1,5 @@
 name: Share Rokit tools
+author: flipbook-labs
 description: >-
   Installs the tools in rokit.toml and uploads them, so the run's other jobs
   can restore them with use-rokit-tools instead of installing them again.
@@ -16,6 +17,9 @@ description: >-
 # The tools are Linux builds, so every job that restores them has to run on
 # ubuntu-latest too. The artifact expires after a day, so after that, re-run
 # all jobs rather than only the failed ones.
+#
+# The packing and unpacking steps here and in use-rokit-tools are shell rather
+# than `.lute/` scripts, because they run before Lute is on PATH.
 runs:
   using: composite
   steps:
@@ -27,9 +31,11 @@ runs:
     # Artifacts don't keep file permissions, so the tools go in a tar to stay
     # executable. Rokit keeps the token it installed with in ~/.rokit/auth.toml,
     # so the tar takes only the tools.
-    - name: Pack the tools
+    - name: Pack the Tools
       shell: bash
-      run: tar -C "$HOME" -cf "$RUNNER_TEMP/rokit-tools.tar" .rokit/bin .rokit/tool-storage
+      run: |
+        set -euo pipefail
+        tar -C "$HOME" -cf "$RUNNER_TEMP/rokit-tools.tar" .rokit/bin .rokit/tool-storage
 
     - uses: actions/upload-artifact@v7
       with:
