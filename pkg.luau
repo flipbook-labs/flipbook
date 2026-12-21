@@ -3,9 +3,6 @@
 -- members. Members in `dependencies` ship with the plugin. Members in
 -- `dev_dependencies` only exist for development, so production builds prune
 -- them. The other dependencies are tooling for the `.lute` scripts.
-local function member(name: string)
-	return { sourceKind = "path", source = `./workspace/{name}` }
-end
 
 -- Files that production builds leave out of the workspace members. The build
 -- prunes them with these patterns, and each member's `files` excludes them too.
@@ -37,10 +34,10 @@ return {
 			prunedFiles = PRUNED_FILES,
 		},
 		dependencies = {
-			["flipbook-agents"] = member("flipbook-agents"),
-			["flipbook-core"] = member("flipbook-core"),
-			["flipbook-next"] = member("flipbook-next"),
-			["flipbook-telemetry"] = member("flipbook-telemetry"),
+			["flipbook-agents"] = { sourceKind = "path", source = "./workspace/flipbook-agents" },
+			["flipbook-core"] = { sourceKind = "path", source = "./workspace/flipbook-core" },
+			["flipbook-next"] = { sourceKind = "path", source = "./workspace/flipbook-next" },
+			["flipbook-telemetry"] = { sourceKind = "path", source = "./workspace/flipbook-telemetry" },
 
 			batteries = {
 				rev = "v1.0.1-nightly.20261115",
@@ -73,10 +70,11 @@ return {
 			},
 		},
 		dev_dependencies = {
-			["code-samples"] = member("code-samples"),
-			example = member("example"),
-			template = member("template"),
-			["test-runner"] = member("test-runner"),
+			["code-samples"] = { sourceKind = "path", source = "./workspace/code-samples" },
+			example = { sourceKind = "path", source = "./workspace/example" },
+			["flipbook-journeys"] = { sourceKind = "path", source = "./workspace/flipbook-journeys" },
+			template = { sourceKind = "path", source = "./workspace/template" },
+			["test-runner"] = { sourceKind = "path", source = "./workspace/test-runner" },
 
 			["agent-skills"] = {
 				rev = "v0.9.0",

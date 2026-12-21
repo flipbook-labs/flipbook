@@ -1,6 +1,8 @@
 local Charm = require("@pkg/Charm")
 local Jest = require("@pkg/Jest")
 
+local createTestGateway = require("@root/createTestGateway")
+
 local function runTests()
 	local workspaceRoot = script.Parent
 
@@ -28,4 +30,5 @@ end
 
 return {
 	runTests = runTests,
+	createTestGateway = createTestGateway,
 }
