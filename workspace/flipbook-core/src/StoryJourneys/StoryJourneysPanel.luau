@@ -132,6 +132,33 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 	local controllerRef = useRef<<JourneyRunController?>>(nil)
 	local isMountedRef = useRef(true)
 	local runIdRef = useRef(0)
+	local scrollingFrameRef = useRef<<ScrollingFrame?>>(nil)
+	local isPinnedToBottomRef = useRef(true)
+	local isAutoScrollingRef = useRef(false)
+
+	local scrollToBottom = useCallback(function(scrollingFrame: ScrollingFrame?)
+		if scrollingFrame == nil then
+			return
+		end
+		local maxScrollY = math.max(0, scrollingFrame.AbsoluteCanvasSize.Y - scrollingFrame.AbsoluteWindowSize.Y)
+		isAutoScrollingRef.current = true
+		scrollingFrame.CanvasPosition = Vector2.new(scrollingFrame.CanvasPosition.X, maxScrollY)
+		isAutoScrollingRef.current = false
+	end, {})
+
+	local onStepsCanvasPositionChanged = useCallback(function(scrollingFrame: ScrollingFrame)
+		if isAutoScrollingRef.current then
+			return
+		end
+		local maxScrollY = math.max(0, scrollingFrame.AbsoluteCanvasSize.Y - scrollingFrame.AbsoluteWindowSize.Y)
+		isPinnedToBottomRef.current = (maxScrollY - scrollingFrame.CanvasPosition.Y) <= 24
+	end, {})
+
+	local onStepsCanvasSizeChanged = useCallback(function(scrollingFrame: ScrollingFrame)
+		if isPinnedToBottomRef.current then
+			scrollToBottom(scrollingFrame)
+		end
+	end, { scrollToBottom })
 
 	local cancelActiveRun = useCallback(function()
 		runIdRef.current += 1
@@ -185,6 +212,12 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 			setRunProblem(nil)
 			setLastDuration(nil)
 			setMode(PlaybackMode.Playing)
+			isPinnedToBottomRef.current = true
+			if scrollingFrameRef.current then
+				isAutoScrollingRef.current = true
+				scrollingFrameRef.current.CanvasPosition = Vector2.zero
+				isAutoScrollingRef.current = false
+			end
 
 			local controller = FlipbookJourneys.createRunController({
 				speed = speed,
@@ -480,6 +513,9 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 
 		Content = e(ScrollView, {
 			LayoutOrder = 3,
+			scrollingFrameRef = scrollingFrameRef,
+			onCanvasPositionChanged = onStepsCanvasPositionChanged,
+			onAbsoluteCanvasSizeChanged = onStepsCanvasSizeChanged,
 			scroll = {
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				CanvasSize = UDim2.fromScale(0, 0),
