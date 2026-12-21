@@ -4,6 +4,7 @@ local json = require("@std/json")
 local path = require("@std/path")
 local process = require("@std/process")
 local system = require("@std/system")
+local task = require("@std/task")
 
 local rojoBuild = require("@scripts/lib/rojoBuild")
 local runStudioScript = require("@scripts/lib/studio/runStudioScript")
@@ -17,6 +18,14 @@ local RESULT_PREFIX = "FLIPBOOK_STUDIO_TESTS_RESULT "
 -- Covers Studio's launch, the specs, and its exit. A run that takes longer is
 -- treated as stuck, and Studio is killed.
 local TIMEOUT_SECONDS = 300
+
+-- Every checkout builds into Studio's shared Plugins folder, so only one
+-- Studio spec run can build and run at a time. A lock older than a full build
+-- plus Studio timeout is assumed to be left behind by a killed process.
+local LOCK_FILENAME = "flipbook-studio-tests.lock"
+local LOCK_POLL_SECONDS = 0.5
+local LOCK_STALE_SECONDS = TIMEOUT_SECONDS + 120
+local LOCK_WAIT_TIMEOUT_SECONDS = TIMEOUT_SECONDS + 120
 
 type TestFailure = {
 	path: string,
@@ -73,59 +82,130 @@ local function printSummary(summary: TestSummary)
 	)
 end
 
+local function tryAcquireLock(lockPath: path.Path): (boolean, unknown)
+	local ok, handleOrProblem = pcall(fs.open, lockPath, "x")
+	if not ok then
+		return false, handleOrProblem
+	end
+
+	local handle = handleOrProblem :: fs.File
+	local wrote, writeProblem = pcall(function()
+		fs.write(handle, `{process.pid()}\n`)
+		fs.close(handle)
+	end)
+	if not wrote then
+		pcall(fs.close, handle)
+		pcall(fs.remove, lockPath)
+		error(writeProblem, 0)
+	end
+
+	return true, nil
+end
+
+local function withRunLock<T>(callback: () -> T): T
+	local lockPath = path.join(system.tmpdir(), LOCK_FILENAME)
+	local startedWaitingAt = os.clock()
+	local hasPrintedWaitMessage = false
+
+	while true do
+		local acquired, problem = tryAcquireLock(lockPath)
+		if acquired then
+			break
+		end
+
+		if not fs.exists(lockPath) then
+			local retried, retryProblem = tryAcquireLock(lockPath)
+			if retried then
+				break
+			end
+			if not fs.exists(lockPath) then
+				error(retryProblem or problem, 0)
+			end
+		end
+
+		local hasMetadata, metadata = pcall(fs.metadata, lockPath)
+		if hasMetadata and os.time() - metadata.modified:toSeconds() > LOCK_STALE_SECONDS then
+			pcall(fs.remove, lockPath)
+			continue
+		end
+
+		if os.clock() - startedWaitingAt >= LOCK_WAIT_TIMEOUT_SECONDS then
+			error(
+				`timed out waiting for another Studio spec run to release {lockPath}. Remove it if no other run is active`
+			)
+		end
+
+		if not hasPrintedWaitMessage then
+			print("Waiting for another Studio spec run to finish...")
+			hasPrintedWaitMessage = true
+		end
+		task.wait(LOCK_POLL_SECONDS)
+	end
+
+	local ok, resultOrProblem = pcall(callback)
+	pcall(fs.remove, lockPath)
+	if not ok then
+		error(resultOrProblem, 0)
+	end
+	return resultOrProblem :: T
+end
+
 --[[
 	Runs the `.studio.spec` modules in a new Roblox Studio and prints the
 	results. Returns whether every spec passed.
 
 	The specs run inside Flipbook's dev plugin, whose test gateway gives them a
 	plugin widget to send real input to. So the dev plugin is built first, and
-	`lute run build plugin` writes it into Studio's Plugins folder. Studio then opens an empty place, runs
-	`.lute/tasks/run-studio-tests.luau` through `--task RunScript`, and quits.
+	`lute run build plugin` writes it into Studio's Plugins folder. A shared
+	lock serializes the build and Studio run so another checkout can't
+	overwrite the plugin before Studio loads it. Studio then opens an empty
+	place, runs `.lute/tasks/run-studio-tests.luau` through `--task RunScript`,
+	and quits.
 ]]
 local function runStudioSpecs(options: RunStudioSpecsOptions): boolean
-	run("lute", {
-		"run",
-		"build",
-		"plugin",
-		"--channel",
-		"dev",
-	})
-
-	local workspaceNode: { [string]: unknown } = {
-		["$className"] = "Workspace",
-	}
-	if options.testPathPattern then
-		workspaceNode["$attributes"] = {
-			TestPathPattern = options.testPathPattern,
-		}
-	end
-
-	local placePath = rojoBuild({
-		-- Each run gets its own place, so runs from two checkouts at once
-		-- don't open each other's place and its filter.
-		output = path.join(system.tmpdir(), `flipbook-studio-tests-{process.pid()}.rbxl`),
-		project = {
-			name = "FlipbookStudioTests",
-			tree = {
-				["$className"] = "DataModel",
-				Workspace = workspaceNode,
-			},
-		},
-	})
-
-	print("Running Studio specs in a new Roblox Studio...")
-	local ok, resultOrProblem = pcall(function()
-		return runStudioScript({
-			place = placePath,
-			script = ".lute/tasks/run-studio-tests.luau",
-			timeout = TIMEOUT_SECONDS,
+	local result = withRunLock(function(): runStudioScript.RunStudioScriptResult
+		run("lute", {
+			"run",
+			"build",
+			"plugin",
+			"--channel",
+			"dev",
 		})
+
+		local workspaceNode: { [string]: unknown } = {
+			["$className"] = "Workspace",
+		}
+		if options.testPathPattern then
+			workspaceNode["$attributes"] = {
+				TestPathPattern = options.testPathPattern,
+			}
+		end
+
+		local placePath = rojoBuild({
+			output = path.join(system.tmpdir(), `flipbook-studio-tests-{process.pid()}.rbxl`),
+			project = {
+				name = "FlipbookStudioTests",
+				tree = {
+					["$className"] = "DataModel",
+					Workspace = workspaceNode,
+				},
+			},
+		})
+
+		print("Running Studio specs in a new Roblox Studio...")
+		local ok, resultOrProblem = pcall(function()
+			return runStudioScript({
+				place = placePath,
+				script = ".lute/tasks/run-studio-tests.luau",
+				timeout = TIMEOUT_SECONDS,
+			})
+		end)
+		fs.remove(placePath)
+		if not ok then
+			error(resultOrProblem, 0)
+		end
+		return resultOrProblem :: runStudioScript.RunStudioScriptResult
 	end)
-	fs.remove(placePath)
-	if not ok then
-		error(resultOrProblem, 0)
-	end
-	local result = resultOrProblem :: runStudioScript.RunStudioScriptResult
 
 	if result.isTimedOut then
 		print(`Studio didn't finish within {TIMEOUT_SECONDS} seconds, so it was killed`)
