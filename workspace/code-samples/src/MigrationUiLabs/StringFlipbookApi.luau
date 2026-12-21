@@ -1,7 +1,7 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@flipbook")
 
 local controls = {
-	greeting = Storyteller.createStringControl("Hello, World!"),
+	greeting = Flipbook.string("Hello, World!"),
 }
 
 local story = {

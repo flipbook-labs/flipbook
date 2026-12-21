@@ -1,6 +1,7 @@
 {
 	"languageMode": "strict",
 	"aliases": {
+		"flipbook": "../flipbook-api/src",
 		"pkg": "../../Packages",
 		"rbxpkg": "../../RobloxPackages",
 		"root": "./src"

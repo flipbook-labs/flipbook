@@ -1,20 +1,21 @@
+local Flipbook = require("@flipbook")
 local React = require("@pkg/React")
-local Storyteller = require("@pkg/Storyteller")
 
 local ReactButtonTypedControls = require("./ReactButtonTypedControls")
 
-local controls: Storyteller.StoryControlsSchema = {
-	text = Storyteller.createStringControl("Click Me"),
-	fontSize = Storyteller.createSliderControl(16, NumberRange.new(8, 32), 1),
-	textColor = Storyteller.createColorControl(Color3.fromRGB(50, 50, 50)),
-	isDisabled = Storyteller.createBooleanControl(false),
-	size = Storyteller.createSelectControl({ "Small", "Medium", "Large" }, {
-		default = "Medium",
-	}),
-}
-
-local story: Storyteller.Story<unknown> = {
-	controls = controls,
+return Flipbook.story({
+	controls = {
+		text = Flipbook.string("Click Me"),
+		fontSize = Flipbook.slider(16, {
+			range = NumberRange.new(8, 32),
+			step = 1,
+		}),
+		textColor = Flipbook.color(Color3.fromRGB(50, 50, 50)),
+		isDisabled = Flipbook.boolean(false),
+		size = Flipbook.select({ "Small", "Medium", "Large" }, {
+			default = "Medium",
+		}),
+	},
 	story = function(props)
 		return React.createElement(ReactButtonTypedControls, {
 			text = props.controls.text,
@@ -27,6 +28,4 @@ local story: Storyteller.Story<unknown> = {
 			end,
 		})
 	end,
-}
-
-return story
+})

@@ -7,7 +7,7 @@ linter-yaml-title-alias: React
 
 Flipbook supports Roblox's transpilation of React 17 through the use of [jsdotlua's React fork](https://github.com/jsdotlua/react-lua). Pass in your installation of React and ReactRoblox to your Storybook and all stories will be rendered with it.
 
-The Storybook and Story below are each shown in two forms, **Default** and **Storyteller**. See [Frameworks](./index.md) for what sets them apart.
+The Storybook and Story below are each shown in two forms, **Default** and **Typed**. See [Frameworks](./index.md) for what sets them apart.
 
 ## Storybook
 
@@ -17,7 +17,7 @@ The Storybook and Story below are each shown in two forms, **Default** and **Sto
 workspace/code-samples/src/React/React.storybook.luau
 ```
 
-### Storyteller
+### Typed
 
 ```code-sample
 workspace/code-samples/src/ReactStoryteller/React.storybook.luau
@@ -37,7 +37,7 @@ workspace/code-samples/src/React/ReactButton.luau
 workspace/code-samples/src/React/ReactButton.story.luau
 ```
 
-### Storyteller
+### Typed
 
 ```code-sample
 workspace/code-samples/src/ReactStoryteller/ReactButton.story.luau

@@ -1,7 +1,7 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@flipbook")
 
 local controls = {
-	publishedAt = Storyteller.createDateControl(),
+	publishedAt = Flipbook.date(),
 }
 
 local story = {

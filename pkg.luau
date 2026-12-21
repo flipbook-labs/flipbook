@@ -72,6 +72,7 @@ return {
 		dev_dependencies = {
 			["code-samples"] = { sourceKind = "path", source = "./workspace/code-samples" },
 			example = { sourceKind = "path", source = "./workspace/example" },
+			["flipbook-api"] = { sourceKind = "path", source = "./workspace/flipbook-api" },
 			["flipbook-journeys"] = { sourceKind = "path", source = "./workspace/flipbook-journeys" },
 			template = { sourceKind = "path", source = "./workspace/template" },
 			["test-runner"] = { sourceKind = "path", source = "./workspace/test-runner" },

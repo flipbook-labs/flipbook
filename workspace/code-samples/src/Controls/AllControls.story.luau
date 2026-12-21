@@ -1,17 +1,20 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@flipbook")
 
 local controls = {
 	label = "Click Me",
 	isDisabled = false,
-	count = Storyteller.createNumberControl(3),
-	textSize = Storyteller.createSliderControl(16, NumberRange.new(8, 32), 1),
-	weight = Storyteller.createSelectControl({ "Light", "Regular", "Bold" }),
-	alignment = Storyteller.createRadioControl({ "Left", "Center", "Right" }),
-	decorations = Storyteller.createMultiSelectControl({ "Shadow", "Outline", "Glow" }),
-	extras = Storyteller.createCheckControl({ "Icon", "Badge" }),
-	backgroundColor = Storyteller.createColorControl(Color3.fromRGB(255, 255, 255)),
-	publishedAt = Storyteller.createDateControl(),
-	target = Storyteller.createObjectControl(),
+	count = Flipbook.number(3),
+	textSize = Flipbook.slider(16, {
+		range = NumberRange.new(8, 32),
+		step = 1,
+	}),
+	weight = Flipbook.select({ "Light", "Regular", "Bold" }),
+	alignment = Flipbook.radio({ "Left", "Center", "Right" }),
+	decorations = Flipbook.multiSelect({ "Shadow", "Outline", "Glow" }),
+	extras = Flipbook.check({ "Icon", "Badge" }),
+	backgroundColor = Flipbook.color(Color3.fromRGB(255, 255, 255)),
+	publishedAt = Flipbook.date(),
+	target = Flipbook.object(),
 }
 
 type Props = {

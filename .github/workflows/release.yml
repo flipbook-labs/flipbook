@@ -125,7 +125,7 @@ jobs:
             >
             > 1. Create tag `{{tag}}`
             > 2. Create a GitHub release for that tag, attach `Flipbook.rbxm`, and publish it
-            > 3. Trigger publishing to the Roblox Creator Store
+            > 3. Trigger publishing to the Roblox Creator Store and Wally
 
             <details>
             <summary><b>GitHub Release preview</b></summary>
@@ -201,6 +201,37 @@ jobs:
         run: lute run publish-plugin --channel prod
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+
+  publish-wally:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: production-wally
+    environment:
+      name: wally
+      url: https://wally.run/package/flipbook-labs/flipbook
+    if: ${{ github.event.release }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - uses: CompeyDev/setup-rokit@d49be92bd9502180218c3f43e7988faa945217b0 # v0.1.2
+        with:
+          version: v1.2.0
+
+      - name: Install dependencies
+        run: lute run install
+
+      - name: Create .env
+        run: cp .env.template .env
+
+      - name: Build companion package
+        run: lute run build package --channel prod
+
+      - name: Publish to Wally
+        env:
+          WALLY_REGISTRY_TOKEN: ${{ secrets.WALLY_REGISTRY_TOKEN }}
+        run: lute run publish-wally
 
   publish-nightly-plugin:
     runs-on: ubuntu-latest

@@ -1,8 +1,8 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@flipbook")
 
 local controls = {
-	theme = Storyteller.createSelectControl({ "Dark", "Light" }),
-	size = Storyteller.createSelectControl({ "Small", "Medium", "Large" }, {
+	theme = Flipbook.select({ "Dark", "Light" }),
+	size = Flipbook.select({ "Small", "Medium", "Large" }, {
 		default = "Medium",
 	}),
 }

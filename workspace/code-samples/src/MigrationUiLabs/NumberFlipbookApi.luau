@@ -1,7 +1,10 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@flipbook")
 
 local controls = {
-	count = Storyteller.createNumberControl(0, NumberRange.new(0, 100), 1),
+	count = Flipbook.number(0, {
+		range = NumberRange.new(0, 100),
+		step = 1,
+	}),
 }
 
 local story = {

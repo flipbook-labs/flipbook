@@ -1,9 +1,7 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@flipbook")
 
-local storybook: Storyteller.Storybook = {
+return Flipbook.storybook({
 	storyRoots = {
 		script.Parent.Components,
 	},
-}
-
-return storybook
+})

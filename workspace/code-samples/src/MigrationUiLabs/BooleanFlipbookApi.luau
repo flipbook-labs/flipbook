@@ -1,7 +1,7 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@flipbook")
 
 local controls = {
-	isVisible = Storyteller.createBooleanControl(true),
+	isVisible = Flipbook.boolean(true),
 }
 
 local story = {

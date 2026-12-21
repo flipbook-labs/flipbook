@@ -1,7 +1,7 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@flipbook")
 
 local controls = {
-	frameColor = Storyteller.createColorControl(Color3.new(1, 1, 1)),
+	frameColor = Flipbook.color(Color3.new(1, 1, 1)),
 }
 
 local story = {

@@ -1,15 +1,13 @@
+local Flipbook = require("@flipbook")
 local React = require("@pkg/React")
-local Storyteller = require("@pkg/Storyteller")
 
 local ReactButtonControls = require("./ReactButtonControls")
 
-local controls: Storyteller.StoryControlsSchema = {
-	text = "Click Me",
-	isDisabled = false,
-}
-
-local story: Storyteller.Story<unknown> = {
-	controls = controls,
+return Flipbook.story({
+	controls = {
+		text = "Click Me",
+		isDisabled = false,
+	},
 	story = function(props)
 		return React.createElement(ReactButtonControls, {
 			text = props.controls.text,
@@ -19,6 +17,4 @@ local story: Storyteller.Story<unknown> = {
 			end,
 		})
 	end,
-}
-
-return story
+})

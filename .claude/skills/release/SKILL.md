@@ -11,7 +11,7 @@ description: "How Flipbook releases happen, what an agent must not do in the rel
 
 Every release-worthy change adds one entry under `.changes/`. The format is in `.changes/README.md`. Every push to `main` runs `release.yml`, which builds `Flipbook.rbxm` and runs Changewrite. Changewrite opens or updates a `Publish v{version}` pull request that bumps the version, mirrors it into the manifests listed in `changewrite.luau`, and writes `CHANGELOG.md`.
 
-A person merges that publish pull request. Merging it creates the tag and the GitHub release with `Flipbook.rbxm` attached. The published release triggers a second `release.yml` run that publishes to the Creator Store.
+A person merges that publish pull request. Merging it creates the tag and the GitHub release with `Flipbook.rbxm` attached. The published release triggers a second `release.yml` run that publishes the plugin to the Creator Store and publishes the `flipbook-labs/flipbook` companion package (`workspace/flipbook-api`) to Wally.
 
 Never push or create a tag, edit a mirrored version string, or edit `CHANGELOG.md` by hand. Never merge the publish pull request yourself. The `force-version` input on `release.yml` exists only to recover from a version or tag that cannot be published, and a person runs it.
 
@@ -32,6 +32,7 @@ Secrets live in GitHub environments, never in workflow-level `env`. Environment 
 - `luau-execution` and `luau-execution-gated`: run the cloud tests and the smoketest publish, using `ROBLOX_API_KEY`. Pull requests from forks get the `-gated` environment, which needs a maintainer's approval before any secret is exposed. Same-repository pull requests use the ungated one.
 - `roblox-creator-store`: the prod publish, using `ROBLOX_API_KEY`.
 - `roblox-creator-store-dev`: the nightly publish to the dev asset.
+- `wally`: the `flipbook-labs/flipbook` companion package publish, using `WALLY_REGISTRY_TOKEN`.
 - `storybook-preview`: storybook deploys, using a separate key, `ROBLOX_STORYBOOK_PREVIEW_API_KEY`.
 - `posthog`: release-health reporting, using `OP_SERVICE_ACCOUNT_TOKEN`.
 

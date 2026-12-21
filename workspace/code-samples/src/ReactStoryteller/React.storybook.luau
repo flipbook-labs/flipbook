@@ -1,9 +1,9 @@
+local Flipbook = require("@flipbook")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
-local Storyteller = require("@pkg/Storyteller")
 
-local storybook: Storyteller.Storybook = {
-	name = "React (Storyteller)",
+return Flipbook.storybook({
+	name = "React (Typed)",
 	storyRoots = {
 		script.Parent,
 	},
@@ -11,6 +11,4 @@ local storybook: Storyteller.Storybook = {
 		React = React,
 		ReactRoblox = ReactRoblox,
 	},
-}
-
-return storybook
+})

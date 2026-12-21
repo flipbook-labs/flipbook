@@ -1,9 +1,9 @@
+local Flipbook = require("@flipbook")
 local React = require("@pkg/React")
-local Storyteller = require("@pkg/Storyteller")
 
 local ReactButton = require("./ReactButton")
 
-local story: Storyteller.Story<unknown> = {
+return Flipbook.story({
 	story = function()
 		return React.createElement(ReactButton, {
 			text = "Click Me",
@@ -12,6 +12,4 @@ local story: Storyteller.Story<unknown> = {
 			end,
 		})
 	end,
-}
-
-return story
+})
