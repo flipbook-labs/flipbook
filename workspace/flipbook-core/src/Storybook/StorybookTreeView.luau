@@ -233,7 +233,9 @@ local function StorybookTreeView(props: Props)
 
 			if node and node.getIcon() == TreeView.TreeNodeIcon.Story then
 				wasInitialStoryOpened.current = true
-				node.activate()
+				if not node.getIsSelected() then
+					node.activate()
+				end
 				node.expandUp()
 			end
 		end,
