@@ -18,6 +18,24 @@ local function watchStoryRoots(storybook: LoadedStorybook, onChange: () -> ()): 
 	local isQueued = false
 	local isStopped = false
 
+	-- Story roots can overlap, so a module that leaves one may still be under
+	-- another. Its name is watched until it's under none of them.
+	local function unwatchRemovedModules()
+		for module, connection in nameConnections do
+			local isUnderStoryRoot = false
+			for _, root in storybook.storyRoots do
+				if root:IsAncestorOf(module) then
+					isUnderStoryRoot = true
+					break
+				end
+			end
+			if not isUnderStoryRoot then
+				connection:Disconnect()
+				nameConnections[module] = nil
+			end
+		end
+	end
+
 	local function queueChange()
 		if isQueued then
 			return
@@ -26,6 +44,7 @@ local function watchStoryRoots(storybook: LoadedStorybook, onChange: () -> ()): 
 		task.defer(function()
 			isQueued = false
 			if not isStopped then
+				unwatchRemovedModules()
 				onChange()
 			end
 		end)
@@ -58,11 +77,6 @@ local function watchStoryRoots(storybook: LoadedStorybook, onChange: () -> ()): 
 			root.DescendantRemoving:Connect(function(descendant)
 				if not descendant:IsA("ModuleScript") then
 					return
-				end
-				local nameConnection = nameConnections[descendant]
-				if nameConnection then
-					nameConnection:Disconnect()
-					nameConnections[descendant] = nil
 				end
 				queueChange()
 			end)
