@@ -46,9 +46,6 @@ end
 ]]
 local function clickAsync(widget: DockWidgetPluginGui, target: GuiObject)
 	local virtualInput = UserInputService:CreateVirtualInput(widget)
-	if not virtualInput then
-		error("Studio can't send virtual input here")
-	end
 
 	waitForStableBounds(target)
 
