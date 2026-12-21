@@ -16,6 +16,7 @@ return {
     ["code-quality"] = "code-quality@v0.8.0",
     ["code-samples"] = "code-samples",
     example = "example",
+    ["playback-recorder"] = "playback-recorder",
     template = "template",
     ["test-runner"] = "test-runner",
   },
@@ -142,6 +143,14 @@ return {
       sourceKind = "github",
       target = "workspace/openapi-runtime",
       dependencies = {},
+    },
+    ["playback-recorder"] = {
+      installPath = "workspace/playback-recorder",
+      name = "playback-recorder",
+      source = "workspace/playback-recorder",
+      sourceKind = "path",
+      dependencies = {},
+      devDependencies = {},
     },
     template = {
       installPath = "workspace/template",

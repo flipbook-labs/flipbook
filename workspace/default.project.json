@@ -20,6 +20,9 @@
     "flipbook-telemetry": {
       "$path": "flipbook-telemetry"
     },
+    "playback-recorder": {
+      "$path": "playback-recorder"
+    },
     "template": {
       "$path": "template"
     },

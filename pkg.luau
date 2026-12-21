@@ -75,6 +75,7 @@ return {
 		dev_dependencies = {
 			["code-samples"] = member("code-samples"),
 			example = member("example"),
+			["playback-recorder"] = member("playback-recorder"),
 			template = member("template"),
 			["test-runner"] = member("test-runner"),
 
