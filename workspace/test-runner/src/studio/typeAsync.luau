@@ -3,7 +3,7 @@ local UserInputService = game:GetService("UserInputService")
 local clickAsync = require("./clickAsync")
 local inputTiming = require("./inputTiming")
 
-local function sendKey(virtualInput: VirtualInput, keyCode: Enum.KeyCode)
+local function sendKeyAsync(virtualInput: VirtualInput, keyCode: Enum.KeyCode)
 	virtualInput:SendKey(true, keyCode, false)
 	task.wait(inputTiming.key)
 	virtualInput:SendKey(false, keyCode, false)
@@ -20,18 +20,15 @@ end
 ]]
 local function typeAsync(widget: DockWidgetPluginGui, target: TextBox, text: string)
 	local virtualInput = UserInputService:CreateVirtualInput(widget)
-	if not virtualInput then
-		error("Studio can't send virtual input here")
-	end
 
 	clickAsync(widget, target)
 	if not target:IsFocused() then
 		error(`clicking {target:GetFullName()} didn't focus it`)
 	end
 
-	sendKey(virtualInput, Enum.KeyCode.End)
+	sendKeyAsync(virtualInput, Enum.KeyCode.End)
 	for _ = 1, utf8.len(target.Text) or #target.Text do
-		sendKey(virtualInput, Enum.KeyCode.Backspace)
+		sendKeyAsync(virtualInput, Enum.KeyCode.Backspace)
 	end
 
 	virtualInput:SendTextInput(text)
