@@ -67,7 +67,7 @@ controls = {
 
 ## Richer Controls
 
-When a control needs more than a starting value, such as a fixed set of options, a numeric range, or a color, use the constructor functions exported by the `Flipbook` companion package (`flipbook-labs/flipbook` on Wally). Each returns a plain control table that goes in the same `controls` table, so inferred and constructor-based controls can be mixed freely:
+When a control needs more than a starting value, such as a fixed set of options, a numeric range, or a color, use the constructor functions exported by the [Flipbook companion package](./typechecking.md#installing-the-flipbook-package). Each returns a plain control table that goes in the same `controls` table, so inferred and constructor-based controls can be mixed freely:
 
 ```lua
 local Flipbook = require("@pkg/Flipbook")

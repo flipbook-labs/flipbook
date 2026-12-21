@@ -10,6 +10,7 @@ return {
 			{ file = "workspace/flipbook-api/README.md", pattern = "flipbook%-labs/flipbook@([%d%.]+)" },
 			{ file = "workspace/flipbook-api/README.md", pattern = 'rev = "v([%d%.]+)"' },
 			{ file = "docs/obsidian-vault/usage/typechecking.md", pattern = "flipbook%-labs/flipbook@([%d%.]+)" },
+			{ file = "docs/obsidian-vault/usage/typechecking.md", pattern = 'rev = "v([%d%.]+)"' },
 			{ file = "workspace/flipbook-core/rotriever.toml", pattern = 'version%s*=%s*"([^"]+)"' },
 			{ file = "wally.lock", pattern = 'name = "flipbook%-labs/flipbook%-plugin"%s*version = "([^"]+)"' },
 		},

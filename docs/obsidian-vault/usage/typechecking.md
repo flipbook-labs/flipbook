@@ -7,7 +7,27 @@ linter-yaml-title-alias: Typechecking
 
 Stories and Storybooks are plain ModuleScripts, so by default a mistake in their shape (a missing `story` function or a misspelled field) only surfaces when Flipbook loads them. The `Flipbook` companion package (`flipbook-labs/flipbook`) exports Luau types and zero-cost helpers so your editor catches those mistakes as you write, with no runtime dependencies.
 
-Add `Flipbook` to your project via Wally (`Flipbook = "flipbook-labs/flipbook@2.8.0"`) or Lute, then wrap or annotate your modules.
+## Installing the Flipbook Package
+
+With Wally, add `Flipbook` to `wally.toml`:
+
+```toml
+[dependencies]
+Flipbook = "flipbook-labs/flipbook@2.8.0"
+```
+
+With Lute, add it to `pkg.luau` and run `lute pkg install --vendor`:
+
+```lua
+flipbook = {
+	rev = "v2.8.0",
+	sourceKind = "github",
+	source = "https://github.com/flipbook-labs/flipbook",
+	target = "workspace/flipbook-api",
+},
+```
+
+## Typing Storybooks and Stories
 
 Define a Storybook with `Flipbook.storybook` (or annotate a table with `Flipbook.Storybook`):
 
