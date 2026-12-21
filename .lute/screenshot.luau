@@ -1,17 +1,19 @@
 --[[
-	Saves what Roblox Studio's viewport shows to an image file, so an agent can
-	attach it to a pull request.
+	Saves a picture of a plugin's widget, or of Roblox Studio's viewport, to an
+	image file, so an agent can attach it to a pull request.
 
 	Agents control Studio through Studio MCP, the Model Context Protocol server
-	that ships with Studio. Its `screen_capture` tool returns the image to the
-	agent but doesn't write it anywhere. This script starts its own copy of that
-	server, the `StudioMCP` program, and calls the same tool through the
-	server's standard input and output. Then it decodes the image and writes it
-	to disk.
+	that ships with Studio. Its `capture_plugin_gui` tool takes a picture of a
+	plugin's widget, and `screen_capture` takes one of the viewport. Both return
+	the image to the agent but don't write it anywhere. This script starts its
+	own copy of that server, the `StudioMCP` program, and calls the same tools
+	through the server's standard input and output. Then it decodes the image
+	and writes it to disk.
 
-	Open the Story first, for example with `openStory` through
-	`FlipbookAgentGateway`. The file shows whatever the viewport shows when this
-	runs.
+	Open the widget and the Story first, for example with `openWidget` and
+	`openStory` through `FlipbookAgentGateway`. Studio can't capture a widget
+	that's closed. The file shows whatever the widget or viewport shows when
+	this runs.
 
 	The defaults assume macOS: the path to `StudioMCP` is where macOS installs
 	Studio, and `sips`, which converts the capture to other formats, ships with
@@ -84,6 +86,7 @@ type McpContent = {
 	type: string,
 	text: string?,
 	data: string?,
+	mimeType: string?,
 }
 
 -- MCP names this field, so it can't follow the `err` convention.
@@ -184,12 +187,71 @@ local function findOnlyStudio(serverPath: string): string
 	return studios[1].id
 end
 
+local function getText(content: { McpContent }): string
+	local messages = {}
+	for _, item in content do
+		table.insert(messages, item.text or item.type)
+	end
+	return table.concat(messages, "\n")
+end
+
+--[[
+	Studio MCP gives each open widget an id made from the plugin's file name and
+	the widget's name, and lists each one on a line like this:
+
+		- plugin_gui_id: edit_user_Flipbook.rbxm_Flipbook [7c3bdc773] | plugin: Flipbook.rbxm | ...
+
+	This finds the one id that contains `query`, so callers can pass the part
+	they know, such as the commit.
+]]
+local function findOnlyWidget(serverPath: string, studioId: string, query: string): string
+	local listing = getText(callTool(serverPath, "list_plugin_guis", {
+		studio_id = studioId,
+	}))
+
+	local widgetIds = {}
+	for widgetId in listing:gmatch("plugin_gui_id: (.-) | plugin:") do
+		if widgetId:find(query, 1, true) then
+			table.insert(widgetIds, widgetId)
+		end
+	end
+	if #widgetIds ~= 1 then
+		error(`expected one visible widget matching "{query}", found {#widgetIds}. Studio lists:\n{listing}`)
+	end
+	return widgetIds[1]
+end
+
+local function captureWidget(serverPath: string, studioId: string, query: string): { McpContent }
+	return callTool(serverPath, "capture_plugin_gui", {
+		studio_id = studioId,
+		plugin_gui_id = findOnlyWidget(serverPath, studioId, query),
+	})
+end
+
+-- Embedded Flipbook runs in the Client data model, which Studio only has during
+-- a playtest. So this captures Client when it's there, and Edit when it isn't.
+local function captureViewport(serverPath: string, studioId: string): { McpContent }
+	local state = getText(callTool(serverPath, "get_studio_state", {
+		studio_id = studioId,
+	}))
+	local dataModels = state:match("Available DataModels: ([^\n]*)") or ""
+
+	return callTool(serverPath, "screen_capture", {
+		studio_id = studioId,
+		capture_id = "flipbook-screenshot",
+		datamodel_type = if dataModels:find("Client", 1, true) then "Client" else "Edit",
+	})
+end
+
 local args = cli.parser()
 args:add("script", "positional", {
 	help = "Path to the script being run. Provided automatically by Lute",
 })
 args:add("output", "positional", {
-	help = "Where to write the image. Studio captures JPEG, and sips converts it for other extensions",
+	help = "Where to write the image. Studio captures widgets as PNG and the viewport as JPEG, and sips converts for other extensions",
+})
+args:add("widget", "option", {
+	help = "Capture the visible plugin widget whose id contains this text, such as Flipbook, instead of the viewport",
 })
 args:add("studio", "option", {
 	help = "Studio instance to capture, from Studio MCP's list_roblox_studios. Defaults to the only open one",
@@ -208,44 +270,43 @@ local extension = (tostring(outputPath):match("%.(%w+)$") or ""):lower()
 assert(extension ~= "", "give the output file an extension, such as .png")
 local studioId = args:get("studio") or findOnlyStudio(serverPath)
 
-local content = callTool(serverPath, "screen_capture", {
-	studio_id = studioId,
-	capture_id = "flipbook-screenshot",
-})
+local widget = args:get("widget")
+local content = if widget then captureWidget(serverPath, studioId, widget) else captureViewport(serverPath, studioId)
 
 local imageData: string? = nil
+local capturedFormat = "jpeg"
 for _, item in content do
 	if item.type == "image" then
 		imageData = item.data
+		local mimeType: string = item.mimeType or "image/jpeg"
+		capturedFormat = mimeType:match("^image/(.+)$") or "jpeg"
 	end
 end
 if not imageData then
-	local messages = {}
-	for _, item in content do
-		table.insert(messages, item.text or item.type)
-	end
-	error(`screen_capture returned no image: {table.concat(messages, " ")}`)
+	error(`Studio returned no image: {getText(content)}`)
 end
 
 local image = buffer.tostring(decodeBase64(imageData :: string))
+local format = if extension == "jpg" then "jpeg" else extension
 fs.createDirectory(path.dirname(outputPath), {
 	makeParents = true,
 })
-if extension == "jpg" or extension == "jpeg" then
+if format == capturedFormat then
 	fs.writeStringToFile(outputPath, image)
 else
-	local jpegPath = tostring(path.join(process.env.TMPDIR or "/tmp", `flipbook-screenshot-{process.pid()}.jpg`))
-	fs.writeStringToFile(jpegPath, image)
+	local capturePath =
+		tostring(path.join(process.env.TMPDIR or "/tmp", `flipbook-screenshot-{process.pid()}.{capturedFormat}`))
+	fs.writeStringToFile(capturePath, image)
 	local converted = process.run({
 		"sips",
 		"-s",
 		"format",
-		extension,
-		jpegPath,
+		format,
+		capturePath,
 		"--out",
 		tostring(outputPath),
 	})
-	fs.remove(jpegPath)
+	fs.remove(capturePath)
 	if not converted.ok then
 		error(`sips couldn't convert the capture to .{extension}: {converted.stderr}`)
 	end
