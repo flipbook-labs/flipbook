@@ -1,0 +1,44 @@
+name: Share Rokit tools
+author: flipbook-labs
+description: >-
+  Installs the tools in rokit.toml and uploads them, so the run's other jobs
+  can restore them with use-rokit-tools instead of installing them again.
+
+# Rokit makes about two GitHub API calls for each tool it downloads, using the
+# run's GITHUB_TOKEN. That token gets 1,000 calls an hour for the whole
+# repository, so installing in every job ran it out on busy days. Restoring an
+# artifact doesn't use the API.
+#
+# Only share tools between jobs that run the same code. Strict and Storybook
+# Preview run under pull_request_target, where one job builds a fork's code and
+# a later job holds secrets, so they keep installing in each job. Otherwise the
+# fork's code could replace the tools the job with secrets runs.
+#
+# The tools are Linux builds, so every job that restores them has to run on
+# ubuntu-latest too. The artifact expires after a day, so after that, re-run
+# all jobs rather than only the failed ones.
+#
+# The packing and unpacking steps here and in use-rokit-tools are shell rather
+# than `.lute/` scripts, because they run before Lute is on PATH.
+runs:
+  using: composite
+  steps:
+    # Installs Rokit and runs `rokit install`.
+    - uses: CompeyDev/setup-rokit@d49be92bd9502180218c3f43e7988faa945217b0 # v0.1.2
+      with:
+        version: v1.2.0
+
+    # Artifacts don't keep file permissions, so the tools go in a tar to stay
+    # executable. Rokit keeps the token it installed with in ~/.rokit/auth.toml,
+    # so the tar takes only the tools.
+    - name: Pack the Tools
+      shell: bash
+      run: |
+        set -euo pipefail
+        tar -C "$HOME" -cf "$RUNNER_TEMP/rokit-tools.tar" .rokit/bin .rokit/tool-storage
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: rokit-tools
+        path: ${{ runner.temp }}/rokit-tools.tar
+        retention-days: 1
