@@ -46,4 +46,22 @@ describe("Flipbook companion API controls", function()
 			Flipbook.check({ "A", "B" }, { default = { "A", "C" } })
 		end).toThrow()
 	end)
+
+	test("identity helpers return definitions unchanged", function()
+		local rawStory = {
+			summary = "Example",
+			story = function()
+				return nil
+			end,
+		}
+		local rawStorybook = {
+			name = "UI",
+			storyRoots = {},
+		}
+		local rawJourney = function() end
+
+		expect(Flipbook.story(rawStory)).toBe(rawStory)
+		expect(Flipbook.storybook(rawStorybook)).toBe(rawStorybook)
+		expect(Flipbook.journey(rawJourney)).toBe(rawJourney)
+	end)
 end)

@@ -8,6 +8,8 @@ local defaultProps = {
 	minSize = Vector2.new(0, 0),
 	maxSize = Vector2.new(math.huge, math.huge),
 	minRemainingSize = Vector2.new(0, 0),
+	collapsedSize = Vector2.new(0, 0),
+	collapseThreshold = 56, -- px dragged past minSize before snapping closed
 }
 
 export type Props = {
@@ -21,6 +23,11 @@ export type Props = {
 	minSize: Vector2?,
 	maxSize: Vector2?,
 	minRemainingSize: Vector2?,
+	collapsible: boolean?,
+	isCollapsed: boolean?,
+	collapsedSize: Vector2?,
+	collapseThreshold: number?,
+	onCollapsedChange: ((isCollapsed: boolean) -> ())?,
 	onResize: ((newSize: Vector2) -> ())?,
 	onResizeEnd: ((newSize: Vector2) -> ())?,
 }
@@ -44,6 +51,12 @@ local function clampAxis(
 	return math.clamp(math.round(value), minVal, effectiveMax)
 end
 
+local function getCollapseSnapPoint(minVal: number, collapsedVal: number, threshold: number): number
+	local byThreshold = minVal - threshold
+	local midpoint = collapsedVal + (minVal - collapsedVal) * 0.5
+	return math.max(collapsedVal, math.min(byThreshold, midpoint))
+end
+
 local function ResizablePanel(providedProps: Props)
 	local props: InternalProps = Sift.Dictionary.merge(defaultProps, providedProps)
 
@@ -65,6 +78,24 @@ local function ResizablePanel(providedProps: Props)
 		end
 		return false
 	end, { props.dragHandles })
+
+	local internalCollapsed, setInternalCollapsed = React.useState(false)
+	local isCollapsed = if props.isCollapsed ~= nil then props.isCollapsed else internalCollapsed
+	local isCollapsedRef = React.useRef(isCollapsed)
+	isCollapsedRef.current = isCollapsed
+
+	local setCollapsed = React.useCallback(function(nextCollapsed: boolean)
+		if isCollapsedRef.current == nextCollapsed then
+			return
+		end
+		isCollapsedRef.current = nextCollapsed
+		if props.isCollapsed == nil then
+			setInternalCollapsed(nextCollapsed)
+		end
+		if props.onCollapsedChange then
+			props.onCollapsedChange(nextCollapsed)
+		end
+	end, { props.isCollapsed, props.onCollapsedChange } :: { unknown })
 
 	local desiredSize, setDesiredSize = React.useState(function(): Vector2
 		return Vector2.new(props.initialSize.Width.Offset, props.initialSize.Height.Offset)
@@ -144,7 +175,18 @@ local function ResizablePanel(providedProps: Props)
 
 	local onDragStart = React.useCallback(function()
 		local panel = panelRef.current
-		if panel then
+		if isCollapsedRef.current then
+			dragStartSizeRef.current = Vector2.new(
+				if isWidthResizable
+					then props.collapsedSize.X
+					elseif panel then panel.AbsoluteSize.X
+					else clampedSizeRef.current.X,
+				if isHeightResizable
+					then props.collapsedSize.Y
+					elseif panel then panel.AbsoluteSize.Y
+					else clampedSizeRef.current.Y
+			)
+		elseif panel then
 			dragStartSizeRef.current = Vector2.new(
 				if isWidthResizable then clampedSizeRef.current.X else panel.AbsoluteSize.X,
 				if isHeightResizable then clampedSizeRef.current.Y else panel.AbsoluteSize.Y
@@ -152,32 +194,59 @@ local function ResizablePanel(providedProps: Props)
 		else
 			dragStartSizeRef.current = clampedSizeRef.current
 		end
-	end, { isWidthResizable, isHeightResizable } :: { unknown })
+	end, { isWidthResizable, isHeightResizable, props.collapsedSize } :: { unknown })
 
-	local onHandleDragged = React.useCallback(function(handle: types.DragHandle, totalDelta: Vector2)
-		local startSize = dragStartSizeRef.current
-		if startSize == nil then
-			return
-		end
+	local onHandleDragged = React.useCallback(
+		function(handle: types.DragHandle, totalDelta: Vector2)
+			local startSize = dragStartSizeRef.current
+			if startSize == nil then
+				return
+			end
 
-		local nextX = startSize.X
-		local nextY = startSize.Y
+			local nextX = startSize.X
+			local nextY = startSize.Y
 
-		if handle == types.DragHandle.Right then
-			nextX = startSize.X + totalDelta.X
-		elseif handle == types.DragHandle.Left then
-			nextX = startSize.X - totalDelta.X
-		elseif handle == types.DragHandle.Bottom then
-			nextY = startSize.Y + totalDelta.Y
-		elseif handle == types.DragHandle.Top then
-			nextY = startSize.Y - totalDelta.Y
-		end
+			if handle == types.DragHandle.Right then
+				nextX = startSize.X + totalDelta.X
+			elseif handle == types.DragHandle.Left then
+				nextX = startSize.X - totalDelta.X
+			elseif handle == types.DragHandle.Bottom then
+				nextY = startSize.Y + totalDelta.Y
+			elseif handle == types.DragHandle.Top then
+				nextY = startSize.Y - totalDelta.Y
+			end
 
-		setDesiredSize(Vector2.new(nextX, nextY))
-	end, {})
+			if props.collapsible then
+				local isHorizontalHandle = handle == types.DragHandle.Left or handle == types.DragHandle.Right
+				local rawAxis = if isHorizontalHandle then nextX else nextY
+				local minAxis = if isHorizontalHandle then props.minSize.X else props.minSize.Y
+				local collapsedAxis = if isHorizontalHandle then props.collapsedSize.X else props.collapsedSize.Y
+				local snapPoint = getCollapseSnapPoint(minAxis, collapsedAxis, props.collapseThreshold)
+
+				if rawAxis <= snapPoint then
+					setCollapsed(true)
+					return
+				else
+					setCollapsed(false)
+				end
+			end
+
+			setDesiredSize(Vector2.new(nextX, nextY))
+		end,
+		{
+			props.collapsible,
+			props.minSize,
+			props.collapsedSize,
+			props.collapseThreshold,
+			setCollapsed,
+		} :: { unknown }
+	)
 
 	local onHandleDragEnd = React.useCallback(function()
 		dragStartSizeRef.current = nil
+		if isCollapsedRef.current then
+			return
+		end
 		local settled = clampedSizeRef.current
 		setDesiredSize(settled)
 		if props.onResizeEnd then
@@ -186,13 +255,20 @@ local function ResizablePanel(providedProps: Props)
 	end, { props.onResizeEnd } :: { unknown })
 
 	React.useEffect(function()
-		if props.onResize then
+		if not isCollapsed and props.onResize then
 			props.onResize(clampedSize)
 		end
-	end, { clampedSize, props.onResize } :: { unknown })
+	end, { isCollapsed, clampedSize, props.onResize } :: { unknown })
 
-	local width = if isWidthResizable then UDim.new(0, clampedSize.X) else props.initialSize.Width
-	local height = if isHeightResizable then UDim.new(0, clampedSize.Y) else props.initialSize.Height
+	local width = if isWidthResizable
+		then UDim.new(0, if isCollapsed then props.collapsedSize.X else clampedSize.X)
+		else props.initialSize.Width
+	local height = if isHeightResizable
+		then UDim.new(0, if isCollapsed then props.collapsedSize.Y else clampedSize.Y)
+		else props.initialSize.Height
+
+	local isHiddenWhenCollapsed = isCollapsed
+		and ((isWidthResizable and props.collapsedSize.X == 0) or (isHeightResizable and props.collapsedSize.Y == 0))
 
 	local dragHandles: { [string]: React.Node } = {}
 	if props.dragHandles then
@@ -222,6 +298,7 @@ local function ResizablePanel(providedProps: Props)
 		Children = React.createElement("Frame", {
 			BackgroundTransparency = 1,
 			Size = UDim2.fromScale(1, 1),
+			Visible = not isHiddenWhenCollapsed,
 		}, props.children),
 	})
 end

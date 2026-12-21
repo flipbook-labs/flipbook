@@ -1,6 +1,6 @@
 local Flipbook = require("@workspace/flipbook-api/src")
 
-local story: Flipbook.Story<unknown> = {
+return Flipbook.story({
 	summary = "Interactive counter and greeting card showcasing imperative Flipbook journeys with QueryDescendants selectors, relative timing, and journey-scoped actions.",
 	controls = {
 		step = Flipbook.number(1, {
@@ -187,6 +187,4 @@ local story: Flipbook.Story<unknown> = {
 			j.expectText("Count: 1")
 		end),
 	},
-}
-
-return story
+})

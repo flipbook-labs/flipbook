@@ -34,6 +34,14 @@ export type StoryJourneys = types.StoryJourneys
 export type Story<T = unknown> = types.Story<T>
 export type Storybook = types.Storybook
 
+local function story<T>(definition: types.Story<T>): types.Story<T>
+	return definition
+end
+
+local function storybook(definition: types.Storybook): types.Storybook
+	return definition
+end
+
 local function journey(definition: types.Journey): types.Journey
 	return definition
 end
@@ -52,5 +60,7 @@ return {
 	radio = controls.radio,
 	select = controls.select,
 	slider = controls.slider,
+	story = story,
+	storybook = storybook,
 	string = controls.string,
 }

@@ -11,6 +11,12 @@ local StoryControls = require("@root/StoryControls/StoryControls")
 local StoryJourneysPanel = require("@root/StoryJourneys/StoryJourneysPanel")
 local UserSettingsStore = require("@root/UserSettings/UserSettingsStore")
 
+local IconButton = Foundation.IconButton
+local IconName = Foundation.Enums.IconName
+local InputSize = Foundation.Enums.InputSize
+local PopoverAlign = Foundation.Enums.PopoverAlign
+local PopoverSide = Foundation.Enums.PopoverSide
+local Tooltip = Foundation.Tooltip
 local View = Foundation.View
 
 local e = React.createElement
@@ -19,6 +25,8 @@ local useEffect = React.useEffect
 local useMemo = React.useMemo
 local useSignalState = ReactCharm.useSignalState
 local useState = React.useState
+
+local COLLAPSED_HEADER_HEIGHT = 40
 
 type StoryJourneys = FlipbookJourneys.StoryJourneys
 
@@ -51,6 +59,7 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 
 	local defaultTab = if hasControls then "controls" else "journeys"
 	local activeTabId, setActiveTabId = useState(defaultTab)
+	local isCollapsed, setIsCollapsed = useState(false)
 
 	useEffect(function()
 		if activeTabId == "controls" and not hasControls and hasJourneys then
@@ -60,27 +69,43 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 		end
 	end, { activeTabId, hasControls, hasJourneys } :: { unknown })
 
-	local tabs = useMemo(function(): { Foundation.TabItem }
-		local items: { Foundation.TabItem } = {}
-		if hasControls then
-			table.insert(items, {
-				id = "controls",
-				text = "Controls",
-				isDisabled = not hasJourneys,
-			})
-		end
-		if hasJourneys then
-			table.insert(items, {
-				id = "journeys",
-				text = `Journeys ({journeyCount})`,
-				isDisabled = not hasControls,
-			})
-		end
-		return items
-	end, { hasControls, hasJourneys, journeyCount } :: { unknown })
+	local tabs = useMemo(
+		function(): { Foundation.TabItem }
+			local items: { Foundation.TabItem } = {}
+			if hasControls then
+				table.insert(items, {
+					id = "controls",
+					text = "Controls",
+					-- Keep single tabs clickable while collapsed so clicking the tab reopens the drawer.
+					isDisabled = not hasJourneys and not isCollapsed,
+				})
+			end
+			if hasJourneys then
+				table.insert(items, {
+					id = "journeys",
+					text = `Journeys ({journeyCount})`,
+					isDisabled = not hasControls and not isCollapsed,
+				})
+			end
+			return items
+		end,
+		{
+			hasControls,
+			hasJourneys,
+			journeyCount,
+			isCollapsed,
+		} :: { unknown }
+	)
 
 	local onTabActivated = useCallback(function(id: number | string)
 		setActiveTabId(tostring(id))
+		setIsCollapsed(false)
+	end, {})
+
+	local onToggleCollapse = useCallback(function()
+		setIsCollapsed(function(prev)
+			return not prev
+		end)
 	end, {})
 
 	local onResizeEnd = useCallback(function(newSize: Vector2)
@@ -102,6 +127,10 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 		minSize = Vector2.new(0, Constants.CONTROLS_MIN_HEIGHT),
 		maxSize = Vector2.new(math.huge, Constants.CONTROLS_MAX_HEIGHT),
 		minRemainingSize = Vector2.new(0, Constants.CONTROLS_MIN_REMAINING_HEIGHT),
+		collapsible = true,
+		isCollapsed = isCollapsed,
+		collapsedSize = Vector2.new(0, COLLAPSED_HEADER_HEIGHT),
+		onCollapsedChange = setIsCollapsed,
 		onResizeEnd = onResizeEnd,
 	}, {
 		Container = e(View, {
@@ -109,7 +138,7 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 		}, {
 			TabsWrapper = e(View, {
 				LayoutOrder = 1,
-				tag = "size-full-0 auto-y padding-x-medium gap-y-small",
+				tag = "align-y-center auto-y flex-x-between padding-x-medium row size-full-0",
 			}, {
 				Tabs = e(Foundation.Tabs, {
 					tabs = tabs,
@@ -118,9 +147,22 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 					fillBehavior = Foundation.Enums.FillBehavior.Fit,
 					LayoutOrder = 1,
 				}),
+
+				CollapseToggle = e(Tooltip, {
+					LayoutOrder = 2,
+					align = PopoverAlign.End,
+					side = PopoverSide.Top,
+					title = if isCollapsed then "Expand Panel" else "Collapse Panel",
+				}, {
+					Trigger = e(IconButton, {
+						icon = if isCollapsed then IconName.ChevronSmallUp else IconName.ChevronSmallDown,
+						onActivated = onToggleCollapse,
+						size = InputSize.XSmall,
+					}),
+				}),
 			}),
 
-			Body = e(View, {
+			Body = not isCollapsed and e(View, {
 				LayoutOrder = 2,
 				tag = "col shrink size-full",
 			}, {
