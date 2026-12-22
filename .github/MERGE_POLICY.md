@@ -8,7 +8,7 @@ Every change merges through a pull request using the repository template. Grepti
 
 Greptile's required status is emitted by the review; it is not a separate review or charge. Each completed review counts as one Greptile review, including reviews automatically triggered by later commits. Batch related fixes when practical instead of creating review churn.
 
-A Greptile finding does not become correct merely because it is blocking. Authors may fix it, reply with relevant context and request another review, or ask an administrator to bypass the check. If Greptile retains the finding and no administrator bypasses it, the code must change before merge.
+A Greptile finding does not become correct merely because it is blocking. Authors may fix it, reply with relevant context and request another review, or ask an administrator to bypass the check. Agents do not post replies or re-review requests on an author's behalf. Instead, draft any context for the author to post. If Greptile retains the finding and no administrator bypasses it, the code must change before merge.
 
 ## Ownership domains
 

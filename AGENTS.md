@@ -207,7 +207,7 @@ Preserve `.github/pull_request_template.md` instead of replacing it with an agen
 
 Greptile must treat this file, `.github/MERGE_POLICY.md`, and the relevant skills as authoritative repository guidance. The repositories listed in `.greptile/config.json` provide shared conventions and cross-repository implementation context. Keep `.greptile/files.json` limited to stable initial context, then follow this index and the changed code into specialized skills. When sources conflict, prefer this repository and then the shared skills. Assess implementation safety independently from merge authorization: a change requiring human application approval is not inherently lower quality.
 
-Greptile findings must be evaluated rather than accepted mechanically. Fix valid findings. For an invalid finding, reply with concrete repository context and request another review. If Greptile still withholds the required 5/5 status, only a member of `@flipbook-labs/flipbook-admins` may bypass it; agents must not bypass merge requirements.
+Greptile findings must be evaluated rather than accepted mechanically. Fix valid findings with commits. Do not post GitHub comments, replies, or re-review requests on an author's behalf. When a finding looks invalid or a re-review is needed, draft the context for the author to post. If Greptile still withholds the required 5/5 status, only a member of `@flipbook-labs/flipbook-admins` may bypass it. Agents must not bypass merge requirements.
 
 ### Flipbook skills
 
