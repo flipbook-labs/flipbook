@@ -2,10 +2,14 @@ local JestGlobals = require("@pkg/JestGlobals")
 
 local PlaybackMode = require("@root/runner/PlaybackMode")
 local StepStatus = require("@root/runner/StepStatus")
+local clickAsync = require("@root/input/clickAsync")
 local createRunController = require("@root/runner/createRunController")
+local dragAsync = require("@root/input/dragAsync")
 local normalizeJourney = require("@root/runner/normalizeJourney")
+local pressKeyAsync = require("@root/input/pressKeyAsync")
 local runJourney = require("@root/runner/runJourney")
 local runStoryJourney = require("@root/runner/runStoryJourney")
+local typeAsync = require("@root/input/typeAsync")
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect
@@ -68,6 +72,55 @@ describe("createRunController", function()
 		controller.cancel()
 		expect(controller.isCancelled()).toBe(true)
 	end)
+
+	test("latches cancellation when shouldCancel becomes true", function()
+		local shouldStop = false
+		local controller = createRunController({
+			shouldCancel = function()
+				return shouldStop
+			end,
+		})
+
+		expect(controller.isCancelled()).toBe(false)
+
+		shouldStop = true
+		expect(controller.isCancelled()).toBe(true)
+
+		-- Once cancelled, returning false later must not resume the run.
+		shouldStop = false
+		expect(controller.isCancelled()).toBe(true)
+	end)
+end)
+
+describe("input cancellation", function()
+	test("aborts input helpers immediately when already cancelled", function()
+		local host = Instance.new("Frame")
+		local button = Instance.new("TextButton")
+		button.Parent = host
+		local textBox = Instance.new("TextBox")
+		textBox.Parent = host
+
+		local alwaysCancelled = function()
+			return true
+		end
+
+		expect(function()
+			clickAsync((host :: unknown) :: DockWidgetPluginGui, button, {
+				isCancelled = alwaysCancelled,
+			})
+			dragAsync((host :: unknown) :: DockWidgetPluginGui, button, Vector2.new(10, 0), {
+				isCancelled = alwaysCancelled,
+			})
+			typeAsync((host :: unknown) :: DockWidgetPluginGui, textBox, "hello", {
+				isCancelled = alwaysCancelled,
+			})
+			pressKeyAsync((host :: unknown) :: DockWidgetPluginGui, Enum.KeyCode.Return, {
+				isCancelled = alwaysCancelled,
+			})
+		end).never.toThrow()
+
+		host:Destroy()
+	end)
 end)
 
 describe("runJourney", function()
@@ -121,6 +174,80 @@ describe("runStoryJourney", function()
 
 		expect(host:FindFirstChild("StoryJourney_smoke")).toBeNil()
 		expect(host:FindFirstChild("LeakedUI", true)).toBeNil()
+
+		host:Destroy()
+	end)
+
+	test("migrates legacy array controls so their defaults are preserved", function()
+		local host = Instance.new("Frame")
+		local observedFonts: { unknown } = {}
+
+		local legacyStory = {
+			name = "LegacyControlsStory",
+			controls = {
+				font = { Enum.Font.BuilderSans, Enum.Font.BuilderSansBold },
+			},
+			story = function(props: { container: Instance, controls: { font: unknown } })
+				table.insert(observedFonts, props.controls.font)
+				local label = Instance.new("TextLabel")
+				label.Text = tostring(props.controls.font)
+				label.Parent = props.container
+				return function()
+					label:Destroy()
+				end
+			end,
+			journeys = {
+				checkDefault = function(j)
+					j.expectText(tostring(Enum.Font.BuilderSans))
+					j.setControl("font", Enum.Font.BuilderSansBold)
+					j.expectText(tostring(Enum.Font.BuilderSansBold))
+				end,
+			},
+		}
+
+		local result = runStoryJourney(legacyStory, "checkDefault", {
+			widget = (host :: unknown) :: DockWidgetPluginGui,
+		})
+
+		expect(result.status).toBe(PlaybackMode.Completed)
+		expect(observedFonts[1]).toBe(Enum.Font.BuilderSans)
+		expect(observedFonts[2]).toBe(Enum.Font.BuilderSansBold)
+
+		host:Destroy()
+	end)
+
+	test("finds GuiObjects mounted directly under widget as overlay siblings", function()
+		local host = Instance.new("Frame")
+		local overlayButton: TextButton? = nil
+
+		local overlayStory = {
+			name = "DirectOverlayStory",
+			story = function(props: { container: Instance, widget: Instance })
+				local button = Instance.new("TextButton")
+				button.Name = "FloatingOverlay"
+				button.Text = "Close Overlay"
+				button.Parent = props.widget
+				overlayButton = button
+
+				return function()
+					button:Destroy()
+				end
+			end,
+			journeys = {
+				findDirectOverlay = function(j)
+					j.expectVisible("#FloatingOverlay")
+					j.expectText("Close Overlay", "TextButton")
+					expect(#j.query("#FloatingOverlay")).toBe(1)
+				end,
+			},
+		}
+
+		local result = runStoryJourney(overlayStory, "findDirectOverlay", {
+			widget = (host :: unknown) :: DockWidgetPluginGui,
+		})
+
+		expect(result.status).toBe(PlaybackMode.Completed)
+		expect(overlayButton and overlayButton.Parent).toBeNil()
 
 		host:Destroy()
 	end)

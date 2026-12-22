@@ -8,6 +8,7 @@ local function createRunController(options: RunControllerOptions?): JourneyRunCo
 	local alwaysFastForward = if options and options.fastForward then true else false
 	local fastForwardUntilStep = if options then options.fastForwardUntilStep else nil
 	local pauseAfterStep = if options then options.pauseAfterStep else nil
+	local shouldCancel = if options then options.shouldCancel else nil
 	local onPauseChange = if options then options.onPauseChange else nil
 
 	local isPaused = false
@@ -56,6 +57,10 @@ local function createRunController(options: RunControllerOptions?): JourneyRunCo
 		end,
 
 		isCancelled = function(): boolean
+			if not isCancelled and shouldCancel ~= nil and shouldCancel() then
+				isCancelled = true
+				setPaused(false)
+			end
 			return isCancelled
 		end,
 

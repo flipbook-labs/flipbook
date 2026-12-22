@@ -9,54 +9,57 @@ type Journey = types.Journey
 type JourneyRunResult = types.JourneyRunResult
 type RunStoryJourneyOptions = types.RunStoryJourneyOptions
 
-local function buildLoadedStory(rawStory: { [string]: unknown }, name: string): Storyteller.LoadedStory<unknown>
+local function buildLoadedStory(
+	rawStory: { [string]: unknown },
+	name: string
+): (Storyteller.LoadedStory<unknown>, (() -> ())?)
 	if rawStory.source ~= nil and rawStory.storybook ~= nil then
-		return (rawStory :: unknown) :: Storyteller.LoadedStory<unknown>
-	end
-
-	local packages: { [string]: unknown } = {}
-	if typeof(rawStory.packages) == "table" then
-		for key, value in rawStory.packages :: { [string]: unknown } do
-			packages[key] = value
-		end
-	else
-		if rawStory.react ~= nil then
-			packages.React = rawStory.react
-		end
-		if rawStory.reactRoblox ~= nil then
-			packages.ReactRoblox = rawStory.reactRoblox
-		end
-		if rawStory.roact ~= nil then
-			packages.Roact = rawStory.roact
-		end
-		if rawStory.fusion ~= nil then
-			packages.Fusion = rawStory.fusion
-		end
+		return (rawStory :: unknown) :: Storyteller.LoadedStory<unknown>, nil
 	end
 
 	local sourceModule = Instance.new("ModuleScript")
 	sourceModule.Name = `{name}.story`
 
+	local storybookModule = Instance.new("ModuleScript")
+	storybookModule.Name = `{name}.storybook`
+
+	local storybookPackages: { [string]: unknown } = {}
+	if rawStory.packages == nil and rawStory.fusion ~= nil then
+		storybookPackages.Fusion = rawStory.fusion
+	end
+
 	local storybook: Storyteller.LoadedStorybook = {
 		name = name,
 		storyRoots = {},
-		source = sourceModule,
-		packages = packages,
+		source = storybookModule,
+		packages = storybookPackages,
 	}
 
-	return {
-		id = name,
-		name = if typeof(rawStory.name) == "string" then rawStory.name else name,
-		story = rawStory.story,
-		source = sourceModule,
-		storybook = storybook,
-		packages = packages,
-		summary = if typeof(rawStory.summary) == "string" then rawStory.summary else nil,
-		controls = if typeof(rawStory.controls) == "table"
-			then (rawStory.controls :: unknown) :: Storyteller.StoryControlsSchema
-			else nil,
-		props = if typeof(rawStory.props) == "table" then (rawStory.props :: unknown) :: { [string]: unknown } else nil,
+	-- Run through Storyteller's own loader with a stub ModuleLoader so
+	-- normalization, legacy package migration, and control schema migrations
+	-- (such as legacy select arrays and UI Labs controls) match Flipbook.
+	local stubLoader = {
+		require = function(moduleScript: ModuleScript): unknown
+			if moduleScript == sourceModule then
+				return rawStory
+			elseif moduleScript == storybookModule then
+				return storybook
+			end
+			error(`Unexpected module require "{moduleScript:GetFullName()}" while loading journey story`, 0)
+		end,
+		getLastError = function()
+			return nil
+		end,
 	}
+
+	local loadedStory = Storyteller.loadStoryModule(sourceModule, storybook, (stubLoader :: unknown) :: never)
+
+	local function cleanupModules()
+		sourceModule:Destroy()
+		storybookModule:Destroy()
+	end
+
+	return loadedStory, cleanupModules
 end
 
 --[[
@@ -79,7 +82,7 @@ local function runStoryJourney(story: unknown, journeyName: string, options: Run
 		error(`Unknown journey "{journeyName}"`, 0)
 	end
 
-	local loadedStory = buildLoadedStory(storyTable, journeyName)
+	local loadedStory, cleanupModules = buildLoadedStory(storyTable, journeyName)
 	local container = Instance.new("Frame")
 	container.Name = `StoryJourney_{journeyName}`
 	container.Size = UDim2.fromScale(1, 1)
@@ -143,6 +146,9 @@ local function runStoryJourney(story: unknown, journeyName: string, options: Run
 		pcall(unmountStory)
 	end
 	container:Destroy()
+	if cleanupModules then
+		cleanupModules()
+	end
 
 	if not ok then
 		error(resultOrErr, 0)

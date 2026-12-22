@@ -25,6 +25,9 @@ local CANCELLED_SENTINEL = table.freeze({
 local function describeLayout(roots: { Instance }): string
 	local parts: { string } = {}
 	for _, root in roots do
+		if root:IsA("GuiObject") then
+			table.insert(parts, `{root.AbsolutePosition}{root.AbsoluteSize}`)
+		end
 		for _, descendant in root:QueryDescendants("GuiObject") do
 			local guiObject = descendant :: GuiObject
 			table.insert(parts, `{guiObject.AbsolutePosition}{guiObject.AbsoluteSize}`)
@@ -97,6 +100,7 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 		return {
 			speed = controller.getSpeed(),
 			isFastForward = controller.isFastForwarding(activeStepIndex),
+			isCancelled = controller.isCancelled,
 		}
 	end
 
@@ -281,6 +285,7 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 				scrollIntoView(guiTarget)
 				clickAsync(options.widget, guiTarget, getInputOptions())
 			end)
+			checkCancelled()
 			if settleAfterInput then
 				settleInternal(`clicking {label}`)
 			end
@@ -297,8 +302,10 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 					duration = duration,
 					speed = inputOpts.speed,
 					isFastForward = inputOpts.isFastForward,
+					isCancelled = inputOpts.isCancelled,
 				})
 			end)
+			checkCancelled()
 			if settleAfterInput then
 				settleInternal(`dragging {label}`)
 			end
@@ -316,6 +323,7 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 				scrollIntoView(guiTarget)
 				typeAsync(options.widget, guiTarget, text, getInputOptions())
 			end)
+			checkCancelled()
 			if settleAfterInput then
 				settleInternal(`typing "{text}"`)
 			end
@@ -327,6 +335,7 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 			runFrameWrapped(function()
 				pressKeyAsync(options.widget, keyCode, getInputOptions())
 			end)
+			checkCancelled()
 		end)
 	end
 
@@ -340,6 +349,7 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 				scrollIntoView(target)
 				clickAsync(options.widget, target, getInputOptions())
 			end)
+			checkCancelled()
 			if settleAfterInput then
 				settleInternal(`clicking "{text}"`)
 			end
@@ -355,6 +365,7 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 				scrollIntoView(target)
 				typeAsync(options.widget, target, text, getInputOptions())
 			end)
+			checkCancelled()
 			if settleAfterInput then
 				settleInternal(`typing "{text}"`)
 			end

@@ -7,6 +7,7 @@ local pressKeyAsync = require("@root/input/pressKeyAsync")
 export type TypeOptions = {
 	speed: number?,
 	isFastForward: boolean?,
+	isCancelled: (() -> boolean)?,
 }
 
 --[[
@@ -15,22 +16,36 @@ export type TypeOptions = {
 	Backspace, then sends `text`.
 ]]
 local function typeAsync(widget: DockWidgetPluginGui, target: TextBox, text: string, options: TypeOptions?)
+	local isCancelled = if options then options.isCancelled else nil
+	if isCancelled and isCancelled() then
+		return
+	end
+
 	local virtualInput = UserInputService:CreateVirtualInput(widget)
 	local timing =
 		inputTiming.forSpeed(if options then options.speed else nil, if options then options.isFastForward else nil)
 
 	clickAsync(widget, target, options)
+	if isCancelled and isCancelled() then
+		return
+	end
 	if not target:IsFocused() then
 		error(`clicking {target:GetFullName()} didn't focus it`)
 	end
 
 	pressKeyAsync(widget, Enum.KeyCode.End, options)
 	for _ = 1, utf8.len(target.Text) or #target.Text do
+		if isCancelled and isCancelled() then
+			return
+		end
 		pressKeyAsync(widget, Enum.KeyCode.Backspace, options)
 	end
 
+	if isCancelled and isCancelled() then
+		return
+	end
 	virtualInput:SendTextInput(text)
-	task.wait(timing.key)
+	inputTiming.waitAsync(timing.key, isCancelled)
 end
 
 return typeAsync

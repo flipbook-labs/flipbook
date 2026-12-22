@@ -12,19 +12,27 @@ export type DragOptions = {
 	duration: number?,
 	speed: number?,
 	isFastForward: boolean?,
+	isCancelled: (() -> boolean)?,
 }
 
-local function waitForStableBounds(target: GuiObject)
+local function waitForStableBounds(target: GuiObject, isCancelled: (() -> boolean)?): boolean
+	if isCancelled and isCancelled() then
+		return false
+	end
+
 	local elapsed = 0
 	local lastPosition = target.AbsolutePosition
 	local lastSize = target.AbsoluteSize
 
 	while true do
 		elapsed += RunService.Heartbeat:Wait()
+		if isCancelled and isCancelled() then
+			return false
+		end
 		local isSized = target.AbsoluteSize.X > 0 and target.AbsoluteSize.Y > 0
 		local isStill = target.AbsolutePosition == lastPosition and target.AbsoluteSize == lastSize
 		if isSized and isStill then
-			return
+			return true
 		end
 		if elapsed > LAYOUT_TIMEOUT then
 			error(`{target:GetFullName()} wasn't laid out within {LAYOUT_TIMEOUT} seconds`)
@@ -49,25 +57,44 @@ end
 	listeners observe a continuous drag and clean release.
 ]]
 local function dragAsync(widget: DockWidgetPluginGui, target: GuiObject, delta: Vector2, options: DragOptions?)
+	local isCancelled = if options then options.isCancelled else nil
+	if isCancelled and isCancelled() then
+		return
+	end
+
 	local virtualInput = UserInputService:CreateVirtualInput(widget)
 	local speed = if options then options.speed else nil
 	local isFastForward = if options then options.isFastForward else nil
 	local timing = inputTiming.forSpeed(speed, isFastForward)
 
-	waitForStableBounds(target)
+	if not waitForStableBounds(target, isCancelled) then
+		return
+	end
 
 	local startPos = target.AbsolutePosition - widget.AbsolutePosition + target.AbsoluteSize / 2
 	local endPos = clampToWidget(widget, startPos + delta)
 
 	virtualInput:SendMousePosition(startPos)
-	task.wait(timing.move)
+	if not inputTiming.waitAsync(timing.move, isCancelled) then
+		return
+	end
+
 	virtualInput:SendMouseButton(startPos, Enum.UserInputType.MouseButton1, true)
-	task.wait(timing.press)
+	local lastPos = startPos
+	if not inputTiming.waitAsync(timing.press, isCancelled) then
+		virtualInput:SendMouseButton(lastPos, Enum.UserInputType.MouseButton1, false)
+		return
+	end
 
 	if isFastForward then
 		for stepIndex = 1, FAST_FORWARD_STEPS do
+			if isCancelled and isCancelled() then
+				virtualInput:SendMouseButton(lastPos, Enum.UserInputType.MouseButton1, false)
+				return
+			end
 			local alpha = stepIndex / FAST_FORWARD_STEPS
-			virtualInput:SendMousePosition(startPos:Lerp(endPos, alpha))
+			lastPos = startPos:Lerp(endPos, alpha)
+			virtualInput:SendMousePosition(lastPos)
 			RunService.Heartbeat:Wait()
 		end
 	else
@@ -78,17 +105,30 @@ local function dragAsync(widget: DockWidgetPluginGui, target: GuiObject, delta: 
 		local elapsed = 0
 		while elapsed < effectiveDuration do
 			local dt = RunService.Heartbeat:Wait()
+			if isCancelled and isCancelled() then
+				virtualInput:SendMouseButton(lastPos, Enum.UserInputType.MouseButton1, false)
+				return
+			end
 			elapsed += dt
 			local t = math.clamp(elapsed / effectiveDuration, 0, 1)
 			local eased = t * t * (3 - 2 * t)
-			virtualInput:SendMousePosition(startPos:Lerp(endPos, eased))
+			lastPos = startPos:Lerp(endPos, eased)
+			virtualInput:SendMousePosition(lastPos)
 		end
 	end
 
+	if isCancelled and isCancelled() then
+		virtualInput:SendMouseButton(lastPos, Enum.UserInputType.MouseButton1, false)
+		return
+	end
+
 	virtualInput:SendMousePosition(endPos)
-	task.wait(timing.press)
+	local completedPress = inputTiming.waitAsync(timing.press, isCancelled)
 	virtualInput:SendMouseButton(endPos, Enum.UserInputType.MouseButton1, false)
-	task.wait(timing.release)
+	if not completedPress then
+		return
+	end
+	inputTiming.waitAsync(timing.release, isCancelled)
 end
 
 return dragAsync

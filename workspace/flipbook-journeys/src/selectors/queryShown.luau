@@ -24,8 +24,36 @@ end
 local function queryShown(roots: { Instance }, selector: string): { GuiObject }
 	local seen: { [Instance]: boolean } = {}
 	local matches: { GuiObject } = {}
+	local parentResultsCache: { [Instance]: { Instance } } = {}
 
 	for _, root in roots do
+		-- Include `root` itself when it is a GuiObject (for example a TextButton
+		-- or TextLabel mounted directly under the host widget as an overlay sibling).
+		if root:IsA("GuiObject") and not seen[root] and isShown(root) then
+			local parent = root.Parent
+			if parent ~= nil then
+				local parentMatches = parentResultsCache[parent]
+				if parentMatches == nil then
+					local okParent, results = pcall(function()
+						return parent:QueryDescendants(selector)
+					end)
+					if not okParent then
+						error(`Invalid QueryDescendants selector "{selector}": {results}`, 0)
+					end
+					parentMatches = results
+					parentResultsCache[parent] = parentMatches
+				end
+
+				for _, candidate in parentMatches do
+					if candidate == root then
+						seen[root] = true
+						table.insert(matches, root)
+						break
+					end
+				end
+			end
+		end
+
 		local ok, results = pcall(function()
 			return root:QueryDescendants(selector)
 		end)

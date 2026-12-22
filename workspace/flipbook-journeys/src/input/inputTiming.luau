@@ -1,3 +1,5 @@
+local RunService = game:GetService("RunService")
+
 --[[
 	Pauses between synthetic input events, in seconds. Studio needs a short gap
 	between events to dispatch each one reliably.
@@ -42,6 +44,29 @@ function inputTiming.forSpeed(
 		release = math.max(inputTiming.minRelease, inputTiming.release / factor),
 		key = math.max(inputTiming.minKey, inputTiming.key / factor),
 	}
+end
+
+--[[
+	Waits `seconds` in Heartbeat slices so cancellation aborts on the next frame
+	instead of blocking until a full `task.wait` finishes. Returns `false` if
+	cancelled before the wait completes.
+]]
+function inputTiming.waitAsync(seconds: number, isCancelled: (() -> boolean)?): boolean
+	if isCancelled and isCancelled() then
+		return false
+	end
+	if seconds <= 0 then
+		return true
+	end
+
+	local elapsed = 0
+	while elapsed < seconds do
+		elapsed += RunService.Heartbeat:Wait()
+		if isCancelled and isCancelled() then
+			return false
+		end
+	end
+	return true
 end
 
 return inputTiming

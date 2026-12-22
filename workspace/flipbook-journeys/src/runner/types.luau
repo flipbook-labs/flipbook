@@ -72,6 +72,7 @@ export type RunControllerOptions = {
 	fastForward: boolean?,
 	fastForwardUntilStep: number?,
 	pauseAfterStep: number?,
+	shouldCancel: (() -> boolean)?,
 	onPauseChange: ((isPaused: boolean) -> ())?,
 }
 
