@@ -102,6 +102,14 @@ local function ResizablePanel(providedProps: Props)
 	end)
 	local parentSize, setParentSize = React.useState<<Vector2?>>(nil)
 
+	-- Sync desiredSize when saved settings finish loading after mount without
+	-- overwriting an active drag.
+	React.useEffect(function()
+		if dragStartSizeRef.current == nil then
+			setDesiredSize(Vector2.new(props.initialSize.Width.Offset, props.initialSize.Height.Offset))
+		end
+	end, { props.initialSize.Width.Offset, props.initialSize.Height.Offset } :: { unknown })
+
 	React.useEffect(function(): (() -> ())?
 		local panel = panelRef.current
 		if not panel then
