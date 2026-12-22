@@ -16,7 +16,30 @@ permissions:
   artifact-metadata: write
   pull-requests: write
 
+# A new push to a pull request cancels the run for its previous push, since
+# that run's results no longer apply. Every other run, such as a push to main,
+# gets a group of its own, so it always finishes.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Installs the tools once for the run. The other jobs restore them from an
+  # artifact, because installing in each one used up the repository's GitHub
+  # API limit. The share-rokit-tools action explains more.
+  tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            rokit.toml
+            .github/actions
+          sparse-checkout-cone-mode: false
+
+      - uses: ./.github/actions/share-rokit-tools
+
   changelog:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -33,6 +56,7 @@ jobs:
   build-plugin:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    needs: tools
     strategy:
       matrix:
         channel: [dev, beta, prod]
@@ -40,9 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: CompeyDev/setup-rokit@v0.1.2
-        with:
-          version: v1.2.0
+      - uses: ./.github/actions/use-rokit-tools
 
       - name: Install dependencies
         run: lute run install
@@ -72,6 +94,7 @@ jobs:
   build-package:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    needs: tools
     strategy:
       matrix:
         package: [flipbook-core]
@@ -83,9 +106,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: CompeyDev/setup-rokit@v0.1.2
-        with:
-          version: v1.2.0
+      - uses: ./.github/actions/use-rokit-tools
 
       - name: Install dependencies
         run: lute run install
@@ -117,12 +138,11 @@ jobs:
   posthog-dry-run:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    needs: tools
     steps:
       - uses: actions/checkout@v4
 
-      - uses: CompeyDev/setup-rokit@d49be92bd9502180218c3f43e7988faa945217b0 # v0.1.2
-        with:
-          version: v1.2.0
+      - uses: ./.github/actions/use-rokit-tools
 
       - name: Install dependencies
         run: lute run install
@@ -140,12 +160,11 @@ jobs:
   analyze:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    needs: tools
     steps:
       - uses: actions/checkout@v4
 
-      - uses: CompeyDev/setup-rokit@v0.1.2
-        with:
-          version: v1.2.0
+      - uses: ./.github/actions/use-rokit-tools
 
       - name: Install dependencies
         run: lute run install
@@ -171,6 +190,7 @@ jobs:
   size-report:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    needs: tools
     permissions:
       contents: read
       actions: read
@@ -180,9 +200,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: CompeyDev/setup-rokit@d49be92bd9502180218c3f43e7988faa945217b0 # v0.1.2
-        with:
-          version: v1.2.0
+      - uses: ./.github/actions/use-rokit-tools
 
       - name: Install dependencies
         run: lute run install

@@ -1,17 +1,19 @@
 --[[
-	Saves what Roblox Studio's viewport shows to an image file, so an agent can
-	attach it to a pull request.
+	Saves a picture of a plugin's widget, or of Roblox Studio's viewport, to an
+	image file, so an agent can attach it to a pull request.
 
 	Agents control Studio through Studio MCP, the Model Context Protocol server
-	that ships with Studio. Its `screen_capture` tool returns the image to the
-	agent but doesn't write it anywhere. This script starts its own copy of that
-	server, the `StudioMCP` program, and calls the same tool through the
-	server's standard input and output. Then it decodes the image and writes it
-	to disk.
+	that ships with Studio. Its `capture_plugin_gui` tool takes a picture of a
+	plugin's widget, and `screen_capture` takes one of the viewport. Both return
+	the image to the agent but don't write it anywhere. This script starts its
+	own copy of that server, the `StudioMCP` program, and calls the same tools
+	through the server's standard input and output. Then it decodes the image
+	and writes it to disk.
 
-	Open the Story first, for example with `openStory` through
-	`FlipbookAgentGateway`. The file shows whatever the viewport shows when this
-	runs.
+	Open the widget and the Story first, for example with `openWidget` and
+	`openStory` through `FlipbookAgentGateway`. Studio can't capture a widget
+	that's closed. The file shows whatever the widget or viewport shows when
+	this runs.
 
 	The defaults assume macOS: the path to `StudioMCP` is where macOS installs
 	Studio, and `sips`, which converts the capture to other formats, ships with
@@ -24,8 +26,12 @@ local json = require("@std/json")
 local path = require("@std/path")
 local process = require("@std/process")
 
+local chooseViewportDataModel = require("@scripts/lib/chooseViewportDataModel")
+local findWidgetId = require("@scripts/lib/findWidgetId")
+
 local DEFAULT_STUDIO_MCP_PATH = "/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP"
 local RESPONSE_TIMEOUT_SECONDS = 30
+local CONNECT_TIMEOUT_SECONDS = 10
 
 --[[
 	Bash runs the MCP session because Lute can't write to a running process's
@@ -34,22 +40,29 @@ local RESPONSE_TIMEOUT_SECONDS = 30
 	responses to the output file, and the script waits for each response, found
 	by its request id, before sending the next request.
 
-	Until the server has connected to Studio, it rejects tool calls as an
-	unknown method (-32601 in JSON-RPC, the message format MCP uses). So the
-	script repeats the call until the server accepts it. Each attempt gets a new
-	id, because the rejected attempt's response stays in the output file. The
-	request arrives without an id, and `${request:1}` drops its opening brace
-	so the id can go in front.
+	A new server can take a few seconds to connect to Studio. Until then it
+	either rejects tool calls as an unknown method (-32601 in JSON-RPC, the
+	message format MCP uses) or answers as if no Studio were open. So the script
+	first repeats `list_roblox_studios` until a Studio is listed, and then sends
+	the request it was given. The list is JSON inside a JSON string, so its
+	quotes are escaped in the response. If no Studio is listed before the connect
+	timeout, the script sends the request anyway, and the caller reports what's
+	wrong.
 
-	The script prints the accepted call's response, then closes file
-	descriptor 3, which ends the server's input so the server exits.
+	Each call gets a new id, because earlier responses stay in the output file.
+	Requests are passed to `call` without an id, and `${1:1}` drops the opening
+	brace so the id can go in front.
+
+	The script prints the last response, then closes file descriptor 3, which
+	ends the server's input so the server exits.
 ]]
 local SESSION_SCRIPT = [==[
 set -euo pipefail
-server="$1"; output="$2"; request="$3"; timeout="$4"
+server="$1"; output="$2"; request="$3"; timeout="$4"; connectTimeout="$5"
 
 exec 3> >("$server" > "$output" 2>/dev/null)
 deadline=$((SECONDS + timeout))
+connectDeadline=$((SECONDS + connectTimeout))
 
 waitFor() {
 	until grep -q "\"id\":$1," "$output" 2>/dev/null; do
@@ -65,18 +78,24 @@ echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 waitFor 1
 echo '{"jsonrpc":"2.0","method":"notifications/initialized"}' >&3
 
-id=2
-while true; do
-	echo "{\"jsonrpc\":\"2.0\",\"id\":$id,${request:1}" >&3
+id=1
+call() {
+	id=$((id + 1))
+	echo "{\"jsonrpc\":\"2.0\",\"id\":$id,${1:1}" >&3
 	waitFor "$id"
 	response=$(grep "\"id\":$id," "$output")
-	if [[ "$response" != *'"code":-32601'* ]]; then
-		echo "$response"
+}
+
+while ((SECONDS < connectDeadline)); do
+	call '{"method":"tools/call","params":{"name":"list_roblox_studios","arguments":{}}}'
+	if [[ "$response" == *'\"studios\":[{'* ]]; then
 		break
 	fi
-	id=$((id + 1))
 	sleep 0.25
 done
+
+call "$request"
+echo "$response"
 exec 3>&-
 ]==]
 
@@ -84,6 +103,7 @@ type McpContent = {
 	type: string,
 	text: string?,
 	data: string?,
+	mimeType: string?,
 }
 
 -- MCP names this field, so it can't follow the `err` convention.
@@ -152,6 +172,7 @@ local function callTool(serverPath: string, name: string, arguments: { [string]:
 		tostring(outputPath),
 		request,
 		tostring(RESPONSE_TIMEOUT_SECONDS),
+		tostring(CONNECT_TIMEOUT_SECONDS),
 	})
 	if fs.exists(outputPath) then
 		fs.remove(outputPath)
@@ -184,12 +205,46 @@ local function findOnlyStudio(serverPath: string): string
 	return studios[1].id
 end
 
+local function getText(content: { McpContent }): string
+	local messages = {}
+	for _, item in content do
+		table.insert(messages, item.text or item.type)
+	end
+	return table.concat(messages, "\n")
+end
+
+local function captureWidget(serverPath: string, studioId: string, query: string): { McpContent }
+	local listing = getText(callTool(serverPath, "list_plugin_guis", {
+		studio_id = studioId,
+	}))
+
+	return callTool(serverPath, "capture_plugin_gui", {
+		studio_id = studioId,
+		plugin_gui_id = findWidgetId(listing, query),
+	})
+end
+
+local function captureViewport(serverPath: string, studioId: string): { McpContent }
+	local state = getText(callTool(serverPath, "get_studio_state", {
+		studio_id = studioId,
+	}))
+
+	return callTool(serverPath, "screen_capture", {
+		studio_id = studioId,
+		capture_id = "flipbook-screenshot",
+		datamodel_type = chooseViewportDataModel(state),
+	})
+end
+
 local args = cli.parser()
 args:add("script", "positional", {
 	help = "Path to the script being run. Provided automatically by Lute",
 })
 args:add("output", "positional", {
-	help = "Where to write the image. Studio captures JPEG, and sips converts it for other extensions",
+	help = "Where to write the image. Studio captures widgets as PNG and the viewport as JPEG, and sips converts for other extensions",
+})
+args:add("widget", "option", {
+	help = "Capture the visible plugin widget whose id contains this text, such as Flipbook, instead of the viewport",
 })
 args:add("studio", "option", {
 	help = "Studio instance to capture, from Studio MCP's list_roblox_studios. Defaults to the only open one",
@@ -208,44 +263,43 @@ local extension = (tostring(outputPath):match("%.(%w+)$") or ""):lower()
 assert(extension ~= "", "give the output file an extension, such as .png")
 local studioId = args:get("studio") or findOnlyStudio(serverPath)
 
-local content = callTool(serverPath, "screen_capture", {
-	studio_id = studioId,
-	capture_id = "flipbook-screenshot",
-})
+local widget = args:get("widget")
+local content = if widget then captureWidget(serverPath, studioId, widget) else captureViewport(serverPath, studioId)
 
 local imageData: string? = nil
+local capturedFormat = "jpeg"
 for _, item in content do
 	if item.type == "image" then
 		imageData = item.data
+		local mimeType: string = item.mimeType or "image/jpeg"
+		capturedFormat = mimeType:match("^image/(.+)$") or "jpeg"
 	end
 end
 if not imageData then
-	local messages = {}
-	for _, item in content do
-		table.insert(messages, item.text or item.type)
-	end
-	error(`screen_capture returned no image: {table.concat(messages, " ")}`)
+	error(`Studio returned no image: {getText(content)}`)
 end
 
 local image = buffer.tostring(decodeBase64(imageData :: string))
+local format = if extension == "jpg" then "jpeg" else extension
 fs.createDirectory(path.dirname(outputPath), {
 	makeParents = true,
 })
-if extension == "jpg" or extension == "jpeg" then
+if format == capturedFormat then
 	fs.writeStringToFile(outputPath, image)
 else
-	local jpegPath = tostring(path.join(process.env.TMPDIR or "/tmp", `flipbook-screenshot-{process.pid()}.jpg`))
-	fs.writeStringToFile(jpegPath, image)
+	local capturePath =
+		tostring(path.join(process.env.TMPDIR or "/tmp", `flipbook-screenshot-{process.pid()}.{capturedFormat}`))
+	fs.writeStringToFile(capturePath, image)
 	local converted = process.run({
 		"sips",
 		"-s",
 		"format",
-		extension,
-		jpegPath,
+		format,
+		capturePath,
 		"--out",
 		tostring(outputPath),
 	})
-	fs.remove(jpegPath)
+	fs.remove(capturePath)
 	if not converted.ok then
 		error(`sips couldn't convert the capture to .{extension}: {converted.stderr}`)
 	end
