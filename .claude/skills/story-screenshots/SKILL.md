@@ -84,13 +84,25 @@ If no browser is available, don't skip the evidence silently. Say in Testing whi
 
 ## Video
 
-When a change needs video instead of a screenshot, drive the interaction with Studio MCP input or gateway actions and leave the physical cursor out of the recording. Do not move the user's real pointer unless they ask for it. Before recording the full clip, take a short probe and inspect a few frames to confirm the UI repaints while the recorder watches it, because background or window-targeted capture can freeze accelerated surfaces.
+Flipbook ships `lute run screenshot` for single images only, with no video recorder. When a change needs video instead of a screenshot, record the Studio window with a host screen recorder, or ask the person you're working with to record the interaction in Studio if no recorder is available. On macOS, `screencapture` records a screen region without the physical cursor as long as you omit `-C`:
+
+```sh
+screencapture -v -x -V 8 -R<x,y,w,h> build/screenshots/<story>.mov
+```
+
+Drive the interaction with Studio MCP input or gateway actions, and do not move the user's real pointer unless they ask for it. Before recording the full clip, take a short probe and inspect a few frames to confirm the UI repaints while the recorder watches it, because background or window-targeted capture can freeze accelerated surfaces.
 
 Keep matched before and after clips on the same Story, controls, viewport dimensions, crop, theme, input sequence, and timing, so the revision is the only variable. Confirm the widget's `Flipbook [<sha>]` name before each clip to be sure Studio loaded the build you expect, and rebuild your branch's plugin when you finish.
 
-Before attaching a clip, check the encoded file rather than uploading the first output:
+Before attaching a clip, verify the encoded file rather than uploading the first output. With `ffmpeg` and `ffprobe`, check metadata, run a full decode, and sample frames to inspect:
 
-- Decode the whole file, rather than probing only its header, so truncated or broken files fail early.
+```sh
+ffprobe -v error -show_entries format=duration -show_entries stream=width,height,r_frame_rate <clip>
+ffmpeg -v error -i <clip> -f null -
+mkdir -p build/screenshots/frames && ffmpeg -v error -i <clip> -vf fps=2 build/screenshots/frames/frame-%03d.png
+```
+
+- The full decode prints nothing and exits zero on a healthy file, catching truncated or broken encodes that a header probe misses.
 - Inspect frames from before, during, and after the interaction to confirm the target UI changes. A pointer moving over unchanged pixels is not evidence of application behavior.
 - Watch the final encode at normal speed for framing, readability, timing, and unrelated content.
 
