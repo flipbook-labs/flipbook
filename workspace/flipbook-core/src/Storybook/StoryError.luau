@@ -3,8 +3,9 @@ local React = require("@pkg/React")
 
 local CodeBlock = require("@root/Common/CodeBlock")
 local SelectableTextLabel = require("@root/Common/SelectableTextLabel")
-local locateErrorInSource = require("@root/Storybook/locateErrorInSource")
 local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
+local parseStoryError = require("@root/Storybook/parseStoryError")
+local useModuleSource = require("@root/Common/useModuleSource")
 
 local ButtonVariant = Foundation.Enums.ButtonVariant
 local IconName = Foundation.Enums.IconName
@@ -13,7 +14,6 @@ local InputSize = Foundation.Enums.InputSize
 
 local e = React.createElement
 local useEffect = React.useEffect
-local useMemo = React.useMemo
 local useState = React.useState
 local useTokens = Foundation.Hooks.useTokens
 
@@ -21,104 +21,10 @@ export type Props = {
 	LayoutOrder: number?,
 	errorMessage: string,
 	storyModule: ModuleScript?,
-	onOpenScript: ((lineNumber: number?) -> ())?,
+	onOpenScript: (() -> ())?,
 	title: string?,
 	sourceTitle: string?,
 }
-
-local function isStackFrameLine(line: string): boolean
-	return line:match('^%s*%[string "') ~= nil
-		or line:match("^%s*Stack Begin") ~= nil
-		or line:match("^%s*Stack End") ~= nil
-		or line:match(":%d+ function ") ~= nil
-		or line:match("^%s*Script '") ~= nil
-end
-
-local function stripLocationPrefix(line: string): string
-	local stripped = line:match('^%[string "[^"]+"%]:%d+:%s*(.+)$')
-	if stripped then
-		return stripped
-	end
-
-	local pathStripped = line:match("^[^%s:]+:%d+:%s*(.+)$")
-	if pathStripped then
-		return pathStripped
-	end
-
-	return line
-end
-
-local function splitErrorAndStack(errorMessage: string): (string, string?, number)
-	local lines = errorMessage:split("\n")
-	if #lines <= 1 then
-		return stripLocationPrefix(errorMessage), nil, 0
-	end
-
-	for index = 2, #lines do
-		if isStackFrameLine(lines[index]) then
-			local summaryLines = table.clone(lines)
-			for removeIndex = #summaryLines, index, -1 do
-				table.remove(summaryLines, removeIndex)
-			end
-			summaryLines[1] = stripLocationPrefix(summaryLines[1])
-			local summary = table.concat(summaryLines, "\n")
-			local stackLines: { string } = {}
-			for stackIndex = index, #lines do
-				if lines[stackIndex] ~= "" then
-					table.insert(stackLines, lines[stackIndex])
-				end
-			end
-			local stack = if #stackLines > 0 then table.concat(stackLines, "\n") else nil
-			return summary, stack, #stackLines
-		end
-	end
-
-	lines[1] = stripLocationPrefix(lines[1])
-	return table.concat(lines, "\n"), nil, 0
-end
-
-local function readModuleSource(module: ModuleScript?): string?
-	if not module then
-		return nil
-	end
-
-	local ok, source = pcall(function()
-		return module.Source
-	end)
-	if ok and typeof(source) == "string" and source ~= "" then
-		return source
-	end
-	return nil
-end
-
-local function readModuleFullName(module: ModuleScript?): string?
-	if not module then
-		return nil
-	end
-
-	local ok, fullName = pcall(function()
-		return module:GetFullName()
-	end)
-	if ok and typeof(fullName) == "string" then
-		return fullName
-	end
-	return nil
-end
-
-local function connectSourceChanged(module: ModuleScript?, callback: () -> ()): RBXScriptConnection?
-	if not module then
-		return nil
-	end
-
-	local ok, signal = pcall(function()
-		return module:GetPropertyChangedSignal("Source")
-	end)
-	if not ok or not signal then
-		return nil
-	end
-
-	return signal:Connect(callback)
-end
 
 local function StoryError(props: Props)
 	local tokens = useTokens()
@@ -128,73 +34,16 @@ local function StoryError(props: Props)
 		setIsStackExpanded(false)
 	end, { props.errorMessage, props.storyModule } :: { unknown })
 
-	local summary, stackTrace, stackLineCount = splitErrorAndStack(props.errorMessage)
-	local sourceVersion, setSourceVersion = useState(0)
-
-	useEffect(function()
-		local conn = connectSourceChanged(props.storyModule, function()
-			setSourceVersion(function(version)
-				return version + 1
-			end)
-		end)
-
-		return function()
-			if conn then
-				conn:Disconnect()
-			end
-		end
-	end, { props.storyModule } :: { unknown })
-
-	local storySource = useMemo(function()
-		return readModuleSource(props.storyModule)
-	end, { props.storyModule, props.errorMessage, sourceVersion } :: { unknown })
-
-	local moduleFullName = useMemo(function()
-		return readModuleFullName(props.storyModule)
-	end, { props.storyModule } :: { unknown })
-
-	local located = useMemo(
-		function()
-			if not storySource then
-				return {
-					lines = {} :: { [number]: boolean },
-					firstLine = nil :: number?,
-				}
-			end
-
-			local moduleName = if props.storyModule then props.storyModule.Name else nil
-			return locateErrorInSource(storySource, props.errorMessage, moduleName, moduleFullName)
-		end,
-		{
-			storySource,
-			props.errorMessage,
-			props.storyModule,
-			moduleFullName,
-		} :: { unknown }
-	)
+	local parsed = parseStoryError(props.errorMessage)
+	local storySource = useModuleSource(props.storyModule)
+	local moduleFullName = if props.storyModule then props.storyModule:GetFullName() else nil
 
 	local heading = props.title
 		or (if props.storyModule then `Failed to load {props.storyModule.Name}` else "Failed to load story")
 
-	local locationHint = if moduleFullName and located.firstLine
-		then `{moduleFullName} (line {located.firstLine})`
-		elseif moduleFullName then moduleFullName
-		elseif located.firstLine then `Line {located.firstLine}`
-		else nil
-
-	local sourceHint = if located.firstLine and props.onOpenScript
-		then `Line {located.firstLine} highlighted. Click any line to open it in the Script Editor.`
-		elseif located.firstLine then `Line {located.firstLine} highlighted.`
-		elseif props.onOpenScript then "Click any line to open it in the Script Editor."
-		else nil
-
-	local openScriptButtonText = if located.firstLine
-		then `Open at Line {located.firstLine}`
-		else "Open in Script Editor"
-
-	local stackToggleText = if stackLineCount == 1
+	local stackToggleText = if parsed.stackLineCount == 1
 		then "Stack Trace (1 frame)"
-		else `Stack Trace ({stackLineCount} frames)`
+		else `Stack Trace ({parsed.stackLineCount} frames)`
 
 	return e(Foundation.ScrollView, {
 		LayoutOrder = props.LayoutOrder,
@@ -237,23 +86,23 @@ local function StoryError(props: Props)
 						}),
 					}),
 
-					ModulePath = locationHint ~= nil and e(Foundation.Text, {
+					ModulePath = moduleFullName ~= nil and e(Foundation.Text, {
 						LayoutOrder = 2,
-						Text = locationHint,
+						Text = moduleFullName,
 						tag = "size-full-0 auto-y content-muted text-caption-medium text-align-x-left text-wrap",
 					}),
 				}),
 
 				OpenInScriptEditor = props.onOpenScript ~= nil and e(Foundation.Button, {
 					LayoutOrder = 2,
-					text = openScriptButtonText,
+					text = "Open in Script Editor",
 					icon = IconName.Code,
 					variant = ButtonVariant.Emphasis,
 					size = InputSize.Medium,
 					testId = "open-story-script",
 					onActivated = function()
 						if props.onOpenScript then
-							props.onOpenScript(located.firstLine)
+							props.onOpenScript()
 						end
 					end,
 				}),
@@ -279,7 +128,7 @@ local function StoryError(props: Props)
 					Summary = e(SelectableTextLabel, {
 						Size = UDim2.fromScale(1, 0),
 						AutomaticSize = Enum.AutomaticSize.Y,
-						Text = summary,
+						Text = parsed.summary,
 						TextColor3 = tokens.Color.ActionAlert.Foreground.Color3,
 						TextSize = tokens.Typography.BodyMedium.FontSize,
 						TextWrapped = true,
@@ -293,32 +142,19 @@ local function StoryError(props: Props)
 				LayoutOrder = nextLayoutOrder(),
 				tag = "size-full-0 auto-y col gap-medium",
 			}, {
-				Header = e(Foundation.View, {
+				Title = e(Foundation.Text, {
 					LayoutOrder = 1,
-					tag = "size-full-0 auto-y col gap-xsmall",
-				}, {
-					Title = e(Foundation.Text, {
-						LayoutOrder = 1,
-						Text = props.sourceTitle or "Story Source",
-						tag = "auto-xy content-emphasis text-heading-small text-align-x-left",
-					}),
-
-					Hint = sourceHint ~= nil and e(Foundation.Text, {
-						LayoutOrder = 2,
-						Text = sourceHint,
-						tag = "size-full-0 auto-y content-muted text-caption-medium text-align-x-left text-wrap",
-					}),
+					Text = props.sourceTitle or "Story Source",
+					tag = "auto-xy content-emphasis text-heading-small text-align-x-left",
 				}),
 
 				SourceCode = e(CodeBlock, {
 					layoutOrder = 2,
 					source = storySource,
-					highlightedLines = located.lines,
-					onLineActivated = props.onOpenScript,
 				}),
 			}),
 
-			StackSection = stackTrace ~= nil and e(Foundation.View, {
+			StackSection = parsed.stackTrace ~= nil and e(Foundation.View, {
 				LayoutOrder = nextLayoutOrder(),
 				tag = "size-full-0 auto-y col gap-medium",
 			}, {
@@ -343,7 +179,7 @@ local function StoryError(props: Props)
 					StackText = e(SelectableTextLabel, {
 						Size = UDim2.fromScale(1, 0),
 						AutomaticSize = Enum.AutomaticSize.Y,
-						Text = stackTrace,
+						Text = parsed.stackTrace,
 						TextColor3 = tokens.Color.Content.Muted.Color3,
 						TextSize = tokens.Typography.BodySmall.FontSize,
 						TextWrapped = true,

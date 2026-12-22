@@ -13,22 +13,14 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-type OpenedScript = {
-	script: Instance,
-	lineNumber: number?,
-}
-
 -- Stands in for the plugin, which specs don't have, and records each script
 -- it's asked to open.
 local fakePlugin = {
-	openedScripts = {} :: { OpenedScript },
+	openedScripts = {} :: { Instance },
 }
 
-function fakePlugin.OpenScript(self: typeof(fakePlugin), scriptToOpen: Instance, lineNumber: number?)
-	table.insert(self.openedScripts, {
-		script = scriptToOpen,
-		lineNumber = lineNumber,
-	})
+function fakePlugin.OpenScript(self: typeof(fakePlugin), scriptToOpen: Instance)
+	table.insert(self.openedScripts, scriptToOpen)
 end
 
 -- Required in beforeEach, after Foundation and PluginStore are mocked.
@@ -87,7 +79,7 @@ local function createBrokenStorybook(): (ModuleScript, string)
 	return storybookModule, problem
 end
 
-local function renderStorybookError(storybookModule: ModuleScript, problem: string)
+local function renderStorybookError(storybookModule: ModuleScript, problem: string, canOpenScript: boolean?)
 	act(function()
 		root:render(React.createElement(StorybookError, {
 			unavailableStorybook = {
@@ -98,6 +90,7 @@ local function renderStorybookError(storybookModule: ModuleScript, problem: stri
 					source = storybookModule,
 				},
 			},
+			canOpenScript = canOpenScript,
 		}))
 	end)
 end
@@ -120,23 +113,26 @@ local function hasMountedText(text: string): boolean
 	return false
 end
 
-test("opens the failed storybook's module at the line the error points to", function()
+test("opens the failed storybook's module in the Script Editor", function()
 	local storybookModule, problem = createBrokenStorybook()
 	renderStorybookError(storybookModule, problem)
 
-	local openButton = findButton("Open at Line 3")
-	assert(openButton, 'no "Open at Line 3" button')
+	local openButton = findButton("Open in Script Editor")
+	assert(openButton, 'no "Open in Script Editor" button')
 
 	act(function()
 		openButton.onActivated()
 	end)
 
-	expect(fakePlugin.openedScripts).toEqual({
-		{
-			script = storybookModule,
-			lineNumber = 3,
-		},
-	})
+	expect(fakePlugin.openedScripts).toEqual({ storybookModule })
+end)
+
+test("offers no way to open the script when disabled", function()
+	local storybookModule, problem = createBrokenStorybook()
+	renderStorybookError(storybookModule, problem, false)
+
+	expect(hasMountedText("Failed to load Broken")).toBe(true)
+	expect(findButton("Open in Script Editor")).toBeNil()
 end)
 
 test("offers no way to open the script without a plugin", function()
@@ -145,5 +141,5 @@ test("offers no way to open the script without a plugin", function()
 	renderStorybookError(storybookModule, problem)
 
 	expect(hasMountedText("Failed to load Broken")).toBe(true)
-	expect(findButton("Open at Line 3")).toBeNil()
+	expect(findButton("Open in Script Editor")).toBeNil()
 end)

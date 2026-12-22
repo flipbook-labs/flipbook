@@ -1,5 +1,3 @@
-local Selection = game:GetService("Selection")
-
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 local Storyteller = require("@pkg/Storyteller")
@@ -16,6 +14,7 @@ type UnavailableStorybook = Storyteller.UnavailableStorybook
 export type Props = {
 	unavailableStorybook: UnavailableStorybook,
 	layoutOrder: number?,
+	canOpenScript: boolean?,
 }
 
 local function StorybookError(props: Props)
@@ -23,12 +22,9 @@ local function StorybookError(props: Props)
 	local plugin = useSignalState(pluginStore.getPlugin)
 	local storybookSource = props.unavailableStorybook.storybook.source
 
-	local onOpenScript = useCallback(function(lineNumber: number?)
+	local onOpenScript = useCallback(function()
 		if plugin then
-			pcall(function()
-				Selection:Set({ storybookSource })
-			end)
-			plugin:OpenScript(storybookSource, lineNumber)
+			plugin:OpenScript(storybookSource)
 		end
 	end, { plugin, storybookSource } :: { unknown })
 
@@ -38,7 +34,7 @@ local function StorybookError(props: Props)
 		errorMessage = props.unavailableStorybook.problem,
 		storyModule = storybookSource,
 		sourceTitle = "Storybook Source",
-		onOpenScript = if plugin then onOpenScript else nil,
+		onOpenScript = if props.canOpenScript ~= false and plugin then onOpenScript else nil,
 	})
 end
 

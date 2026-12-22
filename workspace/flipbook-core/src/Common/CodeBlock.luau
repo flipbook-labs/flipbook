@@ -6,7 +6,6 @@ local Sift = require("@pkg/Sift")
 local SelectableTextLabel = require("@root/Common/SelectableTextLabel")
 local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
 
-local e = React.createElement
 local useMemo = React.useMemo
 local useTokens = Foundation.Hooks.useTokens
 
@@ -19,8 +18,6 @@ end
 export type Props = {
 	source: string,
 	sourceColor: Color3?,
-	highlightedLines: { [number]: boolean }?,
-	onLineActivated: ((lineNumber: number) -> ())?,
 	layoutOrder: number?,
 }
 
@@ -33,152 +30,24 @@ local function CodeBlock(props: Props)
 		return if props.sourceColor then props.sourceColor else tokens.Color.Content.Default.Color3
 	end, { props.sourceColor, tokens } :: { unknown })
 
-	local highlightedRichLines = useMemo(function(): { string }?
-		if props.sourceColor then
-			return nil
-		end
-		return Highlighter.buildRichTextLines({
-			src = props.source,
-		})
-	end, { props.source, props.sourceColor } :: { unknown })
-
 	local source = useMemo(function()
-		if highlightedRichLines then
-			return table.concat(highlightedRichLines, "\n")
+		if props.sourceColor then
+			return props.source
+		else
+			return table.concat(
+				Highlighter.buildRichTextLines({
+					src = props.source,
+				}),
+				"\n"
+			)
 		end
-		return props.source
-	end, { props.source, highlightedRichLines } :: { unknown })
+	end, { props.source })
 
-	local hasLineRows = props.highlightedLines ~= nil or props.onLineActivated ~= nil
-
-	if hasLineRows then
-		local rawLines = props.source:split("\n")
-		local richLines = highlightedRichLines or rawLines
-		local lineCount = #rawLines
-		local gutterWidth = math.max(24, #tostring(lineCount) * 9 + 8)
-		local fontSize = tokens.Typography.BodyMedium.FontSize
-		local rowHeight = math.ceil(fontSize * 1.6)
-		local alertColor = tokens.Color.ActionAlert.Foreground.Color3
-		local mutedColor = tokens.Color.Content.Muted.Color3
-		local highlighted = props.highlightedLines or {}
-
-		local rows: { [string]: React.Node } = {}
-		for index = 1, lineCount do
-			local isHighlighted = highlighted[index] == true
-			local lineText = richLines[index] or ""
-			local rowContent = {
-				Accent = e("Frame", {
-					LayoutOrder = 1,
-					Size = UDim2.new(0, 3, 1, 0),
-					BackgroundColor3 = alertColor,
-					BackgroundTransparency = if isHighlighted then 0 else 1,
-					BorderSizePixel = 0,
-				}),
-
-				LineNumber = e("TextLabel", {
-					LayoutOrder = 2,
-					Size = UDim2.fromOffset(gutterWidth, rowHeight),
-					BackgroundTransparency = 1,
-					Font = Enum.Font.RobotoMono,
-					Text = tostring(index),
-					TextSize = fontSize,
-					TextColor3 = if isHighlighted then alertColor else mutedColor,
-					TextXAlignment = Enum.TextXAlignment.Right,
-					TextYAlignment = Enum.TextYAlignment.Center,
-				}),
-
-				Code = e("TextLabel", {
-					LayoutOrder = 3,
-					AutomaticSize = Enum.AutomaticSize.X,
-					Size = UDim2.fromOffset(0, rowHeight),
-					BackgroundTransparency = 1,
-					Font = Enum.Font.RobotoMono,
-					RichText = highlightedRichLines ~= nil,
-					Text = lineText,
-					TextColor3 = sourceColor,
-					TextSize = fontSize,
-					TextWrapped = false,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextYAlignment = Enum.TextYAlignment.Center,
-				}),
-			}
-
-			local rowLayout = e("UIListLayout", {
-				FillDirection = Enum.FillDirection.Horizontal,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-				Padding = UDim.new(0, 10),
-			})
-
-			local rowPadding = e("UIPadding", {
-				PaddingRight = UDim.new(0, 12),
-			})
-
-			if props.onLineActivated then
-				rows[`Line_{index}`] = e("TextButton", {
-					LayoutOrder = index,
-					AutomaticSize = Enum.AutomaticSize.X,
-					Size = UDim2.new(1, 0, 0, rowHeight),
-					AutoButtonColor = false,
-					BackgroundColor3 = alertColor,
-					BackgroundTransparency = if isHighlighted then 0.86 else 1,
-					BorderSizePixel = 0,
-					Text = "",
-					[React.Event.Activated] = function()
-						if props.onLineActivated then
-							props.onLineActivated(index)
-						end
-					end,
-				}, {
-					Layout = rowLayout,
-					Padding = rowPadding,
-					Accent = rowContent.Accent,
-					LineNumber = rowContent.LineNumber,
-					Code = rowContent.Code,
-				})
-			else
-				rows[`Line_{index}`] = e("Frame", {
-					LayoutOrder = index,
-					AutomaticSize = Enum.AutomaticSize.X,
-					Size = UDim2.new(1, 0, 0, rowHeight),
-					BackgroundColor3 = alertColor,
-					BackgroundTransparency = if isHighlighted then 0.86 else 1,
-					BorderSizePixel = 0,
-				}, {
-					Layout = rowLayout,
-					Padding = rowPadding,
-					Accent = rowContent.Accent,
-					LineNumber = rowContent.LineNumber,
-					Code = rowContent.Code,
-				})
-			end
-		end
-
-		return e(Foundation.View, {
-			tag = "size-full-0 auto-y bg-surface-100 radius-medium padding-y-medium",
-			LayoutOrder = props.layoutOrder,
-		}, {
-			Scroll = e(Foundation.ScrollView, {
-				tag = "size-full-0 auto-y",
-				scroll = {
-					AutomaticSize = Enum.AutomaticSize.Y,
-					AutomaticCanvasSize = Enum.AutomaticSize.XY,
-					CanvasSize = UDim2.fromScale(1, 0),
-					ScrollingDirection = Enum.ScrollingDirection.X,
-					HorizontalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
-				},
-				layout = {
-					FillDirection = Enum.FillDirection.Vertical,
-				},
-			}, rows),
-		})
-	end
-
-	return e(Foundation.View, {
+	return React.createElement(Foundation.View, {
 		tag = "size-full-0 auto-y bg-surface-200 gap-medium row radius-medium padding-medium",
 		LayoutOrder = props.layoutOrder,
 	}, {
-		LineNumbers = e("TextLabel", {
+		LineNumbers = React.createElement("TextLabel", {
 			LayoutOrder = nextLayoutOrder(),
 			AutomaticSize = Enum.AutomaticSize.XY,
 			Text = getLineNumbers(source),
@@ -190,7 +59,7 @@ local function CodeBlock(props: Props)
 			TextXAlignment = Enum.TextXAlignment.Right,
 		}),
 
-		SourceCodeWrapper = e(Foundation.ScrollView, {
+		SourceCodeWrapper = React.createElement(Foundation.ScrollView, {
 			tag = "size-full-0 auto-y shrink",
 			scroll = {
 				AutomaticSize = Enum.AutomaticSize.Y,
@@ -204,7 +73,7 @@ local function CodeBlock(props: Props)
 			},
 			LayoutOrder = nextLayoutOrder(),
 		}, {
-			SourceCode = e(SelectableTextLabel, {
+			SourceCode = React.createElement(SelectableTextLabel, {
 				RichText = true,
 				LayoutOrder = nextLayoutOrder(),
 				AutomaticSize = Enum.AutomaticSize.XY,

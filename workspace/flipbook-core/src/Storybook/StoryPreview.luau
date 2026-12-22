@@ -6,6 +6,7 @@ local ReactCharm = require("@pkg/ReactCharm")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Storyteller = require("@pkg/Storyteller")
 
+local AppMode = require("@root/Enums/AppMode")
 local ErrorBoundary = require("@root/Common/ErrorBoundary")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local StoryError = require("@root/Storybook/StoryError")
@@ -32,6 +33,9 @@ local function StoryPreview(props: Props): React.Node
 	local zoom = useSignalState(flipbookStore.story.getZoom)
 	local controls = useStoryControlValues()
 	local err: string?, setErr = useState<<string?>>(nil)
+	local onOpenScript = if flipbookStore.story.getMode() == AppMode.PluginWidget
+		then flipbookStore.story.viewCode
+		else nil
 
 	useEffect(function()
 		setErr(nil)
@@ -42,7 +46,7 @@ local function StoryPreview(props: Props): React.Node
 			LayoutOrder = props.LayoutOrder,
 			errorMessage = err,
 			storyModule = props.story.source,
-			onOpenScript = flipbookStore.story.viewCode,
+			onOpenScript = onOpenScript,
 		})
 	end
 
@@ -58,7 +62,7 @@ local function StoryPreview(props: Props): React.Node
 			return e(StoryError, {
 				errorMessage = problem,
 				storyModule = props.story.source,
-				onOpenScript = flipbookStore.story.viewCode,
+				onOpenScript = onOpenScript,
 			})
 		end,
 	}, {

@@ -3,6 +3,7 @@ local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 local Storyteller = require("@pkg/Storyteller")
 
+local AppMode = require("@root/Enums/AppMode")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local PluginStore = require("@root/Plugin/PluginStore")
 local StoryControlsContext = require("@root/StoryControls/StoryControlsContext")
@@ -80,6 +81,9 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 		plugin = plugin,
 		widget = overlayGui,
 	})
+	local onOpenScript = if flipbookStore.story.getMode() == AppMode.PluginWidget
+		then flipbookStore.story.viewCode
+		else nil
 
 	return e(
 		StoryControlsContext.StoryControlsProvider,
@@ -92,7 +96,7 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 			Error = storyError ~= nil and e(StoryError, {
 				errorMessage = storyError,
 				storyModule = props.selectedStory.storyModule,
-				onOpenScript = flipbookStore.story.viewCode,
+				onOpenScript = onOpenScript,
 			}),
 
 			Story = story ~= nil and e(View, {
