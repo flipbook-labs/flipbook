@@ -11,6 +11,9 @@
     "flipbook-agents": {
       "$path": "flipbook-agents"
     },
+    "flipbook-backend": {
+      "$path": "flipbook-backend"
+    },
     "flipbook-core": {
       "$path": "flipbook-core"
     },
@@ -19,6 +22,15 @@
     },
     "flipbook-next": {
       "$path": "flipbook-next"
+    },
+    "flipbook-runtime": {
+      "$path": "flipbook-runtime"
+    },
+    "flipbook-storage": {
+      "$path": "flipbook-storage"
+    },
+    "flipbook-storyteller": {
+      "$path": "flipbook-storyteller"
     },
     "flipbook-telemetry": {
       "$path": "flipbook-telemetry"

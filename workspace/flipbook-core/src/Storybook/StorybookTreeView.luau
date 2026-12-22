@@ -1,11 +1,11 @@
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
-local Sift = require("@pkg/Sift")
 local Storyteller = require("@pkg/Storyteller")
-local TreeView = require("@root/TreeView")
 
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local PinnedInstanceStore = require("@root/Storybook/PinnedInstanceStore")
+local TreeView = require("@root/TreeView")
 local createTreeNodeForStoryModule = require("@root/Storybook/createTreeNodeForStoryModule")
 local createTreeNodesForStorybook = require("@root/Storybook/createTreeNodesForStorybook")
 local doesTreeNodeMatchSearch = require("@root/Storybook/doesTreeNodeMatchSearch")
@@ -13,12 +13,8 @@ local findTreeNodeFromPath = require("@root/TreeView/findTreeNodeFromPath")
 local syncStoryNodes = require("@root/Storybook/syncStoryNodes")
 local useLastOpenedStory = require("@root/Storybook/useLastOpenedStory")
 local usePrevious = require("@root/Common/usePrevious")
-local watchStoryRoots = require("@root/Storybook/watchStoryRoots")
 
 type TreeNodeStore = TreeView.TreeNodeStore
-type LoadedStorybook = Storyteller.LoadedStorybook
-type UnavailableStorybook = Storyteller.UnavailableStorybook
-type LoadedStory<T> = Storyteller.LoadedStory<T>
 
 local useCallback = React.useCallback
 local useEffect = React.useEffect
@@ -35,15 +31,19 @@ export type Props = {
 
 local function StorybookTreeView(props: Props)
 	local flipbookStore = FlipbookStoreContext.use()
-	local storybookByNodeId = useRef<<{ [string]: LoadedStorybook }>>({})
-	local unavailableStorybookByNodeId = useRef<<{ [string]: UnavailableStorybook }>>({})
 	local lastOpenedStory, setLastOpenedStory = useLastOpenedStory()
 	local storybooks = useStorybooks()
 	local orphanedStoryModules = useOrphanedStoryModules()
-	local nodesByInstance = useRef<<{ [Instance]: TreeNodeStore }>>({})
-	local stopWatchingByInstance = useRef<<{ [Instance]: () -> () }>>({})
 
 	local pinnedInstanceStore = useSignalState(PinnedInstanceStore.get)
+	local pinnedInstanceStoreRef = useRef(pinnedInstanceStore)
+	pinnedInstanceStoreRef.current = pinnedInstanceStore
+
+	local availableNodeBySource = useRef<<{ [Instance]: TreeNodeStore }>>({})
+	local unavailableNodeBySource = useRef<<{ [Instance]: TreeNodeStore }>>({})
+	local orphanNodeByModule = useRef<<{ [ModuleScript]: TreeNodeStore }>>({})
+	local storybookSourceByNodeId = useRef<<{ [string]: Instance }>>({})
+	local unavailableSourceByNodeId = useRef<<{ [string]: Instance }>>({})
 
 	local rootNode = useMemo(function()
 		local node = TreeView.createTreeNodeStore()
@@ -82,6 +82,74 @@ local function StorybookTreeView(props: Props)
 		return node
 	end, { rootNode })
 
+	local reconciler = useMemo(
+		function()
+			return FlipbookStoryteller.createStorybookDiscoveryReconciler({
+				onAvailableAdded = function(storybook)
+					local node = createTreeNodesForStorybook(storybook)
+					availableNodeBySource.current[storybook.source] = node
+					storybookSourceByNodeId.current[node.id] = storybook.source
+
+					if pinnedInstanceStoreRef.current.isPinned(storybook.source) then
+						node.setIsPinned(true)
+						node.parentTo(pinned)
+					else
+						node.parentTo(rootNode)
+					end
+				end,
+				onAvailableUpdated = function(storybook)
+					local node = availableNodeBySource.current[storybook.source]
+					if node then
+						syncStoryNodes(node, storybook)
+					end
+				end,
+				onAvailableRemoved = function(source)
+					local node = availableNodeBySource.current[source]
+					if node then
+						node.parentTo(nil)
+						availableNodeBySource.current[source] = nil
+						storybookSourceByNodeId.current[node.id] = nil
+					end
+				end,
+				onUnavailableAdded = function(unavailableStorybook)
+					local node = TreeView.createTreeNodeStore()
+					node.setName(unavailableStorybook.storybook.name)
+					node.setIcon(TreeView.TreeNodeIcon.Alert)
+					node.parentTo(unavailableStorybooks)
+
+					unavailableNodeBySource.current[unavailableStorybook.storybook.source] = node
+					unavailableSourceByNodeId.current[node.id] = unavailableStorybook.storybook.source
+				end,
+				onUnavailableRemoved = function(source)
+					local node = unavailableNodeBySource.current[source]
+					if node then
+						node.parentTo(nil)
+						unavailableNodeBySource.current[source] = nil
+						unavailableSourceByNodeId.current[node.id] = nil
+					end
+				end,
+				onOrphanAdded = function(orphan)
+					local node = createTreeNodeForStoryModule(orphan)
+					node.parentTo(unknownStories)
+					orphanNodeByModule.current[orphan] = node
+				end,
+				onOrphanRemoved = function(orphan)
+					local node = orphanNodeByModule.current[orphan]
+					if node then
+						node.parentTo(nil)
+						orphanNodeByModule.current[orphan] = nil
+					end
+				end,
+			})
+		end,
+		{
+			pinned,
+			rootNode,
+			unavailableStorybooks,
+			unknownStories,
+		} :: { unknown }
+	)
+
 	local pinnedChildren = useSignalState(pinned.getChildren)
 	local pinnedNodes = useSignalState(rootNode.getPinnedDescendants)
 	local prevPinnedNodes = usePrevious(pinnedNodes)
@@ -97,18 +165,16 @@ local function StorybookTreeView(props: Props)
 		return not doesTreeNodeMatchSearch(node.getName(), props.searchTerm)
 	end, { props.searchTerm })
 
-	-- There can be pinned paths that were never apart of the current DataModel,
-	-- so only add the "Pinned" root if there are children to show
+	-- There can be pinned paths that were never part of the current DataModel,
+	-- so only show the "Pinned" root if there are children to show.
 	useEffect(function()
 		pinned.setIsVisible(#pinnedChildren > 0)
 	end, { pinnedChildren } :: { unknown })
 
-	-- This handles automatically moving a node under the Pinned node once the
-	-- node's instance becomes pinned
+	-- Move nodes under the Pinned root once their instance becomes pinned.
 	useEffect(
 		function()
 			if pinnedNodes ~= prevPinnedNodes then
-				-- Put any previously pinned nodes back to the root
 				if prevPinnedNodes then
 					for _, node in prevPinnedNodes do
 						if not node.getIsPinned() then
@@ -130,111 +196,32 @@ local function StorybookTreeView(props: Props)
 		} :: { unknown }
 	)
 
-	-- Convert available storybooks into nodes
 	useEffect(
 		function()
-			for _, storybook in storybooks.available do
-				if nodesByInstance.current[storybook.source] then
-					continue
-				end
+			unavailableStorybooks.setIsVisible(#storybooks.unavailable > 0)
+			unknownStories.setIsVisible(#orphanedStoryModules > 0)
 
-				local node = createTreeNodesForStorybook(storybook)
-
-				nodesByInstance.current[storybook.source] = node
-				storybookByNodeId.current[node.id] = storybook
-				-- The Storybook's rows are built once here. Watching its story
-				-- roots keeps them current as Stories are added, removed, or renamed.
-				stopWatchingByInstance.current[storybook.source] = watchStoryRoots(storybook, function()
-					syncStoryNodes(node, storybook)
-				end)
-
-				if pinnedInstanceStore.isPinned(storybook.source) then
-					node.setIsPinned(true)
-					node.parentTo(pinned)
-				else
-					node.parentTo(rootNode)
-				end
-			end
+			reconciler.reconcile({
+				available = storybooks.available,
+				unavailable = storybooks.unavailable,
+				orphanedStories = orphanedStoryModules,
+			})
 		end,
 		{
+			reconciler,
 			storybooks.available,
-			pinnedInstanceStore.isPinned,
-			pinned,
-			rootNode,
+			storybooks.unavailable,
+			orphanedStoryModules,
+			unavailableStorybooks,
+			unknownStories,
 		} :: { unknown }
 	)
 
-	-- Convert unavailable storybooks into nodes
-	useEffect(function()
-		unavailableStorybooks.setIsVisible(#storybooks.unavailable > 0)
-
-		for _, unavailableStorybook in storybooks.unavailable do
-			local source = unavailableStorybook.storybook.source
-
-			if nodesByInstance.current[source] then
-				continue
-			end
-
-			local node = TreeView.createTreeNodeStore()
-			node.setName(unavailableStorybook.storybook.name)
-			node.setIcon(TreeView.TreeNodeIcon.Alert)
-			node.parentTo(unavailableStorybooks)
-
-			nodesByInstance.current[source] = node
-			unavailableStorybookByNodeId.current[node.id] = unavailableStorybook
-		end
-	end, { storybooks.unavailable, unavailableStorybooks })
-
-	-- Convert orphaned stories into nodes
-	useEffect(function()
-		unknownStories.setIsVisible(#orphanedStoryModules > 0)
-
-		for _, orphan in orphanedStoryModules do
-			if nodesByInstance.current[orphan] then
-				continue
-			end
-
-			local node = createTreeNodeForStoryModule(orphan)
-
-			node.parentTo(unknownStories)
-			nodesByInstance.current[orphan] = node
-		end
-	end, { orphanedStoryModules, unknownStories } :: { unknown })
-
-	-- Handle the removal of any nodes when instances get removed
-	useEffect(function()
-		local instances: { Instance } = Sift.List.join(
-			Sift.List.map(storybooks.available, function(storybook)
-				return storybook.source
-			end),
-			Sift.List.map(storybooks.unavailable, function(unavailableStorybook)
-				return unavailableStorybook.storybook.source
-			end),
-			orphanedStoryModules
-		)
-
-		for instance, node in nodesByInstance.current do
-			if not table.find(instances, instance) then
-				node.parentTo(nil)
-				nodesByInstance.current[instance] = nil
-
-				local stopWatching = stopWatchingByInstance.current[instance]
-				if stopWatching then
-					stopWatching()
-					stopWatchingByInstance.current[instance] = nil
-				end
-			end
-		end
-	end, { storybooks.available, storybooks.unavailable, orphanedStoryModules } :: { unknown })
-
 	useEffect(function()
 		return function()
-			for _, stopWatching in stopWatchingByInstance.current do
-				stopWatching()
-			end
-			table.clear(stopWatchingByInstance.current)
+			reconciler.destroy()
 		end
-	end, {})
+	end, { reconciler })
 
 	-- Open the requested story, or reopen the story from the previous session.
 	local wasInitialStoryOpened = useRef(false)
@@ -288,12 +275,18 @@ local function StorybookTreeView(props: Props)
 						return ancestor.getIcon() == TreeView.TreeNodeIcon.Storybook
 					end)
 
-					local storybook = if storybookNode then storybookByNodeId.current[storybookNode.id] else nil
+					local storybookSource = if storybookNode
+						then storybookSourceByNodeId.current[storybookNode.id]
+						else nil
+					local storybook = if storybookSource then reconciler.getAvailableStorybook(storybookSource) else nil
 
 					flipbookStore.openStory(instance, storybook)
 					setLastOpenedStory(instance)
 				elseif icon == TreeView.TreeNodeIcon.Alert then
-					local unavailableStorybook = unavailableStorybookByNodeId.current[selectedNode.id]
+					local unavailableSource = unavailableSourceByNodeId.current[selectedNode.id]
+					local unavailableStorybook = if unavailableSource
+						then reconciler.getUnavailableStorybook(unavailableSource)
+						else nil
 					if unavailableStorybook then
 						flipbookStore.showUnavailableStorybook(unavailableStorybook)
 					end
@@ -302,6 +295,7 @@ local function StorybookTreeView(props: Props)
 		end,
 		{
 			flipbookStore,
+			reconciler,
 			selectedNode,
 			prevSelectedNode,
 			setLastOpenedStory,

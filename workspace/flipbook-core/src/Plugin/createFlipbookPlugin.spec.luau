@@ -1,8 +1,7 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
-
-local CommonTypes = require("@root/Common/types")
 
 local ConsentState = Telemetry.ConsentState
 local act = ReactRoblox.act
@@ -12,7 +11,7 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 type TelemetryClient = Telemetry.TelemetryClient
 
 -- Required in beforeEach, after it mocks the modules they depend on.
@@ -28,7 +27,7 @@ beforeEach(function()
 	mockAppTelemetry = nil
 	mockSentEvents = {}
 
-	jest.mock(script.Parent.Parent.Http.requestAsync, function()
+	jest.mock(script.Parent.Parent.Parent["flipbook-backend"].requestAsync, function()
 		return function(_url: string, options: { body: { eventName: string } })
 			table.insert(mockSentEvents, options.body.eventName)
 			return nil

@@ -1,13 +1,16 @@
+local FlipbookBackend = require("@workspace/flipbook-backend/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
 local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
 
+local buildInfo = FlipbookBackend.getBuildInfo()
+
 local BUILD_INFO = {
-	{ label = "Version", value = _G.BUILD_VERSION },
-	{ label = "Channel", value = _G.BUILD_CHANNEL },
-	{ label = "Hash", value = _G.BUILD_HASH },
-	{ label = "Target", value = _G.BUILD_TARGET },
+	{ label = "Version", value = buildInfo.version },
+	{ label = "Channel", value = buildInfo.channel },
+	{ label = "Hash", value = buildInfo.hash },
+	{ label = "Target", value = buildInfo.target },
 }
 
 export type Props = {

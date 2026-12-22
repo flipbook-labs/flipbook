@@ -1,8 +1,9 @@
+local FlipbookBackend = require("@workspace/flipbook-backend/src")
 local Log = require("@pkg/Log")
 
 local LogsStore = require("@root/Logs/LogsStore")
 
-local function stringToLogLevel(logLevel: string)
+local function stringToLogLevel(logLevel: string?)
 	if logLevel == "info" then
 		return Log.LogLevel.Information
 	elseif logLevel == "warn" or logLevel == "warning" then
@@ -15,13 +16,15 @@ local function stringToLogLevel(logLevel: string)
 	return Log.LogLevel.Warning
 end
 
+local logConfig = FlipbookBackend.getLogConfig()
+
 local sinks = {
 	Log.LogSink.new(function(event)
 		LogsStore.get().addLine(event)
 	end),
 }
 
-if _G.ENABLE_OUTPUT_LOGGING == "true" then
+if logConfig.isOutputLoggingEnabled then
 	table.insert(sinks, Log.Common.RobloxLogSink())
 end
 
@@ -32,7 +35,7 @@ local logger = Log.Logger.new(
 	},
 	sinks,
 	{
-		Log.Common.Filters.MinLevelFilter(stringToLogLevel(_G.LOG_LEVEL)),
+		Log.Common.Filters.MinLevelFilter(stringToLogLevel(logConfig.logLevel)),
 	}
 )
 

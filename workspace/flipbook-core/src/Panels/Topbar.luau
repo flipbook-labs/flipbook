@@ -1,16 +1,17 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local LuauPolyfill = require("@pkg/LuauPolyfill")
 local React = require("@pkg/React")
 local ReactSignals = require("@pkg/ReactCharm")
 
 local AboutView = require("@root/About/AboutView")
-local AppMode = require("@root/Enums/AppMode")
 local EmbedIntoExperienceDialog = require("@root/Embedding/EmbedIntoExperienceDialog")
 local FeedbackDialog = require("@root/Feedback/FeedbackDialog")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local UserSettingsStore = require("@root/UserSettings/UserSettingsStore")
 local defaultSettings = require("@root/UserSettings/defaultSettings")
 
+local AppMode = FlipbookRuntime.AppMode
 local Object = LuauPolyfill.Object
 
 local Badge = Foundation.Badge

@@ -1,11 +1,10 @@
+local FlipbookBackend = require("@workspace/flipbook-backend/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 local Storyteller = require("@pkg/Storyteller")
 
-local AppMode = require("@root/Enums/AppMode")
-local BuildChannel = require("@root/Enums/BuildChannel")
-local BuildTarget = require("@root/Enums/BuildTarget")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local PanelTypes = require("@root/Panels/types")
 local ResizablePanel = require("@root/Panels/ResizablePanel")
@@ -19,6 +18,9 @@ local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
 local useAgentRegistration = require("@root/Agent/useAgentRegistration")
 local useTopbarInset = require("@root/Embedding/useTopbarInset")
 
+local AppMode = FlipbookRuntime.AppMode
+local BuildChannel = FlipbookBackend.BuildChannel
+local BuildTarget = FlipbookBackend.BuildTarget
 local useEffect = React.useEffect
 local useSignalState = ReactCharm.useSignalState
 
@@ -28,6 +30,7 @@ local function FlipbookApp()
 	local userSettings = useSignalState(userSettingsStore.getStorage)
 	local storybooks = Storyteller.useStorybooks()
 
+	local buildInfo = FlipbookBackend.getBuildInfo()
 	local appRef = React.useRef<<GuiObject?>>(nil)
 	local topbarInset = useTopbarInset(appRef)
 
@@ -78,9 +81,9 @@ local function FlipbookApp()
 			LayoutOrder = nextLayoutOrder(),
 		}, {
 			Topbar = React.createElement(Topbar, {
-				showDevBadge = _G.BUILD_CHANNEL == BuildChannel.Development,
-				showBetaBadge = _G.BUILD_CHANNEL == BuildChannel.Beta,
-				showInternalBadge = _G.BUILD_TARGET == BuildTarget.Rotriever,
+				showDevBadge = buildInfo.channel == BuildChannel.Development,
+				showBetaBadge = buildInfo.channel == BuildChannel.Beta,
+				showInternalBadge = buildInfo.target == BuildTarget.Rotriever,
 				topbarInset = occludingTopbarInset,
 				LayoutOrder = nextLayoutOrder(),
 			}),

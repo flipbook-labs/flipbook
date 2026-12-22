@@ -1,11 +1,12 @@
+local FlipbookBackend = require("@workspace/flipbook-backend/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
 local DiscardChangesDialog = require("@root/Feedback/DiscardChangesDialog")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local SuccessDialog = require("@root/Feedback/SuccessDialog")
+local logCallbacks = require("@root/Common/logCallbacks")
 local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
-local postFeedbackAsync = require("@root/Feedback/postFeedbackAsync")
 
 local useCallback = React.useCallback
 local useEffect = React.useEffect
@@ -34,7 +35,12 @@ local function FeedbackDialog(props: Props)
 	local isSendingFeedback, setIsSendingFeedback = useState(false)
 	local err: string?, setErr = useState<<string?>>(nil)
 
-	local sendFeedbackAsync = props.postFeedbackAsync or postFeedbackAsync
+	local sendFeedbackAsync = props.postFeedbackAsync
+		or function(feedbackTitle: string, feedbackBody: string): boolean
+			return FlipbookBackend.postFeedbackAsync(feedbackTitle, feedbackBody, {
+				log = logCallbacks,
+			})
+		end
 
 	local wasChanged = wasTitleChanged or wasBodyChanged or isAcknowledgedByUser ~= false
 

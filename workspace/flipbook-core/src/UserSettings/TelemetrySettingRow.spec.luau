@@ -1,12 +1,12 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
-local AppMode = require("@root/Enums/AppMode")
-local CommonTypes = require("@root/Common/types")
 local createFoundationStub = require("@root/Testing/createFoundationStub")
 
+local AppMode = FlipbookRuntime.AppMode
 local ConsentState = Telemetry.ConsentState
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
@@ -15,8 +15,8 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-type AppMode = AppMode.AppMode
-type Pluginlike = CommonTypes.Pluginlike
+type AppMode = FlipbookRuntime.AppMode
+type Pluginlike = FlipbookRuntime.Pluginlike
 
 -- Required in beforeEach, after requestAsync and Foundation are mocked.
 local FlipbookStoreContext: typeof(require("@root/FlipbookStore/FlipbookStoreContext"))
@@ -33,7 +33,7 @@ local mockSentEvents: { string }
 beforeEach(function()
 	mockSentEvents = {}
 
-	jest.mock(script.Parent.Parent.Http.requestAsync, function()
+	jest.mock(script.Parent.Parent.Parent["flipbook-backend"].requestAsync, function()
 		return function(_url: string, options: { body: { eventName: string } })
 			table.insert(mockSentEvents, options.body.eventName)
 			return nil

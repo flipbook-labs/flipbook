@@ -1,9 +1,11 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local React = require("@pkg/React")
 local Storyteller = require("@pkg/Storyteller")
 
 local AgentContext = require("@root/Agent/AgentContext")
 local createAppAdapter = require("@root/Agent/createAppAdapter")
-local embedFlipbookRuntime = require("@root/Embedding/embedFlipbookRuntime")
+
+local embedFlipbookRuntime = FlipbookRuntime.embedFlipbookRuntime
 
 type LoadedStorybook = Storyteller.LoadedStorybook
 type UnavailableStorybook = Storyteller.UnavailableStorybook

@@ -1,3 +1,4 @@
+local FlipbookBackend = require("@workspace/flipbook-backend/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
@@ -40,7 +41,9 @@ local function AboutView()
 		Title = React.createElement(Foundation.Text, {
 			tag = "auto-xy text-heading-large",
 			LayoutOrder = nextLayoutOrder(),
-			Text = `Flipbook {if _G.BUILD_VERSION then _G.BUILD_VERSION else "unreleased"}`,
+			Text = `Flipbook {if FlipbookBackend.getBuildInfo().version
+				then FlipbookBackend.getBuildInfo().version
+				else "unreleased"}`,
 		}),
 
 		GitHub = React.createElement(Foundation.View, {
