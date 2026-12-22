@@ -1,5 +1,7 @@
 local JestGlobals = require("@pkg/JestGlobals")
 
+local queryShown = require("@root/selectors/queryShown")
+local runStoryJourney = require("@root/runner/runStoryJourney")
 local virtualCursor = require("@root/input/virtualCursor")
 
 local afterEach = JestGlobals.afterEach
@@ -79,4 +81,52 @@ test("glideToAsync snaps immediately in fast-forward mode", function()
 	local overlay = host:FindFirstChild(virtualCursor.OVERLAY_NAME) :: Frame
 	local pointer = overlay:FindFirstChild("Pointer") :: Frame
 	expect(pointer.Position).toEqual(UDim2.fromOffset(400, 300))
+end)
+
+test("excludes cursor overlay and effects from queryShown and runStoryJourney searches", function()
+	local storyLabel = Instance.new("TextLabel")
+	storyLabel.Name = "StoryLabel"
+	storyLabel.Text = "Visible"
+	storyLabel.Parent = host
+
+	virtualCursor.press(host, Vector2.new(100, 100))
+	virtualCursor.moveTo(host, Vector2.new(180, 100))
+	for _ = 1, 5 do
+		virtualCursor.stepForTest(host, 0.03)
+	end
+
+	local matches = queryShown.queryShown({
+		host,
+	}, "GuiObject")
+	expect(#matches).toBe(1)
+	expect(matches[1]).toBe(storyLabel)
+
+	local observedNames: { string } = {}
+	local story = {
+		name = "CursorExclusion",
+		story = function(props: { container: Instance })
+			local label = Instance.new("TextLabel")
+			label.Name = "TargetLabel"
+			label.Text = "Ready"
+			label.Parent = props.container
+			return nil
+		end,
+		journeys = {
+			inspect = function(j)
+				virtualCursor.press(host, Vector2.new(120, 120))
+				for _, guiObject in j.query("GuiObject") do
+					table.insert(observedNames, guiObject.Name)
+				end
+			end,
+		},
+	}
+
+	runStoryJourney(story, "inspect", {
+		widget = (host :: unknown) :: DockWidgetPluginGui,
+	})
+
+	expect(observedNames).never.toContain(virtualCursor.OVERLAY_NAME)
+	expect(observedNames).never.toContain("Pointer")
+	expect(observedNames).never.toContain("ClickRipple")
+	expect(observedNames).never.toContain("DragTrail")
 end)

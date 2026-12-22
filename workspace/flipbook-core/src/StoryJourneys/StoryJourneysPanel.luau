@@ -80,7 +80,11 @@ local function collectGenericSearchRoots(
 			return
 		end
 		for _, child in host:GetChildren() do
-			if child ~= storyContainer and not storyContainer:IsDescendantOf(child) then
+			if
+				child ~= storyContainer
+				and child.Name ~= FlipbookJourneys.virtualCursor.OVERLAY_NAME
+				and not storyContainer:IsDescendantOf(child)
+			then
 				addRoot(child)
 			end
 		end
