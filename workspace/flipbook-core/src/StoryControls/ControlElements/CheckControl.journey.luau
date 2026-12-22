@@ -1,3 +1,5 @@
+local RunService = game:GetService("RunService")
+
 local Foundation = require("@rbxpkg/Foundation")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
@@ -8,7 +10,6 @@ local CheckControl = require("./CheckControl")
 local clickAsync = require("@workspace/test-runner/src/studio/clickAsync")
 local getTestWidget = require("@workspace/test-runner/src/studio/getTestWidget")
 
-local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
@@ -31,25 +32,29 @@ beforeEach(function()
 end)
 
 afterEach(function()
-	act(function()
-		root:unmount()
-	end)
+	root:unmount()
+	RunService.Heartbeat:Wait()
 	container:Destroy()
 end)
+
+local function waitFrames(count: number)
+	for _ = 1, count do
+		RunService.Heartbeat:Wait()
+	end
+end
 
 local function renderCheckControl(
 	controlValue: { Storyteller.StoryControlValue },
 	onChanged: (nextValue: { Storyteller.StoryControlValue }) -> ()
 )
-	act(function()
-		root:render(React.createElement(Foundation.FoundationProvider, nil, {
-			CheckControl = React.createElement(CheckControl, {
-				controlSchema = Storyteller.createCheckControl({ "Red", "Green", "Blue" }),
-				controlValue = controlValue,
-				onChanged = onChanged,
-			}),
-		}))
-	end)
+	root:render(React.createElement(Foundation.FoundationProvider, nil, {
+		CheckControl = React.createElement(CheckControl, {
+			controlSchema = Storyteller.createCheckControl({ "Red", "Green", "Blue" }),
+			controlValue = controlValue,
+			onChanged = onChanged,
+		}),
+	}))
+	waitFrames(3)
 end
 
 local function getByText(text: string): GuiObject
@@ -63,9 +68,8 @@ end
 
 local function clickText(text: string)
 	local label = getByText(text)
-	act(function()
-		clickAsync(widget, label)
-	end)
+	clickAsync(widget, label)
+	waitFrames(2)
 end
 
 test("clicking an unchecked item's label adds it to the value", function()

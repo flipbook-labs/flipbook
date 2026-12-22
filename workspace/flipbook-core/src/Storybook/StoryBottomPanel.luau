@@ -177,6 +177,7 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 				}),
 
 				Journeys = activeTabId == "journeys" and props.journeys ~= nil and e(StoryJourneysPanel, {
+					controlsSchema = props.controlsSchema,
 					journeys = props.journeys,
 					storyKey = props.storyKey,
 					onResetStory = props.onResetStory,

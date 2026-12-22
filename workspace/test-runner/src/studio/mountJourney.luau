@@ -1,6 +1,7 @@
+local RunService = game:GetService("RunService")
+
 local FlipbookJourneys = require("@workspace/flipbook-journeys/src")
 local JestGlobals = require("@pkg/JestGlobals")
-local ReactRoblox = require("@pkg/ReactRoblox")
 local Telemetry = require("@workspace/flipbook-telemetry/src")
 
 local LocalStorageStore = require("@workspace/flipbook-core/src/Plugin/LocalStorageStore")
@@ -8,7 +9,6 @@ local MockPlugin = require("@workspace/flipbook-core/src/Testing/MockPlugin")
 local createFlipbookApp = require("@workspace/flipbook-core/src/createFlipbookApp")
 local getTestWidget = require("@root/studio/getTestWidget")
 
-local act = ReactRoblox.act
 local expect = JestGlobals.expect
 
 export type Journey = {
@@ -71,9 +71,6 @@ local function mountJourney(): Journey
 		end,
 		fastForward = false,
 		settleAfterInput = true,
-		wrapFrame = function(callback: () -> ())
-			act(callback)
-		end,
 	})
 	local ctx = created.context
 
@@ -81,10 +78,8 @@ local function mountJourney(): Journey
 		local ok, problem = pcall(function()
 			local localStorageStore = LocalStorageStore.get()
 			localStorageStore.waitForLoaded()
-			act(function()
-				localStorageStore.setStorage({})
-				app.destroy()
-			end)
+			localStorageStore.setStorage({})
+			app.destroy()
 		end)
 		container:Destroy()
 		widget.Title = widgetTitle
@@ -94,9 +89,7 @@ local function mountJourney(): Journey
 	end
 
 	local mounted, problem = pcall(function()
-		act(function()
-			app.mount()
-		end)
+		app.mount()
 		ctx.settle()
 	end)
 	if not mounted then
@@ -132,9 +125,7 @@ local function mountJourney(): Journey
 					container,
 				})}`)
 			end
-			act(function()
-				elapsed += task.wait()
-			end)
+			elapsed += RunService.Heartbeat:Wait()
 		end
 	end
 
@@ -144,9 +135,7 @@ local function mountJourney(): Journey
 			if elapsed > 5 then
 				error(`test ID "{testId}" was still shown after 5 seconds`)
 			end
-			act(function()
-				elapsed += task.wait()
-			end)
+			elapsed += RunService.Heartbeat:Wait()
 		end
 	end
 

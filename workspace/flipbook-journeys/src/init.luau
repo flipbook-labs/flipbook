@@ -8,6 +8,7 @@ local normalizeJourney = require("@root/runner/normalizeJourney")
 local pressKeyAsync = require("@root/input/pressKeyAsync")
 local queryShown = require("@root/selectors/queryShown")
 local runJourney = require("@root/runner/runJourney")
+local runStoryJourney = require("@root/runner/runStoryJourney")
 local scrollIntoView = require("@root/input/scrollIntoView")
 local typeAsync = require("@root/input/typeAsync")
 local types = require("@root/runner/types")
@@ -24,6 +25,7 @@ export type JourneyRunResult = types.JourneyRunResult
 export type NormalizedJourney = types.NormalizedJourney
 export type PlaybackMode = types.PlaybackMode
 export type RunControllerOptions = types.RunControllerOptions
+export type RunStoryJourneyOptions = types.RunStoryJourneyOptions
 export type StepRecord = types.StepRecord
 export type StepStatus = types.StepStatus
 export type StoryJourneys = types.StoryJourneys
@@ -45,6 +47,7 @@ return {
 	queryShownByPlaceholder = queryShown.queryShownByPlaceholder,
 	queryShownByText = queryShown.queryShownByText,
 	runJourney = runJourney,
+	runStoryJourney = runStoryJourney,
 	scrollIntoView = scrollIntoView,
 	typeAsync = typeAsync,
 }

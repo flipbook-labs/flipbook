@@ -2,9 +2,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ScriptEditorService = game:GetService("ScriptEditorService")
 
 local FlipbookJourneys = require("@workspace/flipbook-journeys/src")
-local ReactRoblox = require("@pkg/ReactRoblox")
 
-local act = ReactRoblox.act
 local inputTiming = FlipbookJourneys.inputTiming
 
 export type JourneyFixtures = {
@@ -32,8 +30,6 @@ export type JourneyFixtures = {
 	Journeys remove a module by destroying it. Storybooks added here live in
 	one folder in ReplicatedStorage. `destroy` closes opened script documents
 	and removes that folder.
-
-	Each change runs inside `act`, since the app reacts to it by rendering.
 ]]
 local function createJourneyFixtures(): JourneyFixtures
 	local root = Instance.new("Folder")
@@ -45,9 +41,7 @@ local function createJourneyFixtures(): JourneyFixtures
 		local module = Instance.new("ModuleScript")
 		module.Name = name
 		module.Source = source
-		act(function()
-			module.Parent = parent
-		end)
+		module.Parent = parent
 		return module
 	end
 
@@ -55,16 +49,12 @@ local function createJourneyFixtures(): JourneyFixtures
 		local folder = Instance.new("Folder")
 		folder.Name = name
 		addModule(folder, `{name}.storybook`, `return \{ name = "{name}", storyRoots = \{ script.Parent \} \}`)
-		act(function()
-			folder.Parent = root
-		end)
+		folder.Parent = root
 		return folder
 	end
 
 	local function replaceSource(module: ModuleScript, source: string)
-		act(function()
-			module.Source = source
-		end)
+		module.Source = source
 	end
 
 	local function openScriptDocument(module: ModuleScript)
@@ -96,12 +86,10 @@ local function createJourneyFixtures(): JourneyFixtures
 		local cursor = anchorEnd
 		for _, codepoint in utf8.codes(text) do
 			local character = utf8.char(codepoint)
-			act(function()
-				ScriptEditorService:UpdateSourceAsync(module, function(source)
-					return source:sub(1, cursor) .. character .. source:sub(cursor + 1, -1)
-				end)
-				task.wait(inputTiming.key)
+			ScriptEditorService:UpdateSourceAsync(module, function(source)
+				return source:sub(1, cursor) .. character .. source:sub(cursor + 1, -1)
 			end)
+			task.wait(inputTiming.key)
 			cursor += #character
 		end
 	end
@@ -117,9 +105,7 @@ local function createJourneyFixtures(): JourneyFixtures
 		end
 		table.clear(openedModules)
 
-		act(function()
-			root:Destroy()
-		end)
+		root:Destroy()
 	end
 
 	return {

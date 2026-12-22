@@ -87,10 +87,11 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 
 	local previewResetVersion, setPreviewResetVersion = useState(0)
 	local onResetStory = useCallback(function()
+		controlsStore.resetControls()
 		setPreviewResetVersion(function(prev)
 			return prev + 1
 		end)
-	end, {})
+	end, { controlsStore })
 
 	local storyJourneys: StoryJourneys? = useMemo(function(): StoryJourneys?
 		if story == nil then

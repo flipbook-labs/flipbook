@@ -153,6 +153,7 @@ export type JourneyContext = {
 	expectTextGone: (text: string, className: string?) -> (),
 	wait: (seconds: number) -> (),
 	settle: () -> (),
+	setControl: (name: string, value: StoryControlValue | { StoryControlValue }) -> (),
 	action: (name: string, ...any) -> ...any,
 	step: (label: string, callback: () -> ()) -> (),
 }

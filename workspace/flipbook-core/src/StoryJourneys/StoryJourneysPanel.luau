@@ -4,6 +4,7 @@ local FlipbookJourneys = require("@workspace/flipbook-journeys/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
+local Storyteller = require("@pkg/Storyteller")
 
 local AppMode = require("@root/Enums/AppMode")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
@@ -34,6 +35,7 @@ type StoryJourneys = FlipbookJourneys.StoryJourneys
 local SPEED_OPTIONS = { 0.5, 1, 2 }
 
 export type StoryJourneysPanelProps = {
+	controlsSchema: Storyteller.StoryControlsSchema?,
 	journeys: StoryJourneys,
 	storyKey: unknown,
 	onResetStory: () -> (),
@@ -254,6 +256,17 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 						return collectGenericSearchRoots(flipbookStore.story.getStoryContainer(), overlayGui, widget)
 					end,
 					controller = controller,
+					setControl = function(name: string, value: unknown)
+						local activeControlsStore = flipbookStore.story.getActiveControlsStore()
+						if
+							activeControlsStore == nil
+							or props.controlsSchema == nil
+							or props.controlsSchema[name] == nil
+						then
+							error(`Unknown Story control "{name}"`, 0)
+						end
+						activeControlsStore.setControl(name, value :: Storyteller.StoryControlValue)
+					end,
 					onStepsChanged = function(nextSteps: { StepRecord })
 						if not isMountedRef.current or runIdRef.current ~= runId then
 							return

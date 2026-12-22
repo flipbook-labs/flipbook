@@ -412,6 +412,19 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 		end)
 	end
 
+	local function setControl(name: string, value: unknown)
+		runTrackedVoidStep("setControl", `Set control "{name}" = {value}`, function()
+			if options.setControl == nil then
+				error(`setControl("{name}") is unavailable because this runner has no Story controls host`, 0)
+			end
+			options.setControl(name, value)
+			waitHeartbeat()
+			if settleAfterInput then
+				settleInternal(`setting control "{name}"`)
+			end
+		end)
+	end
+
 	-- lute-lint-ignore(no_any)
 	local function action(name: string, ...: any): ...any
 		local actionFn = actions[name]
@@ -448,6 +461,7 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 		expectTextGone = expectTextGone,
 		wait = wait,
 		settle = settle,
+		setControl = setControl,
 		action = action,
 		step = step,
 	}

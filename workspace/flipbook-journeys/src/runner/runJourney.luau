@@ -21,6 +21,7 @@ local function runJourney(journey: Journey, options: JourneyRunOptions): Journey
 		waitTimeout = options.waitTimeout,
 		settleSeconds = options.settleSeconds,
 		settleTimeout = options.settleTimeout,
+		setControl = options.setControl,
 		wrapFrame = options.wrapFrame,
 		onStepsChanged = options.onStepsChanged,
 	})

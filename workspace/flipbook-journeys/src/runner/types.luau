@@ -59,6 +59,7 @@ export type JourneyContextOptions = {
 	waitTimeout: number?,
 	settleSeconds: number?,
 	settleTimeout: number?,
+	setControl: ((name: string, value: unknown) -> ())?,
 	wrapFrame: ((callback: () -> ()) -> ())?,
 	onStepsChanged: ((steps: { StepRecord }) -> ())?,
 }
@@ -72,6 +73,7 @@ export type JourneyRunOptions = {
 	waitTimeout: number?,
 	settleSeconds: number?,
 	settleTimeout: number?,
+	setControl: ((name: string, value: unknown) -> ())?,
 	wrapFrame: ((callback: () -> ()) -> ())?,
 	onStepsChanged: ((steps: { StepRecord }) -> ())?,
 }
@@ -81,6 +83,18 @@ export type JourneyRunResult = {
 	steps: { StepRecord },
 	problem: string?,
 	duration: number,
+}
+
+export type RunStoryJourneyOptions = {
+	widget: DockWidgetPluginGui,
+	controller: JourneyRunController?,
+	fastForward: boolean?,
+	settleAfterInput: boolean?,
+	waitTimeout: number?,
+	settleSeconds: number?,
+	settleTimeout: number?,
+	extraProps: { [string]: unknown }?,
+	onStepsChanged: ((steps: { StepRecord }) -> ())?,
 }
 
 return {}

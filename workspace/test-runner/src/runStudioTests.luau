@@ -29,7 +29,9 @@ local function runStudioTests(options: RunStudioTestsOptions): TestSummary
 	local previousFrozen = Charm.flags.frozen
 
 	_G.__DEV__ = true
-	_G.__ROACT_17_MOCK_SCHEDULER__ = true
+	-- Studio journeys drive real UI in a live Roblox Studio widget, so React
+	-- should run on its real Heartbeat scheduler rather than the mock scheduler.
+	_G.__ROACT_17_MOCK_SCHEDULER__ = false
 	Charm.flags.strict = true
 	Charm.flags.frozen = true
 
