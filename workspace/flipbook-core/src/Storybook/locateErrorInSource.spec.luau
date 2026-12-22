@@ -103,6 +103,32 @@ describe("locateErrorInSource", function()
 		expect(result.lines[3]).toBe(true)
 	end)
 
+	test("keeps the highlight on a control's key when its value is a variable", function()
+		local source = table.concat({
+			"local countControl = Storyteller.createNumberControl(-10, NumberRange.new(0, 100))",
+			"",
+			"return {",
+			"\tcontrols = {",
+			"\t\tcount = countControl,",
+			"\t\tvolume = {",
+			'\t\t\ttype = "Number",',
+			"\t\t\tdefault = 5,",
+			"\t\t},",
+			"\t},",
+			"}",
+		}, "\n")
+
+		local result = locateErrorInSource(
+			source,
+			'Invalid controls schema: control "count" (Number): default value "-10" must be a number within the range [0, 100]',
+			"Variable.story"
+		)
+
+		expect(result.firstLine).toBe(5)
+		expect(result.lines[5]).toBe(true)
+		expect(result.lines[8]).toBeNil()
+	end)
+
 	test("highlights a bad field inside a specific story group entry", function()
 		local source = table.concat({
 			"return {",

@@ -164,7 +164,16 @@ local function locateControlErrors(sourceLines: { string }, errorMessage: string
 			if keyLine then
 				local fieldHint = extractFieldHint(messageLine)
 				local targetLine = keyLine
-				if fieldHint then
+				--[[
+					When the error names a field, such as `default`, the highlight moves
+					from the control's key to that field's line. That search only runs
+					when the key's line opens a table with `{`. When the control's value
+					is a variable or a call, such as `count = countControl,`, the search
+					would run on into the next control and could find that control's
+					field instead, so the key stays highlighted.
+				]]
+				local opensTable = sourceLines[keyLine]:find("{", 1, true) ~= nil
+				if fieldHint and opensTable then
 					local blockStart, blockEnd = findBlockRange(sourceLines, keyLine, totalLines)
 					if blockEnd > blockStart then
 						local keyIndent = getIndent(sourceLines[keyLine])

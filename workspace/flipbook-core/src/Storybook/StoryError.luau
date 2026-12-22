@@ -113,9 +113,7 @@ local function StoryError(props: Props)
 		setIsStackExpanded(false)
 	end, { props.errorMessage, props.storyModule } :: { unknown })
 
-	local summary, stackTrace, stackLineCount = useMemo(function()
-		return splitErrorAndStack(props.errorMessage)
-	end, { props.errorMessage })
+	local summary, stackTrace, stackLineCount = splitErrorAndStack(props.errorMessage)
 
 	local storySource = useMemo(function()
 		return readModuleSource(props.storyModule)
