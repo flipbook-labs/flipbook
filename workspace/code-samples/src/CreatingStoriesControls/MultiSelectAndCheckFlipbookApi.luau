@@ -1,4 +1,4 @@
-local Flipbook = require("@flipbook")
+local Flipbook = require("@pkg/Flipbook")
 
 local controls = {
 	tags = Flipbook.multiSelect({ "New", "Featured", "Sale" }, {

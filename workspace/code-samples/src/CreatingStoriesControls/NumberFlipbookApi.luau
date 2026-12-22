@@ -1,4 +1,4 @@
-local Flipbook = require("@flipbook")
+local Flipbook = require("@pkg/Flipbook")
 
 local controls = {
 	count = Flipbook.number(1, {

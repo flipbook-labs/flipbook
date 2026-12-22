@@ -1,4 +1,4 @@
-local Flipbook = require("@flipbook")
+local Flipbook = require("@pkg/Flipbook")
 local Fusion = require("@pkg/Fusion")
 
 return Flipbook.storybook({

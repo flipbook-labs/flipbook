@@ -87,15 +87,8 @@ export function extractSample({ repoRoot, spec }) {
 		lines = lines.slice(range.start - 1, range.end);
 	}
 
-	// Code samples inside this monorepo resolve the companion package through a
-	// local `@flipbook` alias in `.luaurc`; rewrite it to the Wally import path
-	// that external projects use.
-	const code = dedent(lines)
-		.join("\n")
-		.replaceAll('require("@flipbook")', 'require("@pkg/Flipbook")');
-
 	return {
-		code,
+		code: dedent(lines).join("\n"),
 		lang: LANG_BY_EXT[extname(path).toLowerCase()] ?? "",
 		sourcePath: path,
 		title: basename(path),

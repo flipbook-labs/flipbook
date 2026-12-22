@@ -1,4 +1,4 @@
-local Flipbook = require("@flipbook")
+local Flipbook = require("@pkg/Flipbook")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 

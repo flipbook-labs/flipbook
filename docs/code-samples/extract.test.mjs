@@ -105,18 +105,3 @@ test("error: range past end of file", () => {
 		CodeSampleError,
 	);
 });
-
-test("rewrites the internal @flipbook alias to @pkg/Flipbook", () => {
-	writeFileSync(
-		join(repoRoot, "samples", "FlipbookSample.luau"),
-		'local Flipbook = require("@flipbook")\n\nreturn Flipbook.boolean(true)\n',
-	);
-	const result = extractSample({
-		repoRoot,
-		spec: "samples/FlipbookSample.luau",
-	});
-	assert.equal(
-		result.code,
-		'local Flipbook = require("@pkg/Flipbook")\n\nreturn Flipbook.boolean(true)',
-	);
-});

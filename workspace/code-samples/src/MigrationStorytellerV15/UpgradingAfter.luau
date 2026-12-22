@@ -1,4 +1,4 @@
-local Flipbook = require("@flipbook")
+local Flipbook = require("@pkg/Flipbook")
 
 local controls: Flipbook.StoryControlsSchema = {
 	label = Flipbook.string("Hello"),

@@ -132,6 +132,12 @@ local function prunePackagesAsync(options: Options): { string }
 			return path.join(indexPath, packageName), true
 		end
 
+		local workspaceMember = requireArgument:match('workspace%["([^"]+)"%]%)')
+			or requireArgument:match("workspace%.([%w_]+)%)")
+		if workspaceMember then
+			return path.join(buildFolder, "workspace", workspaceMember), false
+		end
+
 		local folderName, linkerName = requireArgument:match("([%w_]+)%.([%w_]+)%)$")
 		local folder = if folderName then installFolders[folderName] else nil
 		assert(folder and linkerName, `the linker at {linkerPath} requires something other than a package or a linker`)
@@ -144,7 +150,7 @@ local function prunePackagesAsync(options: Options): { string }
 			return
 		elseif isPackage then
 			reachPackage(target)
-		else
+		elseif fs.exists(target) and fs.type(target) ~= "dir" then
 			reachLinker(target)
 		end
 	end

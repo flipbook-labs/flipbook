@@ -1,4 +1,4 @@
-local Flipbook = require("@flipbook")
+local Flipbook = require("@pkg/Flipbook")
 
 local controls = {
 	tint = Flipbook.color(Color3.fromRGB(255, 0, 0)),

@@ -1,4 +1,4 @@
-local Flipbook = require("@flipbook")
+local Flipbook = require("@pkg/Flipbook")
 local Roact = require("@pkg/Roact")
 
 local RoactButton = require("./RoactButton")

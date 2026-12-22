@@ -1,4 +1,4 @@
-local Flipbook = require("@flipbook")
+local Flipbook = require("@pkg/Flipbook")
 
 local booleanControl = Flipbook.boolean(false)
 local selectControl = Flipbook.select({ "Small", "Medium", "Large" }, {
