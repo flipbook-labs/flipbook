@@ -23,7 +23,7 @@ return {
 					Enum.Font.BuilderSansBold,
 					Enum.Font.BuilderSansExtraBold,
 				}, {
-					default = Enum.Font.BuilderSansBold :: EnumItem,
+					default = Enum.Font.BuilderSansBold,
 					tostring = function(font)
 						if typeof(font) == "EnumItem" then
 							return font.Name
