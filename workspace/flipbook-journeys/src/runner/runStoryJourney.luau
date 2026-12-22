@@ -98,17 +98,20 @@ local function runStoryJourney(story: unknown, journeyName: string, options: Run
 	end
 
 	local controlOverrides: { [string]: unknown } = {}
-	local lifecycle = Storyteller.render(container, loadedStory, extraProps)
-
-	local function setControl(name: string, value: unknown)
-		if loadedStory.controls == nil or loadedStory.controls[name] == nil then
-			error(`Unknown Story control "{name}"`, 0)
-		end
-		controlOverrides[name] = value
-		lifecycle.update(controlOverrides :: Storyteller.StoryControls, extraProps)
-	end
+	local unmountStory: (() -> ())? = nil
 
 	local ok, resultOrErr = pcall(function(): JourneyRunResult
+		local lifecycle = Storyteller.render(container, loadedStory, extraProps)
+		unmountStory = lifecycle.unmount
+
+		local function setControl(name: string, value: unknown)
+			if loadedStory.controls == nil or loadedStory.controls[name] == nil then
+				error(`Unknown Story control "{name}"`, 0)
+			end
+			controlOverrides[name] = value
+			lifecycle.update(controlOverrides :: Storyteller.StoryControls, extraProps)
+		end
+
 		-- Wait two Heartbeats so React / UI frameworks commit and Studio lays
 		-- out initial bounds before the first journey step runs.
 		RunService.Heartbeat:Wait()
@@ -136,7 +139,9 @@ local function runStoryJourney(story: unknown, journeyName: string, options: Run
 		})
 	end)
 
-	pcall(lifecycle.unmount)
+	if unmountStory then
+		pcall(unmountStory)
+	end
 	container:Destroy()
 
 	if not ok then

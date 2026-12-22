@@ -40,8 +40,19 @@ test("resize, snap-to-close, and toggle the sidebar", function()
 	local widenedWidth = sidebar.AbsoluteSize.X
 	expect(math.abs(widenedWidth - (initialWidth + 100))).toBeLessThanOrEqual(4)
 
-	-- Moving the pointer after release must not keep resizing.
+	-- Shrinking the host container clamps the sidebar to preserve minRemainingSize,
+	-- and growing it back restores the desired width.
 	local widget = getTestWidget()
+	local journeyRoot = widget:FindFirstChild("Journey") :: Frame
+	journeyRoot.Size = UDim2.new(0, 480, 1, 0)
+	journey.settle()
+	expect(sidebar.AbsoluteSize.X).toBeLessThanOrEqual(480 - constants.SIDEBAR_MIN_REMAINING_WIDTH)
+
+	journeyRoot.Size = UDim2.fromScale(1, 1)
+	journey.settle()
+	expect(math.abs(sidebar.AbsoluteSize.X - widenedWidth)).toBeLessThanOrEqual(4)
+
+	-- Moving the pointer after release must not keep resizing.
 	local virtualInput = UserInputService:CreateVirtualInput(widget)
 	virtualInput:SendMousePosition(Vector2.new(widenedWidth + 80, 140))
 	task.wait(0.1)

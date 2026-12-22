@@ -221,6 +221,12 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 			error(err, 0)
 		end
 
+		if controller.isCancelled() then
+			record.status = StepStatus.Cancelled
+			notifySteps()
+			error(CANCELLED_SENTINEL, 0)
+		end
+
 		record.status = StepStatus.Passed
 		notifySteps()
 
