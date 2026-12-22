@@ -1,6 +1,6 @@
 local JestGlobals = require("@pkg/JestGlobals")
 
-local mountJourney = require("./mountJourney")
+local mountJourney = require("@workspace/test-runner/src/studio/mountJourney")
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
