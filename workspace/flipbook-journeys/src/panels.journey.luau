@@ -1,5 +1,6 @@
 local UserInputService = game:GetService("UserInputService")
 
+local FlipbookJourneys = require("@workspace/flipbook-journeys/src")
 local JestGlobals = require("@pkg/JestGlobals")
 
 local constants = require("@workspace/flipbook-core/src/constants")
@@ -54,7 +55,9 @@ test("resize, snap-to-close, and toggle the sidebar", function()
 
 	-- Moving the pointer after release must not keep resizing.
 	local virtualInput = UserInputService:CreateVirtualInput(widget)
-	virtualInput:SendMousePosition(Vector2.new(widenedWidth + 80, 140))
+	local afterReleasePos = Vector2.new(widenedWidth + 80, 140)
+	FlipbookJourneys.virtualCursor.moveTo(widget, afterReleasePos)
+	virtualInput:SendMousePosition(afterReleasePos)
 	task.wait(0.1)
 	expect(math.abs(sidebar.AbsoluteSize.X - widenedWidth)).toBeLessThanOrEqual(2)
 

@@ -2,6 +2,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local inputTiming = require("@root/input/inputTiming")
+local virtualCursor = require("@root/input/virtualCursor")
 
 local LAYOUT_TIMEOUT = 2
 
@@ -64,13 +65,19 @@ local function clickAsync(widget: DockWidgetPluginGui, target: GuiObject, option
 
 	local position = target.AbsolutePosition - widget.AbsolutePosition + target.AbsoluteSize / 2
 
+	virtualCursor.glideToAsync(widget, position, options)
+	if isCancelled and isCancelled() then
+		return
+	end
 	virtualInput:SendMousePosition(position)
 	if not inputTiming.waitAsync(timing.move, isCancelled) then
 		return
 	end
 
+	virtualCursor.press(widget, position)
 	virtualInput:SendMouseButton(position, Enum.UserInputType.MouseButton1, true)
 	local completedPress = inputTiming.waitAsync(timing.press, isCancelled)
+	virtualCursor.release(widget, position)
 	virtualInput:SendMouseButton(position, Enum.UserInputType.MouseButton1, false)
 	if not completedPress then
 		return
