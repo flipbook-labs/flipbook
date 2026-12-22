@@ -14,6 +14,7 @@ local defaultSettings = require("@root/UserSettings/defaultSettings")
 local Object = LuauPolyfill.Object
 
 local Badge = Foundation.Badge
+local ButtonVariant = Foundation.Enums.ButtonVariant
 local Dialog = Foundation.Dialog
 local Divider = Foundation.Divider
 local Dropdown = Foundation.Dropdown
@@ -52,6 +53,8 @@ type TopbarProps = {
 	showBetaBadge: boolean?,
 	showInternalBadge: boolean?,
 	topbarInset: Rect?,
+	isSidebarCollapsed: boolean?,
+	onToggleSidebar: (() -> ())?,
 } & Foundation.CommonProps
 
 local function Topbar(props: TopbarProps)
@@ -116,6 +119,35 @@ local function Topbar(props: TopbarProps)
 					Padding = UDim.new(0, tokens.Padding.Medium),
 				},
 			}, {
+				SidebarToggle = props.onToggleSidebar ~= nil and e(View, {
+					LayoutOrder = 0,
+					tag = "auto-x row size-0-full gap-medium align-y-center",
+				}, {
+					Button = e(Tooltip, {
+						LayoutOrder = 1,
+						align = PopoverAlign.Center,
+						side = PopoverSide.Bottom,
+						title = if props.isSidebarCollapsed then "Show Sidebar" else "Hide Sidebar",
+					}, {
+						Trigger = e(IconButton, {
+							icon = {
+								name = IconName.Sidebar,
+								variant = if props.isSidebarCollapsed then IconVariant.Regular else IconVariant.Filled,
+							},
+							variant = if props.isSidebarCollapsed
+								then ButtonVariant.Utility
+								else ButtonVariant.Standard,
+							onActivated = props.onToggleSidebar,
+							size = InputSize.Small,
+						}),
+					}),
+
+					Divider = e(Divider, {
+						LayoutOrder = 2,
+						orientation = Orientation.Vertical,
+					}),
+				}),
+
 				Zoom = e(View, {
 					LayoutOrder = 1,
 					tag = "auto-x row size-0-full",
