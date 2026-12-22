@@ -1,6 +1,7 @@
 local DragHandle = require("@root/Panels/DragHandle")
 local React = require("@pkg/React")
 local Sift = require("@pkg/Sift")
+local clampPanelAxis = require("@root/Panels/clampPanelAxis")
 local types = require("@root/Panels/types")
 
 local defaultProps = {
@@ -33,23 +34,6 @@ export type Props = {
 }
 
 type InternalProps = Props & typeof(defaultProps)
-
-local function clampAxis(
-	value: number,
-	minVal: number,
-	maxVal: number,
-	parentVal: number?,
-	minRemaining: number
-): number
-	local effectiveMax = maxVal
-	if parentVal and parentVal > 0 and minRemaining > 0 then
-		effectiveMax = math.min(effectiveMax, math.max(minVal, parentVal - minRemaining))
-	end
-	if effectiveMax < minVal then
-		effectiveMax = minVal
-	end
-	return math.clamp(math.round(value), minVal, effectiveMax)
-end
 
 local function getCollapseSnapPoint(minVal: number, collapsedVal: number, threshold: number): number
 	local byThreshold = minVal - threshold
@@ -148,7 +132,7 @@ local function ResizablePanel(providedProps: Props)
 	local clampedSize = React.useMemo(
 		function(): Vector2
 			local width = if isWidthResizable
-				then clampAxis(
+				then clampPanelAxis(
 					desiredSize.X,
 					props.minSize.X,
 					props.maxSize.X,
@@ -157,7 +141,7 @@ local function ResizablePanel(providedProps: Props)
 				)
 				else desiredSize.X
 			local height = if isHeightResizable
-				then clampAxis(
+				then clampPanelAxis(
 					desiredSize.Y,
 					props.minSize.Y,
 					props.maxSize.Y,
