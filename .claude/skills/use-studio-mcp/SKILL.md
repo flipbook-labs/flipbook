@@ -18,9 +18,9 @@ lute run build plugin --channel dev --clean
 lute run build storybook --channel dev --clean
 ```
 
-Open the generated Storybook experience in a new Studio instance. The repository registers Studio MCP as `Roblox_Studio` in `.mcp.json`. Find the new instance's id with `list_roblox_studios` and pass it as `studio_id` on every call, then use the Edit data model for gateway calls.
+Call `list_roblox_studios` before opening a place so you know which Studio instances were already running. Open the generated Storybook experience in one new Studio instance, find its id in `list_roblox_studios`, and pass it as `studio_id` on every call, using the Edit data model for gateway calls. Reuse that instance for the session, then close only the instance you opened and check `list_roblox_studios` again when you finish, so repeated runs don't leave extra Studio processes consuming memory. The repository registers Studio MCP as `Roblox_Studio` in `.mcp.json`.
 
-The plugin build writes to the Studio Plugins folder that every checkout shares, so another checkout's build can replace yours mid-session. Before trusting a result, check that the widget under `PluginGuiService` is named `Flipbook [<sha>]` with the commit you built.
+The plugin build writes to the Studio Plugins folder that every checkout shares, so another checkout's build can replace yours mid-session. Before trusting a result, check that the widget under `PluginGuiService` is named `Flipbook [<sha>]` with the commit you built. If you switch builds to capture a before and after pair from `main`, rebuild your branch's plugin before finishing so the shared Plugins folder is back on your work.
 
 If Studio MCP reports `Not connected to the WS host`, ask the user to enable Studio MCP in the open Studio session. If they can't or would rather not, skip the Studio checks and say in the PR which ones didn't run. Selecting the instance again does not repair that connection.
 
