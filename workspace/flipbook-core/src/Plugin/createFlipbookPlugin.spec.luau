@@ -1,4 +1,3 @@
-local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
@@ -11,7 +10,6 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-type Pluginlike = FlipbookRuntime.Pluginlike
 type TelemetryClient = Telemetry.TelemetryClient
 
 -- Required in beforeEach, after it mocks the modules they depend on.
@@ -66,14 +64,15 @@ end)
 
 local function createPlugin(): TelemetryClient
 	local settings: { [string]: unknown } = {}
-	local plugin: Pluginlike = {
-		GetSetting = function(_self, key: string)
+	-- lute-lint-ignore(no_any)
+	local plugin: any = {
+		GetSetting = function(_self: unknown, key: string)
 			return settings[key]
 		end,
-		SetSetting = function(_self, key: string, value: unknown)
+		SetSetting = function(_self: unknown, key: string, value: unknown)
 			settings[key] = value
 		end,
-	} :: Pluginlike
+	}
 
 	act(function()
 		flipbookPlugin = createFlipbookPlugin(plugin, widget)
