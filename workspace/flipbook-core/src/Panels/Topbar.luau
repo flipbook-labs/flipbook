@@ -136,7 +136,7 @@ local function Topbar(props: TopbarProps)
 							},
 							variant = if props.isSidebarCollapsed
 								then ButtonVariant.Utility
-								else ButtonVariant.SoftEmphasis,
+								else ButtonVariant.Standard,
 							onActivated = props.onToggleSidebar,
 							size = InputSize.Small,
 						}),
