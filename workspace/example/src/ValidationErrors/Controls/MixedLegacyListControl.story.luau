@@ -1,4 +1,3 @@
---!nocheck
 return {
 	controls = {
 		color = Color3.new(1, 0, 0),

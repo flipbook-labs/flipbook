@@ -1,4 +1,3 @@
---!nocheck
 local Storyteller = require("@pkg/Storyteller")
 
 return {

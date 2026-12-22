@@ -194,7 +194,7 @@ local function locateControlErrors(sourceLines: { string }, errorMessage: string
 	end
 end
 
-local function locateStoryEntryRange(sourceLines: { string }, entryLabel: string): (number, number)
+local function locateStoryEntryRange(sourceLines: { string }, entryLabel: string): (number?, number?)
 	local totalLines = #sourceLines
 	local escaped = escapePattern(entryLabel)
 
@@ -213,7 +213,7 @@ local function locateStoryEntryRange(sourceLines: { string }, entryLabel: string
 		end
 	end
 
-	return 1, totalLines
+	return nil, nil
 end
 
 local function locateErrorInSource(
@@ -239,25 +239,20 @@ local function locateErrorInSource(
 	end
 
 	if next(lines) == nil then
-		local searchStart = 1
-		local searchEnd = totalLines
-
 		local storyLabel = errorMessage:match('Story "([^"]+)" is malformed')
+		local entryStart: number? = nil
+		local entryEnd: number? = nil
 		if storyLabel then
-			searchStart, searchEnd = locateStoryEntryRange(sourceLines, storyLabel)
+			entryStart, entryEnd = locateStoryEntryRange(sourceLines, storyLabel)
 		end
 
 		local fieldHint = extractFieldHint(errorMessage)
-		if fieldHint then
-			local fieldLine = findKeyLine(sourceLines, fieldHint, searchStart, searchEnd)
-				or findKeyLine(sourceLines, fieldHint, 1, totalLines)
-			if fieldLine then
-				addLine(lines, fieldLine, totalLines)
-			elseif storyLabel then
-				addLine(lines, searchStart, totalLines)
-			else
-				addLine(lines, findReturnLine(sourceLines), totalLines)
-			end
+		if entryStart and entryEnd then
+			local fieldLine = if fieldHint then findKeyLine(sourceLines, fieldHint, entryStart, entryEnd) else nil
+			addLine(lines, fieldLine or entryStart, totalLines)
+		elseif fieldHint then
+			local fieldLine = if storyLabel then nil else findKeyLine(sourceLines, fieldHint, 1, totalLines)
+			addLine(lines, fieldLine or findReturnLine(sourceLines), totalLines)
 		elseif
 			errorMessage:find("expected a story table", 1, true)
 			or errorMessage:find("expected a table", 1, true)

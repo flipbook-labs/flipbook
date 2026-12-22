@@ -1,4 +1,3 @@
---!nocheck
 return {
 	name = "Broken Storybook: Bad storyRoots Item",
 	storyRoots = {

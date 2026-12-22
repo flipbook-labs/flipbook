@@ -1,4 +1,3 @@
---!nocheck
 return {
 	stories = {
 		{

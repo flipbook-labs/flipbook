@@ -1,4 +1,3 @@
---!nocheck
 -- Interactive playground: edit or uncomment any broken control below in Studio
 -- to see how Flipbook displays validation errors and recovers when fixed.
 local Storyteller = require("@pkg/Storyteller")

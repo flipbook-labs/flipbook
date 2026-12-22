@@ -1,4 +1,3 @@
---!nocheck
 local UILabs = require("@pkg/UILabs")
 
 return {

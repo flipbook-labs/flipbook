@@ -1,4 +1,3 @@
---!nocheck
 return {
 	name = false,
 	story = function()

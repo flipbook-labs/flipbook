@@ -1,4 +1,3 @@
---!nocheck
 return {
 	name = 123,
 	stories = {

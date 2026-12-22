@@ -142,3 +142,52 @@ test("strips internal location prefixes from the summary and collapses stack tra
 
 	expect(hasMountedText("ModuleLoader:113")).toBe(true)
 end)
+
+test("refreshes source preview and highlighted line when module Source changes with the same error", function()
+	local storyModule = Instance.new("ModuleScript")
+	storyModule.Name = "OutOfRange.story"
+	storyModule.Source = table.concat({
+		"return {",
+		"\tcontrols = {",
+		"\t\tcount = {",
+		'\t\t\ttype = "Number",',
+		"\t\t\tdefault = -10,",
+		"\t\t\trange = NumberRange.new(0, 100),",
+		"\t\t},",
+		"\t},",
+		"}",
+	}, "\n")
+	storyModule.Parent = container
+
+	local errorMessage =
+		'Invalid controls schema: control "count" (Number): default value "-10" must be a number within the range [0, 100]'
+	local openedLine: number? = nil
+
+	act(function()
+		root:render(e(StoryError, {
+			storyModule = storyModule,
+			errorMessage = errorMessage,
+			onOpenScript = function(lineNumber)
+				openedLine = lineNumber
+			end,
+		}))
+	end)
+
+	expect(hasMountedText("Line 5 highlighted")).toBe(true)
+
+	act(function()
+		storyModule.Source = "\n\n" .. storyModule.Source
+	end)
+
+	expect(hasMountedText("Line 7 highlighted")).toBe(true)
+
+	local openButton = foundation.getMountedProps("Button")[1]
+	expect(openButton).toBeDefined()
+	expect(openButton.text).toBe("Open at Line 7")
+
+	act(function()
+		openButton.onActivated()
+	end)
+
+	expect(openedLine).toBe(7)
+end)

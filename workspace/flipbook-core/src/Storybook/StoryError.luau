@@ -105,6 +105,21 @@ local function readModuleFullName(module: ModuleScript?): string?
 	return nil
 end
 
+local function connectSourceChanged(module: ModuleScript?, callback: () -> ()): RBXScriptConnection?
+	if not module then
+		return nil
+	end
+
+	local ok, signal = pcall(function()
+		return module:GetPropertyChangedSignal("Source")
+	end)
+	if not ok or not signal then
+		return nil
+	end
+
+	return signal:Connect(callback)
+end
+
 local function StoryError(props: Props)
 	local tokens = useTokens()
 	local isStackExpanded, setIsStackExpanded = useState(false)
@@ -114,10 +129,25 @@ local function StoryError(props: Props)
 	end, { props.errorMessage, props.storyModule } :: { unknown })
 
 	local summary, stackTrace, stackLineCount = splitErrorAndStack(props.errorMessage)
+	local sourceVersion, setSourceVersion = useState(0)
+
+	useEffect(function()
+		local conn = connectSourceChanged(props.storyModule, function()
+			setSourceVersion(function(version)
+				return version + 1
+			end)
+		end)
+
+		return function()
+			if conn then
+				conn:Disconnect()
+			end
+		end
+	end, { props.storyModule } :: { unknown })
 
 	local storySource = useMemo(function()
 		return readModuleSource(props.storyModule)
-	end, { props.storyModule, props.errorMessage } :: { unknown })
+	end, { props.storyModule, props.errorMessage, sourceVersion } :: { unknown })
 
 	local moduleFullName = useMemo(function()
 		return readModuleFullName(props.storyModule)

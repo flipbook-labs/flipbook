@@ -152,6 +152,35 @@ describe("locateErrorInSource", function()
 		expect(result.lines[5]).toBe(true)
 	end)
 
+	test(
+		"highlights the entry opening line instead of a sibling field when a named entry is missing a required field",
+		function()
+			local source = table.concat({
+				"return {",
+				"\tstories = {",
+				"\t\t{",
+				'\t\t\tname = "A",',
+				"\t\t\tstory = function() end,",
+				"\t\t},",
+				"\t\t{",
+				'\t\t\tname = "B",',
+				"\t\t},",
+				"\t},",
+				"}",
+			}, "\n")
+
+			local result = locateErrorInSource(
+				source,
+				'Story "B" is malformed. Check the source of ReplicatedStorage.Group.story and make sure its properties are correct. Error: missing required field "story"',
+				"Group.story"
+			)
+
+			expect(result.firstLine).toBe(7)
+			expect(result.lines[7]).toBe(true)
+			expect(result.lines[5]).toBeNil()
+		end
+	)
+
 	test("highlights the return statement when a top-level required field is missing", function()
 		local source = table.concat({
 			"return {",
