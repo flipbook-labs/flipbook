@@ -99,7 +99,7 @@ Before attaching a clip, verify the encoded file rather than uploading the first
 ```sh
 ffprobe -v error -show_entries format=duration -show_entries stream=width,height,r_frame_rate <clip>
 ffmpeg -v error -i <clip> -f null -
-mkdir -p build/screenshots/frames && ffmpeg -v error -i <clip> -vf fps=2 build/screenshots/frames/frame-%03d.png
+rm -rf build/screenshots/frames/<name> && mkdir -p build/screenshots/frames/<name> && ffmpeg -v error -i <clip> -vf fps=2 build/screenshots/frames/<name>/frame-%03d.png
 ```
 
 - The full decode prints nothing and exits zero on a healthy file, catching truncated or broken encodes that a header probe misses.
