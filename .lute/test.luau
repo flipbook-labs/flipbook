@@ -39,7 +39,7 @@ args:add("local", "flag", {
 	help = "Run the Jest suite locally through r-interface instead of Open Cloud",
 })
 args:add("studio", "flag", {
-	help = "Run the .studio.spec modules in a local Roblox Studio instead of the Open Cloud suite",
+	help = "Run the .journey modules in a local Roblox Studio instead of the Open Cloud suite",
 })
 
 args:parse({ ... })

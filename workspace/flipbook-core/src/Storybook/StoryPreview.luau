@@ -24,6 +24,7 @@ export type Props = {
 	story: LoadedStory,
 
 	extraProps: types.ExtraStoryProps?,
+	resetVersion: number?,
 	LayoutOrder: number?,
 }
 
@@ -32,14 +33,19 @@ local function StoryPreview(props: Props): React.Node
 	local isMountedInViewport = useSignalState(flipbookStore.story.getIsMountedInViewport)
 	local zoom = useSignalState(flipbookStore.story.getZoom)
 	local controls = useStoryControlValues()
-	local errState, setErrState = useState<<{ story: LoadedStory, message: string }?>>(nil)
-	local err = if errState and errState.story == props.story then errState.message else nil
+	local errState, setErrState = useState<<{ story: LoadedStory, resetVersion: number?, message: string }?>>(nil)
+	local err = if errState
+			and errState.story == props.story
+			and errState.resetVersion == props.resetVersion
+		then errState.message
+		else nil
 	local onError = useCallback(function(message: string)
 		setErrState({
 			story = props.story,
+			resetVersion = props.resetVersion,
 			message = message,
 		})
-	end, { props.story } :: { unknown })
+	end, { props.story, props.resetVersion } :: { unknown })
 	local onOpenScript = if flipbookStore.story.getMode() == AppMode.PluginWidget
 		then flipbookStore.story.viewCode
 		else nil
@@ -59,8 +65,19 @@ local function StoryPreview(props: Props): React.Node
 		boundary shows it like any other Story error, and clears once a
 		different Story is selected.
 	]]
+	local storyInstanceKey = `StoryContainer_{props.resetVersion or 0}`
+
+	local storyChildren: { [string]: React.Node } = {
+		[storyInstanceKey] = e(Storyteller.StoryContainer, {
+			story = props.story,
+			controls = controls,
+			extraProps = props.extraProps,
+			onError = onError,
+		}),
+	}
+
 	local storyContainer = e(ErrorBoundary, {
-		resetKey = props.story,
+		resetKey = `{props.story}_{props.resetVersion or 0}`,
 		fallback = function(problem: string)
 			return e(StoryError, {
 				errorMessage = problem,
@@ -68,14 +85,7 @@ local function StoryPreview(props: Props): React.Node
 				onOpenScript = onOpenScript,
 			})
 		end,
-	}, {
-		StoryContainer = e(Storyteller.StoryContainer, {
-			story = props.story,
-			controls = controls,
-			extraProps = props.extraProps,
-			onError = onError,
-		}),
-	})
+	}, storyChildren)
 
 	if isMountedInViewport then
 		return ReactRoblox.createPortal({
