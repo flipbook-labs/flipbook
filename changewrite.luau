@@ -2,11 +2,12 @@ return {
 	categories = { "Features", "Changes", "Fixes", "Dependencies", "Internal" },
 	collapsed = { "Dependencies", "Internal" },
 	version = {
-		current = "2.6.0",
+		current = "2.8.0",
 		mirror = {
 			{ file = "wally.toml" },
 			{ file = "pkg.luau", pattern = 'version%s*=%s*"([^"]+)"' },
 			{ file = "workspace/flipbook-core/rotriever.toml", pattern = 'version%s*=%s*"([^"]+)"' },
+			{ file = "wally.lock", pattern = 'name = "flipbook%-labs/flipbook"%s*version = "([^"]+)"' },
 		},
 	},
 	kind = {

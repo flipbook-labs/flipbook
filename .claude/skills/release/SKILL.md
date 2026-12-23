@@ -19,9 +19,11 @@ To exercise the release path from an ordinary pull request, apply the `debug:rel
 
 ## Channels and assets
 
-The `beta` channel publishes to the dev asset on purpose. Nightly builds from `main` use `--channel beta` and land on the Flipbook (Dev) asset. Do not add a separate beta asset or "fix" the mapping. `ASSET_NAMES_BY_CHANNEL` in `.lune/publish-plugin.luau` is the source of truth, and the assets are defined in `rbxasset.toml`.
+The `beta` channel publishes to the dev asset on purpose. Nightly builds from `main` use `--channel beta` and land on the Flipbook (Dev) asset. Do not add a separate beta asset or "fix" the mapping. `ASSET_NAMES_BY_CHANNEL` in `creator-store.luau` at the repo root is the source of truth, and the same file defines the assets and their IDs.
 
-The smoketest has its own asset, `smoketest`, selected by the `--smoketest` flag rather than by channel. `strict.yml` builds a prod plugin on a secretless runner, then publishes it to the smoketest asset from the gated job with `--skipBuild`. A smoketest failure means the Creator Store rejected the build or the asset is misconfigured. It does not mean the tests failed.
+The smoketest has its own asset, `smoketest`, selected by the `--smoketest` flag rather than by channel. `strict.yml` builds a prod plugin on a secretless runner, then publishes it to the smoketest asset from the gated job. A smoketest failure means the Creator Store rejected the build or the asset is misconfigured. It does not mean the tests failed.
+
+`lute run publish-plugin` only uploads a built `.rbxm`, so each publish job builds or downloads `Flipbook.rbxm` first. The Open Cloud Assets API rejects plugin uploads made with an API key, so the script uploads through a Luau Execution task that calls `AssetService:CreateAssetVersionAsync`. That task is `.lute/tasks/publish-plugin.luau`.
 
 ## Environments and secrets
 
@@ -41,7 +43,9 @@ Fork and Dependabot builds skip build provenance attestation in `ci.yml`, becaus
 
 ## Storybook previews
 
-A pull request storybook deliberately uses the last public Flipbook release as its runtime, so a UI change is previewed against the shipped baseline and a half-built plugin cannot hide it. On `main`, the workflow embeds a fresh prod build instead, which catches embedding problems before a release. Do not pass `flipbook-rbxm` for pull request deploys. On `pull_request_target` runs, deploy-storybook's own comment is turned off because v0.4.1 still only comments on `pull_request` events. The deploy job posts the preview link with `flipbook-cli comment` instead.
+Each pull request storybook deploys the branch's stories to two places. The PR build's place embeds the pull request's own prod build, so runtime changes can be tried in an experience. On the publish pull request, that is the build about to ship. The release place passes no `flipbook-rbxm`, so deploy-storybook embeds the last public Flipbook release. It's a baseline, so a reviewer can tell whether a difference comes from the runtime or the stories. On `main`, the workflow embeds a fresh prod build, which catches embedding problems before a release.
+
+The pull request runtime is built on the secretless `build` runner and reaches the deploy job only as an artifact, after the `approve` job's `luau-execution` or `luau-execution-gated` environment. Never build pull request code in a job that holds secrets. On `pull_request_target` runs, deploy-storybook's own comment is turned off because it only comments on `pull_request` events. The deploy job posts one comment with `flipbook-cli comment` for the release place. Its template, `.github/deploy-storybook/comment-template.md`, adds a link and QR code for the PR build's place, whose ID `lute run resolve-place-id` looks up, and the commit and run footer that templated comments don't get from the CLI. The CLI fills the template's `{{placeholders}}`, and the workflow fills its `${VARIABLES}` with `envsubst` first.
 
 ## PostHog release reporting
 
@@ -61,8 +65,10 @@ Dependency bumps. After changing `wally.toml`, `pkg.luau`, `rokit.toml`, or `Rob
 
 ```sh
 ls .github/workflows/release.yml .github/workflows/storybook.yml .github/workflows/strict.yml
-git grep -n ASSET_NAMES_BY_CHANNEL -- .lune/publish-plugin.luau
+git grep -n ASSET_NAMES_BY_CHANNEL -- creator-store.luau
+git grep -n CreateAssetVersionAsync -- .lute/tasks/publish-plugin.luau
 git grep -n luau-execution-gated -- .github/workflows
 git grep -n "flipbook-cli comment" -- .github/workflows/storybook.yml
+git grep -n resolve-place-id -- .github/workflows/storybook.yml
 ls .lute/posthog.luau
 ```

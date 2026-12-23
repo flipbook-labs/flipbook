@@ -1,4 +1,4 @@
-local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.13.1")
+local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
 local path = require("@std/path")
 local system = require("@std/system")
 
@@ -8,6 +8,7 @@ run("changewrite", { "check", "--fix" })
 run("lute", { "setup" })
 run("lute", { "run", "lint" })
 run("lute", { "run", "analyze" })
+run("lute", { "test", ".lute" })
 run("lute", {
 	"run",
 	"build",

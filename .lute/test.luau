@@ -1,11 +1,12 @@
-local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.13.1")
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
+local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
+local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 local path = require("@std/path")
 local process = require("@std/process")
 local system = require("@std/system")
 
 local project = require("@repo/project")
 local rojoBuild = require("@scripts/lib/rojoBuild")
+local runStudioSpecs = require("@scripts/lib/runStudioSpecs")
 
 local run = FlipbookBatteries.run
 
@@ -32,13 +33,36 @@ args:add("build-only", "flag", {
 args:add("run-only", "flag", {
 	help = "Run cloud tests from an existing test place",
 })
+args:add("studio", "flag", {
+	help = "Run the .studio.spec modules in a local Roblox Studio instead of the Open Cloud suite",
+})
 
 args:parse({ ... })
+
+if args:has("studio") then
+	local passed = runStudioSpecs({
+		testPathPattern = args:get("filter"),
+	})
+	process.exit(if passed then 0 else 1)
+end
 
 local buildOnly = args:has("build-only")
 local runOnly = args:has("run-only")
 if buildOnly and runOnly then
 	error("--build-only and --run-only cannot be used together")
+end
+
+-- The flag comes first because `.env.template` sets ROBLOX_API_KEY to an empty
+-- string, which would otherwise hide a key passed with --apiKey.
+local apiKey = args:get("apiKey")
+if not apiKey or apiKey == "" then
+	apiKey = process.env.ROBLOX_API_KEY
+end
+if not buildOnly and (not apiKey or apiKey == "") then
+	error(table.concat({
+		"Cloud tests need an Open Cloud API key, from ROBLOX_API_KEY in .env or the --apiKey flag.",
+		"You don't need one to contribute. Run `lute run check` locally, then open a draft pull request, and CI runs the cloud tests for you.",
+	}, "\n\n"))
 end
 
 local placePath = args:get("place")
@@ -82,13 +106,6 @@ if not runOnly then
 end
 
 if not buildOnly then
-	local apiKey = process.env.ROBLOX_API_KEY or args:get("apiKey")
-	if not apiKey or apiKey == "" then
-		error(
-			"A valid Open Cloud API key must be supplied with either the --apiKey flag or the ROBLOX_API_KEY environment variable"
-		)
-	end
-
 	run("rocale", {
 		"run",
 		"--script",

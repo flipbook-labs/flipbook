@@ -1,6 +1,6 @@
 ---
 name: dev-env
-description: "Set up, repair, and validate the Flipbook, Storyteller, and ModuleLoader development environment. Covers dependency installs, .env, lint, analyze, and cloud tests (which need an Open Cloud key), testing local Storyteller or ModuleLoader changes inside Flipbook with the try-in scripts, verifying through StudioPlugins, and what counts as evidence that a fix works. Use when: first-time setup, tooling or packages look stale, running checks, tests cannot run, testing a Storyteller or ModuleLoader change in Flipbook, or deciding whether you have proven a fix."
+description: "Set up, repair, and validate the Flipbook, Storyteller, and ModuleLoader development environment. Covers dependency installs, .env, the local `lute run check`, unit tests in CI and locally, testing local Storyteller or ModuleLoader changes inside Flipbook with the try-in scripts, verifying through StudioPlugins, and what counts as evidence that a fix works. Use when: first-time setup, tooling or packages look stale, running checks, tests cannot run, testing a Storyteller or ModuleLoader change in Flipbook, or deciding whether you have proven a fix."
 ---
 
 # Dev Environment
@@ -9,9 +9,9 @@ Flipbook's `AGENTS.md` lists the tools and the common commands. This skill cover
 
 ## Setup and repair
 
-Run `rokit install` and then `lute run install` from the repo root. Copy `.env.template` to `.env` in Flipbook before building. The build fails without `BASE_URL`, and `lute run test` reads the Open Cloud values from the same file.
+Run `rokit install` and then `lute run install` from the repo root. In Flipbook, the install also creates `.env` from `.env.template` when it's missing. The template's values are enough to build, lint, and analyze. The build fails without `BASE_URL`, so if a build says environment variables are missing, compare `.env` with the template.
 
-`Packages/`, `RobloxPackages/`, `LuauPackages/`, `.lpm/`, `.env`, and `build/` are all gitignored. A new worktree starts with none of them, so run the install and create `.env` again in each one. Never edit them by hand.
+`Packages/`, `RobloxPackages/`, `.lpm/`, `.env`, and `build/` are all gitignored. A new worktree starts with none of them, so run the install again in each one. Never edit them by hand.
 
 `lute run install` also patches some third-party packages after fetching them, so a hand-edited `Packages/` does not survive it.
 
@@ -19,35 +19,43 @@ If `lute run` reports unresolved imports, rerun `lute run install`. It vendors t
 
 ## Checks
 
-Run `lute run lint`, `lute run analyze`, and `lute run test` from the repo root. Storyteller and ModuleLoader have the same three scripts. If analyze reports missing sourcemap or alias errors, rerun the install first.
+In Flipbook, `lute run check` is the local check for every change. It runs `changewrite check`, `lute setup`, lint, analyze, the `.lute` script specs, and a dev plugin build to a temporary file. In Storyteller and ModuleLoader, run `lute run lint` and `lute run analyze`. If analyze reports missing sourcemap or alias errors, rerun the install first.
 
-`lute run test` builds a dev plugin, packs a test place, and runs Jest in Roblox's cloud through Rocale. Nothing runs locally, so the test needs an Open Cloud key with Luau Execution access. Supply it as `ROBLOX_API_KEY` in `.env` or with `--apiKey`. The place and universe IDs are already in `.env.template`.
+### Unit tests
 
-Useful flags:
+The Jest unit tests run in Roblox's cloud. CI runs them on every pull request, so push to a draft PR to get results. Same-repository PRs start them right away, and fork PRs wait for a maintainer to approve the run. Read the `tests` job's log with `gh pr checks` and `gh run view --log-failed`.
+
+`lute run test` runs them from your machine when `ROBLOX_API_KEY` is set in `.env`, which saves a CI round trip while iterating. It builds a dev plugin, packs a test place, and runs Jest through Rocale. Useful flags:
 
 - `--filter <pattern>` runs only specs whose path matches.
 - `--build-only` and `--run-only` split the build from the cloud run, with `--place` naming the file in between.
 
-In Flipbook, `lute run check` runs the path a fork author has without a key: `changewrite check`, `lute setup`, lint, analyze, and a dev plugin build to a temporary file. Use it as the default local check for a contribution.
+### Studio specs
 
-### When the key is missing
+Specs that end in `.studio.spec.luau` drive Flipbook with real mouse and keyboard input, which only works in a real Studio, so the cloud run skips them. `lute run test --studio` runs them on your machine instead, and takes `--filter` too. It needs Roblox Studio installed and signed in, and no Open Cloud key.
 
-Do not claim the change is tested. Run `lute run check` in Flipbook, or lint and analyze in Storyteller and ModuleLoader, and say in the PR that the cloud tests did not run and why. List what you ran in their place. Neither lint nor analyze proves behavior, so for anything beyond a rename or a typo, say so plainly. CI runs the cloud tests with its own key, and for fork PRs a maintainer approves that run.
+The run builds the dev plugin into Studio's Plugins folder, opens an empty place in a new Studio with `--task RunScript`, and calls the dev plugin's `FlipbookTestGateway` to run Jest. Studio quits when the specs finish, or is killed after five minutes. The specs render into a `FlipbookTests` plugin widget and click with `clickAsync` from `workspace/test-runner/src/studio`, which waits for its target to be laid out first.
+
+Only macOS has been tried. The Windows path finds Studio under `%LOCALAPPDATA%\Roblox\Versions` but hasn't been run.
 
 ## Testing Storyteller or ModuleLoader changes in Flipbook
 
-Wally resolves only from its registry, so Flipbook cannot depend on a local checkout. The `try-in-flipbook` script in each dependency repo is the workaround. It deletes the `dist/` folder inside the installed package under `Packages/_Index`, runs `lute run build`, and copies the fresh `dist/` over it.
+Wally resolves only from its registry, so Flipbook cannot depend on a local checkout. Each dependency repo has a script that builds it and copies the build over the installed package in another checkout's `Packages/_Index`. Both scripts use `overlayWallyPackage` from flipbook-batteries. Pass the checkout's path, so a worktree under `.claude/worktrees/` gets the build rather than the main checkout.
 
-- Storyteller: run `lute run try-in-flipbook` in the Storyteller repo.
-- ModuleLoader: run `lute run try-in-flipbook` in the ModuleLoader repo. To test it through Storyteller as well, run `lute run try-in-storyteller` there first, then `try-in-flipbook` in Storyteller.
+- Storyteller: in the Storyteller repo, run `lute run try-in-flipbook --flipbook <path>`. Without `--flipbook`, it looks for a `flipbook` folder beside the Storyteller checkout or one of its parent folders.
+- ModuleLoader: in the ModuleLoader repo, run `lute run try-in --storyteller <path> --flipbook <path>`. Pass either option alone to overlay one checkout. With both, it overlays ModuleLoader into each, then runs `try-in-flipbook` in that Storyteller checkout, so Flipbook also gets a Storyteller build from it.
+
+Flipbook installs ModuleLoader only through Storyteller, under `Packages/_Index/flipbook-labs_module-loader@<version>`. The overlay finds every installed copy of the package, including ones another package brought in. It fails when the checkout doesn't install the package at all.
+
+The overlay also rewrites the Wally link files that point at each copy, such as Storyteller's `ModuleLoader.lua`. wally-package-types generated those links' type re-exports from the released version, and a breaking build can remove a type a link still re-exports. The script prints each type a link gained or lost. When the build depends on a package the installed version didn't, it adds that link if the checkout installs the package, or prints a warning if it doesn't.
 
 Then rebuild Flipbook with `lute run build plugin --channel dev --clean`, or run `lute run test`, which rebuilds on its own.
 
 Three things trip this up:
 
-- The scripts find Flipbook as a sibling directory named `flipbook`. They write to that checkout, not to a worktree of it. To test from a worktree, copy the built `dist/` into that worktree's own `Packages/_Index` entry.
-- Flipbook's `lute run install` runs `wally install` again and discards the overlay. Overlay after installing, never before.
-- The overlay builds with the default prod channel. The overlaid package therefore has no tests or stories.
+- Flipbook's `lute run install` runs `wally install` again and discards the overlay. Overlay after installing, never before. The install can also leave a change in `wally.lock`. Revert it rather than commit it with the change you're testing.
+- The overlay keeps the installed version's folder name. A ModuleLoader 1.0 build overlaid on a 0.13.0 install still sits in `flipbook-labs_module-loader@0.13.0`.
+- ModuleLoader's overlay builds with the default prod channel, so it has no tests. Storyteller's builds with the dev channel and keeps its tests and stories.
 
 ## StudioPlugins
 
@@ -67,7 +75,8 @@ Tests also cannot see visual changes. Jest renders to Instances, not pixels, so 
 
 ```sh
 ls .lute/install.luau .lute/build.luau .lute/test.luau .lute/lint.luau .lute/analyze.luau .lute/check.luau
-grep -n -E "build-only|run-only" .lute/test.luau
+grep -n -E "build-only|run-only|\"studio\"" .lute/test.luau
+grep -n "studio" workspace/test-runner/src/jest.config.luau
 grep -n ROBLOX_API_KEY .env.template
 git grep -n FIXME -- workspace/flipbook-core/src/createFlipbookApp.luau
 ```
