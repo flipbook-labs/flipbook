@@ -1,5 +1,4 @@
 local Players = game:GetService("Players")
-local PluginGuiService = game:GetService("PluginGuiService")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -59,6 +58,18 @@ local function waitForLayout(target: GuiObject)
 	end
 end
 
+local function findTestWidget(): DockWidgetPluginGui?
+	local ok, pluginGuiService = pcall(game.GetService, game, "PluginGuiService")
+	if not ok or not pluginGuiService then
+		return nil
+	end
+	local existing = pluginGuiService:FindFirstChild(TEST_WIDGET_NAME)
+	if existing and existing:IsA("DockWidgetPluginGui") then
+		return existing
+	end
+	return nil
+end
+
 --[[
 	Mounts a full-screen container inside a `LayerCollector` with a
 	`ReactRoblox` root. Expects the journey runner's live Heartbeat scheduler
@@ -70,11 +81,11 @@ end
 	through `UserInputService:CreateVirtualInput`.
 ]]
 local function createUITestHost(): UITestHost
-	local existingWidget = PluginGuiService:FindFirstChild(TEST_WIDGET_NAME)
+	local existingWidget = findTestWidget()
 	local screenGui: LayerCollector
 	local ownsScreenGui = false
 
-	if existingWidget and existingWidget:IsA("DockWidgetPluginGui") then
+	if existingWidget then
 		screenGui = existingWidget
 	else
 		local localPlayer = assert(

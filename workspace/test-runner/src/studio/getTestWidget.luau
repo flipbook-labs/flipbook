@@ -1,7 +1,18 @@
 local Players = game:GetService("Players")
-local PluginGuiService = game:GetService("PluginGuiService")
 
 local constants = require("@root/constants")
+
+local function findTestWidget(): DockWidgetPluginGui?
+	local ok, pluginGuiService = pcall(game.GetService, game, "PluginGuiService")
+	if not ok or not pluginGuiService then
+		return nil
+	end
+	local existing = pluginGuiService:FindFirstChild(constants.TEST_WIDGET_NAME)
+	if existing and existing:IsA("DockWidgetPluginGui") then
+		return existing
+	end
+	return nil
+end
 
 -- Seconds to wait for the returned LayerCollector to get a non-zero width.
 local LAYOUT_TIMEOUT = 2
@@ -18,10 +29,10 @@ local LAYOUT_TIMEOUT = 2
 	local player is available.
 ]]
 local function getTestWidget(): LayerCollector
-	local existing = PluginGuiService:FindFirstChild(constants.TEST_WIDGET_NAME)
+	local existing = findTestWidget()
 	local widget: LayerCollector
 
-	if existing and existing:IsA("DockWidgetPluginGui") then
+	if existing then
 		widget = existing
 	else
 		local localPlayer = Players.LocalPlayer
