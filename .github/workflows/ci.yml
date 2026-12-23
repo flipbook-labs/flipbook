@@ -184,7 +184,7 @@ jobs:
       - name: Test the build scripts
         run: lute test .lute
 
-  local-tests:
+  emulated-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: tools
@@ -200,7 +200,7 @@ jobs:
         run: cp .env.template .env
 
       - name: Run Jest suite through r-interface
-        run: lute run test --local
+        run: lute run test --emulated
 
   # Builds everything Flipbook publishes or deploys and reports how big each
   # one is. A pull request from this repository gets the report as a comment,

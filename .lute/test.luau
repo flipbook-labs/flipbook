@@ -35,8 +35,8 @@ args:add("build-only", "flag", {
 args:add("run-only", "flag", {
 	help = "Run cloud tests from an existing test place",
 })
-args:add("local", "flag", {
-	help = "Run the Jest suite locally through r-interface instead of Open Cloud",
+args:add("emulated", "flag", {
+	help = "Run the Jest suite locally in the emulated r-interface runtime instead of Open Cloud",
 })
 args:add("studio", "flag", {
 	help = "Run the .journey modules in a local Roblox Studio instead of the Open Cloud suite",
@@ -51,7 +51,7 @@ if args:has("studio") then
 	process.exit(if passed then 0 else 1)
 end
 
-local isLocal = args:has("local")
+local isEmulated = args:has("emulated")
 local buildOnly = args:has("build-only")
 local runOnly = args:has("run-only")
 if buildOnly and runOnly then
@@ -64,10 +64,10 @@ local apiKey = args:get("apiKey")
 if not apiKey or apiKey == "" then
 	apiKey = process.env.ROBLOX_API_KEY
 end
-if not buildOnly and not isLocal and (not apiKey or apiKey == "") then
+if not buildOnly and not isEmulated and (not apiKey or apiKey == "") then
 	error(table.concat({
 		"Cloud tests need an Open Cloud API key, from ROBLOX_API_KEY in .env or the --apiKey flag.",
-		"Run `lute run test --local` to execute the Jest suite offline through r-interface, or open a draft pull request and let CI run the cloud tests.",
+		"Run `lute run test --emulated` to execute the Jest suite offline through r-interface, or open a draft pull request and let CI run the cloud tests.",
 	}, "\n\n"))
 end
 
@@ -117,7 +117,7 @@ if not runOnly then
 end
 
 if not buildOnly then
-	if isLocal then
+	if isEmulated then
 		--[[
 			`r-interface record` runs the embedded `r-engine` VM with the full
 			GUI layout and `UserInputService:CreateVirtualInput` layer installed.
@@ -127,7 +127,7 @@ if not buildOnly then
 			`--seconds` sets the virtual-time budget for async specs. Output is
 			discarded from a temporary directory after the run finishes.
 		]]
-		local recordOutDir = path.join(system.tmpdir(), `flipbook-local-tests-{process.pid()}`)
+		local recordOutDir = path.join(system.tmpdir(), `flipbook-emulated-tests-{process.pid()}`)
 		if fs.exists(recordOutDir) then
 			fs.removeDirectory(recordOutDir, { recursive = true })
 		end
@@ -136,7 +136,7 @@ if not buildOnly then
 			"r-interface",
 			"record",
 			"--harness",
-			".lute/tasks/run-local-tests.luau",
+			".lute/tasks/run-emulated-tests.luau",
 			"--out",
 			tostring(recordOutDir),
 			"--snapshot",
