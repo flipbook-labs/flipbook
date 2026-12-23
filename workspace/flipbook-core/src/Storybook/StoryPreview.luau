@@ -10,6 +10,7 @@ local ErrorBoundary = require("@root/Common/ErrorBoundary")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local StoryError = require("@root/Storybook/StoryError")
 local types = require("@root/Storybook/types")
+local useNativeGuiProps = require("@root/Common/useNativeGuiProps")
 local useStoryControlValues = require("@root/StoryControls/useStoryControlValues")
 
 local e = React.createElement
@@ -32,6 +33,9 @@ local function StoryPreview(props: Props): React.Node
 	local zoom = useSignalState(flipbookStore.story.getZoom)
 	local controls = useStoryControlValues()
 	local err: string?, setErr = useState<<string?>>(nil)
+	local storyPreviewRef = useNativeGuiProps({
+		InputSink = Enum.InputSink.All,
+	}, flipbookStore.story.setStoryContainer)
 
 	useEffect(function()
 		setErr(nil)
@@ -78,6 +82,7 @@ local function StoryPreview(props: Props): React.Node
 	end
 
 	return e(Foundation.ScrollView, {
+		InputSink = Enum.InputSink.All,
 		tag = "size-full",
 		scroll = {
 			ScrollingDirection = Enum.ScrollingDirection.XY,
@@ -88,7 +93,7 @@ local function StoryPreview(props: Props): React.Node
 			FillDirection = Enum.FillDirection.Vertical,
 		},
 		LayoutOrder = props.LayoutOrder,
-		ref = flipbookStore.story.setStoryContainer,
+		ref = storyPreviewRef,
 	}, {
 		Scale = e("UIScale", {
 			Scale = 1 + zoom,

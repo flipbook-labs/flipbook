@@ -102,3 +102,18 @@ test("keeps the rest of Flipbook mounted when a Story's teardown throws", functi
 
 	expect(container:FindFirstChild("Sibling", true)).toBeDefined()
 end)
+
+test("sinks all pointer input on the story preview ScrollView", function()
+	local story = createManualStory("InputSinkStory", function(storyContainer, _props)
+		local frame = Instance.new("Frame")
+		frame.Name = "StoryContent"
+		frame.Parent = storyContainer
+		return nil
+	end)
+
+	renderPreview(story)
+
+	local preview = container:FindFirstChild("StoryPreview", true)
+	assert(preview and preview:IsA("GuiObject"), "expected StoryPreview GuiObject")
+	expect(preview.InputSink).toBe(Enum.InputSink.All)
+end)

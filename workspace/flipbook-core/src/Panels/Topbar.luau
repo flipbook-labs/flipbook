@@ -5,11 +5,14 @@ local ReactSignals = require("@pkg/ReactCharm")
 
 local AboutView = require("@root/About/AboutView")
 local AppMode = require("@root/Enums/AppMode")
+local DerivedStyleSheet = require("@root/Common/DerivedStyleSheet")
 local EmbedIntoExperienceDialog = require("@root/Embedding/EmbedIntoExperienceDialog")
 local FeedbackDialog = require("@root/Feedback/FeedbackDialog")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
+local StyleQuery = require("@root/Common/StyleQuery")
 local UserSettingsStore = require("@root/UserSettings/UserSettingsStore")
 local defaultSettings = require("@root/UserSettings/defaultSettings")
+local useNativeGuiProps = require("@root/Common/useNativeGuiProps")
 
 local Object = LuauPolyfill.Object
 
@@ -47,6 +50,24 @@ for _, choice in defaultSettings.themeName.choices do
 	table.insert(THEME_NAME_ITEMS, { id = choice.name, text = choice.displayName })
 end
 
+local COMPACT_TOPBAR_QUERY_NAME = "CompactTopbar"
+local COMPACT_TOPBAR_MAX_WIDTH = 520
+local TOPBAR_BADGES_TAG = "flipbook-topbar-badges"
+
+local COMPACT_TOPBAR_CONDITIONS: { [string]: unknown } = {
+	MaxSize = Vector2.new(COMPACT_TOPBAR_MAX_WIDTH, math.huge),
+}
+
+local COMPACT_TOPBAR_RULES: { [string]: DerivedStyleSheet.RuleDefinition } = {
+	HideBadgesWhenCompact = {
+		selector = `@{COMPACT_TOPBAR_QUERY_NAME} >> .{TOPBAR_BADGES_TAG}`,
+		priority = 10,
+		properties = {
+			Visible = false,
+		},
+	},
+}
+
 type TopbarProps = {
 	showDevBadge: boolean?,
 	showBetaBadge: boolean?,
@@ -73,6 +94,16 @@ local function Topbar(props: TopbarProps)
 
 	local hasBadges = props.showDevBadge or props.showBetaBadge or props.showInternalBadge
 
+	local topbarRef = useNativeGuiProps({
+		InputSink = Enum.InputSink.All,
+	})
+	local zoomGroupRef = useNativeGuiProps({
+		Interactable = not areStoryActionsDisabled,
+	})
+	local viewsGroupRef = useNativeGuiProps({
+		Interactable = not areStoryActionsDisabled,
+	})
+
 	local onColorModeChanged = useCallback(function(itemId: ItemId)
 		userSettingsStore.setStorage(function(currentValue)
 			return Object.assign({}, currentValue, {
@@ -92,6 +123,8 @@ local function Topbar(props: TopbarProps)
 	return e(
 		View,
 		withCommonProps(props, {
+			InputSink = Enum.InputSink.All,
+			ref = topbarRef,
 			tag = "align-y-center bg-surface-0 flex-x-between padding-right-medium padding-y-medium row gap-large",
 			Size = UDim2.new(
 				1,
@@ -103,6 +136,15 @@ local function Topbar(props: TopbarProps)
 			),
 		}),
 		{
+			CompactQuery = e(StyleQuery, {
+				name = COMPACT_TOPBAR_QUERY_NAME,
+				conditions = COMPACT_TOPBAR_CONDITIONS,
+			}),
+
+			StyleSheet = e(DerivedStyleSheet, {
+				rules = COMPACT_TOPBAR_RULES,
+			}),
+
 			Actions = e(ScrollView, {
 				LayoutOrder = 1,
 				tag = "size-full shrink",
@@ -118,6 +160,7 @@ local function Topbar(props: TopbarProps)
 			}, {
 				Zoom = e(View, {
 					LayoutOrder = 1,
+					ref = zoomGroupRef,
 					tag = "auto-x row size-0-full",
 				}, {
 					ZoomIn = e(Tooltip, {
@@ -156,6 +199,7 @@ local function Topbar(props: TopbarProps)
 
 				Views = e(View, {
 					LayoutOrder = 3,
+					ref = viewsGroupRef,
 					tag = "auto-x row size-0-full",
 				}, {
 					Source = e(Tooltip, {
@@ -239,7 +283,7 @@ local function Topbar(props: TopbarProps)
 			}, {
 				BadgeCluster = hasBadges and e(View, {
 					LayoutOrder = 1,
-					tag = "auto-xy row gap-xsmall",
+					tag = `{TOPBAR_BADGES_TAG} auto-xy row gap-xsmall`,
 				}, {
 					DevBadge = if props.showDevBadge
 						then e(Badge, {

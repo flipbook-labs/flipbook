@@ -3,10 +3,17 @@ local Selection = game:GetService("Selection")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
+local DerivedStyleSheet = require("@root/Common/DerivedStyleSheet")
+
 local e = React.createElement
 local useCallback = React.useCallback
 local useEffect = React.useEffect
+local useMemo = React.useMemo
 local useState = React.useState
+local useTokens = Foundation.Hooks.useTokens
+
+local INSTANCE_PICKER_TAG = "flipbook-instance-picker"
+local HOVER_OR_PRESS_STROKE_SELECTOR = `.{INSTANCE_PICKER_TAG}:Hover::UIStroke, .{INSTANCE_PICKER_TAG}:Press::UIStroke`
 
 export type Props = {
 	value: Instance?,
@@ -15,32 +22,31 @@ export type Props = {
 }
 
 local function InstancePicker(props: Props)
+	local tokens = useTokens()
 	local isSelecting, setIsSelecting = useState(false)
-	local isActive, setIsActive = useState(false)
+
+	local styleRules = useMemo(function(): { [string]: DerivedStyleSheet.RuleDefinition }
+		return {
+			HoverOrPressStroke = {
+				selector = HOVER_OR_PRESS_STROKE_SELECTOR,
+				priority = 10,
+				properties = {
+					Thickness = tokens.Stroke.Thick,
+				},
+			},
+		}
+	end, { tokens.Stroke.Thick })
 
 	local onActivated = useCallback(function()
-		if isSelecting then
-			setIsActive(false)
-			setIsSelecting(false)
-		else
-			setIsSelecting(true)
-		end
-	end, { isSelecting } :: { unknown })
+		setIsSelecting(function(prev)
+			return not prev
+		end)
+	end, {})
 
 	local onClear = useCallback(function()
-		setIsActive(false)
 		setIsSelecting(false)
 		props.onChanged(nil)
 	end, { props.onChanged } :: { unknown })
-
-	local onStateChanged = useCallback(function(newState: Foundation.ControlState)
-		setIsActive(
-			newState == Foundation.Enums.ControlState.Hover or newState == Foundation.Enums.ControlState.Pressed
-		)
-		if newState == Foundation.Enums.ControlState.Disabled then
-			setIsSelecting(false)
-		end
-	end, {})
 
 	useEffect(function()
 		if not isSelecting then
@@ -66,19 +72,22 @@ local function InstancePicker(props: Props)
 
 	return e(Foundation.View, {
 		tag = {
-			["size-full-1200 row align-y-center gap-small bg-shift-100 radius-medium padding-x-small flex-between stroke-position-inner"] = true,
-			["stroke-standard"] = not isActive,
-			["stroke-thick"] = isActive or isSelecting,
+			[`{INSTANCE_PICKER_TAG} size-full-1200 row align-y-center gap-small bg-shift-100 radius-medium padding-x-small flex-between stroke-position-inner`] = true,
+			["stroke-standard"] = not isSelecting,
+			["stroke-thick"] = isSelecting,
 			["stroke-default"] = not isSelecting,
 			["stroke-system-emphasis"] = isSelecting,
 		},
-		onStateChanged = onStateChanged,
 		stateLayer = {
 			affordance = Foundation.Enums.StateLayerAffordance.None,
 		},
 		onActivated = onActivated,
 		LayoutOrder = props.LayoutOrder,
 	}, {
+		StyleSheet = e(DerivedStyleSheet, {
+			rules = styleRules,
+		}),
+
 		Placeholder = if not props.value
 			then e(Foundation.Text, {
 				tag = "auto-x size-0-full content-muted text-body-small",
