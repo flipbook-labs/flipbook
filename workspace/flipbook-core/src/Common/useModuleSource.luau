@@ -4,6 +4,9 @@ local useEffect = React.useEffect
 local useMemo = React.useMemo
 local useState = React.useState
 
+-- When Flipbook runs embedded inside a place rather than as a Studio plugin,
+-- its client scripts lack the PluginOrOpenCloud capability, so reading or
+-- watching ModuleScript.Source throws.
 local function readSource(module: ModuleScript?): string?
 	if not module then
 		return nil
@@ -26,11 +29,17 @@ local function useModuleSource(module: ModuleScript?): string?
 			return
 		end
 
-		local conn = module:GetPropertyChangedSignal("Source"):Connect(function()
-			setSourceVersion(function(version)
-				return version + 1
+		-- Guarded for the same PluginOrOpenCloud restriction as readSource.
+		local ok, conn = pcall(function()
+			return module:GetPropertyChangedSignal("Source"):Connect(function()
+				setSourceVersion(function(version)
+					return version + 1
+				end)
 			end)
 		end)
+		if not ok then
+			return
+		end
 
 		return function()
 			conn:Disconnect()

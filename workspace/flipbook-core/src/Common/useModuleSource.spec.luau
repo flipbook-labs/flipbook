@@ -75,3 +75,33 @@ test("returns nil for missing or empty module Source", function()
 	end)
 	expect(latestSource).toBeNil()
 end)
+
+test("returns nil without throwing when Source access is restricted", function()
+	local restrictedModule = setmetatable({
+		GetPropertyChangedSignal = function(_self: unknown, _property: string)
+			error("The current thread cannot read 'Source' (lacking capability PluginOrOpenCloud)")
+		end,
+	}, {
+		__index = function(_self: unknown, key: string)
+			if key == "Source" then
+				error("The current thread cannot read 'Source' (lacking capability PluginOrOpenCloud)")
+			end
+			return nil
+		end,
+	})
+
+	local latestSource: string? = "initial"
+
+	local function Probe(props: { module: ModuleScript? })
+		latestSource = useModuleSource(props.module)
+		return nil
+	end
+
+	expect(function()
+		act(function()
+			root:render(React.createElement(Probe, { module = (restrictedModule :: unknown) :: ModuleScript }))
+		end)
+	end).never.toThrow()
+
+	expect(latestSource).toBeNil()
+end)
