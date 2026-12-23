@@ -9,39 +9,39 @@ local getAncestors = FlipbookStorage.getAncestors
 type TreeNodeStore = TreeView.TreeNodeStore
 type LoadedStorybook = Storyteller.LoadedStorybook
 
-local function getAncestorChain(storybook: LoadedStorybook, storyModule: ModuleScript): { Instance }
-	local chain: { Instance } = {}
-	for _, ancestor in getAncestors(storyModule) do
-		if table.find(storybook.storyRoots, ancestor) then
-			return chain
-		end
-		table.insert(chain, ancestor)
-	end
-	return {}
-end
+local function addStoryNode(storybookNode: TreeNodeStore, storybook: LoadedStorybook, storyModule: ModuleScript)
+	local currentNode = createTreeNodeForStoryModule(storyModule)
 
-local function pruneEmptyFolderChain(storybookNode: TreeNodeStore, folder: TreeNodeStore?)
-	local current = folder
-	while
-		current
-		and current ~= storybookNode
-		and current.getParent() ~= nil
-		and current.getIcon() == TreeView.TreeNodeIcon.Folder
-		and #current.getChildren() == 0
-	do
-		local parent = current.getParent()
-		current.parentTo(nil)
-		current = parent
+	for _, ancestor in getAncestors(storyModule) do
+		local existingNode = storybookNode.findFirstDescendant(function(descendant)
+			return descendant.getInstance() == ancestor
+		end)
+
+		if existingNode then
+			currentNode.parentTo(existingNode)
+			break
+		end
+
+		if table.find(storybook.storyRoots, ancestor) then
+			currentNode.parentTo(storybookNode)
+			break
+		end
+
+		local node = TreeView.createTreeNodeStore()
+		node.setName(ancestor.Name)
+		node.setIcon(TreeView.TreeNodeIcon.Folder)
+		node.setInstance(ancestor)
+
+		currentNode.parentTo(node)
+		currentNode = node
 	end
 end
 
 --[[
-	Removes a Story node, then any empty folder rows above it. If the node
-	still has child rows (such as a parent Story renamed so it is no longer a
-	Story while a child Story remains beneath it), it becomes a deselected
-	folder row with the instance's full name so its children stay in place. If
-	those children are also removed during the same sync, pruning clears the
-	folder row once it becomes empty.
+	Removes the node, then any folders above it that it leaves empty. If the
+	node still has child rows (such as a parent Story renamed so it's no longer
+	a Story while a child Story remains beneath it), turns it into a folder row
+	so the surviving children stay in place.
 ]]
 local function removeStoryNode(storybookNode: TreeNodeStore, node: TreeNodeStore)
 	if #node.getChildren() > 0 then
@@ -56,66 +56,45 @@ local function removeStoryNode(storybookNode: TreeNodeStore, node: TreeNodeStore
 
 	local parent = node.getParent()
 	node.parentTo(nil)
-	pruneEmptyFolderChain(storybookNode, parent)
+
+	while
+		parent
+		and parent ~= storybookNode
+		and parent.getIcon() == TreeView.TreeNodeIcon.Folder
+		and #parent.getChildren() == 0
+	do
+		local grandparent = parent.getParent()
+		parent.parentTo(nil)
+		parent = grandparent
+	end
 end
 
 --[[
-	Syncs a Storybook node's Story and folder rows with the Story modules
-	Storyteller finds under its story roots. Each Story is placed under rows
-	for the ancestors between it and its nearest story root, reusing existing
-	nodes so surviving Story and folder rows keep their selection and expansion
-	state as they are renamed or reparented.
+	Makes a Storybook node's rows match the Story modules under its story
+	roots. Stories without a row yet are added, inside a row for each
+	folder between them and their story root. Rows for Stories that are gone
+	are removed, including a module renamed so it no longer ends in
+	`.story`. A Story renamed to another `.story` name keeps its row, which
+	takes the new name.
 
-	Stories that Storyteller no longer returns are removed, or turned into
-	deselected folder rows when child rows remain beneath them. Any folder rows
-	left empty by removals or reparenting are pruned.
+	Rows that stay are the same nodes, so they keep their state, such as
+	being selected or expanded.
 ]]
 local function syncStoryNodes(storybookNode: TreeNodeStore, storybook: LoadedStorybook)
 	local storyModules = Storyteller.findStoryModulesForStorybook(storybook)
 
-	local nodesByInstance: { [Instance]: TreeNodeStore } = {}
-	local staleStoryNodes: { [Instance]: TreeNodeStore } = {}
+	local storyNodes: { [Instance]: TreeNodeStore } = {}
 	local folderNodes: { [Instance]: TreeNodeStore } = {}
-
 	for _, descendant in storybookNode.getDescendants() do
 		local instance = descendant.getInstance()
 		if not instance then
 			continue
 		end
-		nodesByInstance[instance] = descendant
 		if descendant.getIcon() == TreeView.TreeNodeIcon.Story then
-			staleStoryNodes[instance] = descendant
+			storyNodes[instance] = descendant
 		elseif descendant.getIcon() == TreeView.TreeNodeIcon.Folder then
 			folderNodes[instance] = descendant
 		end
-	end
-
-	local function placeStoryNode(node: TreeNodeStore, storyModule: ModuleScript)
-		local chain = getAncestorChain(storybook, storyModule)
-		local parentNode = storybookNode
-
-		for index = #chain, 1, -1 do
-			local ancestor = chain[index]
-			local existingAncestor = nodesByInstance[ancestor]
-			local ancestorNode: TreeNodeStore
-			if existingAncestor then
-				ancestorNode = existingAncestor
-				if ancestorNode.getIcon() == TreeView.TreeNodeIcon.Folder then
-					ancestorNode.setName(ancestor.Name)
-				end
-			else
-				ancestorNode = TreeView.createTreeNodeStore()
-				ancestorNode.setName(ancestor.Name)
-				ancestorNode.setIcon(TreeView.TreeNodeIcon.Folder)
-				ancestorNode.setInstance(ancestor)
-				nodesByInstance[ancestor] = ancestorNode
-				folderNodes[ancestor] = ancestorNode
-			end
-			ancestorNode.parentTo(parentNode)
-			parentNode = ancestorNode
-		end
-
-		node.parentTo(parentNode)
 	end
 
 	local seenModules: { [Instance]: boolean } = {}
@@ -125,29 +104,24 @@ local function syncStoryNodes(storybookNode: TreeNodeStore, storybook: LoadedSto
 		end
 		seenModules[storyModule] = true
 
-		local node = nodesByInstance[storyModule]
-		if node then
+		local existingNode = storyNodes[storyModule]
+		if existingNode then
 			local name = storyModule.Name:gsub("%.story", "")
-			node.setName(name)
-			node.setIcon(TreeView.TreeNodeIcon.Story)
-			staleStoryNodes[storyModule] = nil
+			existingNode.setName(name)
+			storyNodes[storyModule] = nil
+		elseif folderNodes[storyModule] then
+			local existingFolder = folderNodes[storyModule]
+			local name = storyModule.Name:gsub("%.story", "")
+			existingFolder.setName(name)
+			existingFolder.setIcon(TreeView.TreeNodeIcon.Story)
 		else
-			node = createTreeNodeForStoryModule(storyModule)
-			nodesByInstance[storyModule] = node
+			addStoryNode(storybookNode, storybook, storyModule)
 		end
-
-		placeStoryNode(node, storyModule)
 	end
 
-	-- Whatever is left has no Story module under the story roots anymore.
-	for _, node in staleStoryNodes do
+	-- Whatever's left has no Story module under the story roots anymore.
+	for _, node in storyNodes do
 		removeStoryNode(storybookNode, node)
-	end
-
-	-- Reparenting surviving rows can leave old folders empty even when no
-	-- Story was removed.
-	for _, folderNode in folderNodes do
-		pruneEmptyFolderChain(storybookNode, folderNode)
 	end
 end
 

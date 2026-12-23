@@ -55,7 +55,7 @@ flipbook/
 │   ├── flipbook-http/      # HTTP transport, feedback, and telemetry transport wiring
 │   ├── flipbook-runtime/   # Host bootstraps, Pluginlike, build metadata, launch data, runtime cloning
 │   ├── flipbook-storage/   # Plugin settings persistence, DataModel path helpers, and safe service lookup
-│   ├── flipbook-storyteller/ # Storyteller adapters: controls store, root watching, error parsing, discovery reconciler
+│   ├── flipbook-storyteller/ # Storyteller adapters: controls store, root watching, control and error parsing
 │   ├── flipbook-telemetry/ # Consent-gated telemetry client and event protocol types
 │   ├── flipbook-next/      # Experimental next-gen package
 │   ├── flipbook-journeys/  # Story Journeys runner, playback controller, virtual cursor, and .journey specs
