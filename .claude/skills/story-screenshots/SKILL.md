@@ -91,7 +91,7 @@ On macOS, prefer window-targeted capture (`-l<windowid>` with `-o` to omit the w
 screencapture -v -x -o -V 8 -l<windowid> build/screenshots/<story>.mov
 ```
 
-Drive the interaction with Studio MCP input, gateway actions, or a `.studio.spec` journey, and do not move the user's real pointer unless they ask for it. Before recording the full clip, take a short probe and inspect a few frames to confirm the UI repaints while the recorder watches it. Fall back to region capture (`-R<x,y,w,h>`) only if `-l<windowid>` freezes accelerated surfaces on a given host.
+Drive the interaction with Studio MCP input, gateway actions, or a `.journey` test, and do not move the user's real pointer unless they ask for it. Before recording the full clip, take a short probe and inspect a few frames to confirm the UI repaints while the recorder watches it. Fall back to region capture (`-R<x,y,w,h>`) only if `-l<windowid>` freezes accelerated surfaces on a given host.
 
 Stop the recording well before closing the widget or quitting the Studio instance. Wait for the interaction to finish, stop `screencapture` (let `-V` elapse or send `SIGINT`) and wait for it to flush and exit, and only then close the widget or Studio. Waiting for the window to vanish before stopping leaks whatever desktop or personal windows sit behind Studio during macOS's close fade under `-R<x,y,w,h>`, and appends black tail frames under `-l<windowid>`. When recording a self-closing run such as `lute run test --studio`, end the recording before teardown or trim the tail well before the window begins closing.
 
