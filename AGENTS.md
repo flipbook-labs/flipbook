@@ -53,6 +53,7 @@ flipbook/
 │   ├── flipbook-core/      # Main library — React app, story browser, telemetry, settings
 │   ├── flipbook-agents/    # AgentGateway actions, controller lifecycle, and protocol types
 │   ├── flipbook-next/      # Experimental next-gen package
+│   ├── flipbook-journeys/  # Studio specs that drive the whole app with real input
 │   ├── test-runner/        # Runs Jest.runCLI against flipbook-core tests
 │   ├── example/            # Dogfood stories/components
 │   ├── code-samples/       # Sample stories for Roact, Fusion, React+Storyteller
@@ -123,6 +124,9 @@ lute run lint
 lute run analyze
 lute run test
 
+# Run the .studio.spec modules in a local Roblox Studio, with real input
+lute run test --studio
+
 # Build every channel and target, and report how big each one is
 lute run size-report
 
@@ -140,7 +144,7 @@ Use `--clean` after dependency changes or when build output appears stale. `--ch
 - **Luau formatter:** StyLua with `sort_requires = true`. Run `stylua <file>` or `lute run lint` will check.
 - **Luau linter:** `lute lint` with the CodeQuality rules, run by `lute run lint`. `global_usage` is off in `.config.luau`.
 - **Markdown, YAML, JSON, and docs-site formatter:** Prettier, with one config at the repo root (`.prettierrc.json`, `.prettierignore`). Run `lute run check-docs` to check every file; run `npm --prefix docs/site run format` to auto-fix.
-- **Test files:** `*.spec.luau` colocated with source files. Jest config uses `testMatch = { "**/*.spec" }`.
+- **Test files:** `*.spec.luau` colocated with source files. Jest config uses `testMatch = { "**/*.spec" }`. Specs that need real input end in `.studio.spec.luau`; the cloud run skips them and `lute run test --studio` runs them.
 - **Imports:** In source, use Luau-style path aliases (`@pkg/Charm`, `@workspace/flipbook-core/src`, etc.); the build converts these to Roblox `require()` calls.
 
 ### Comments explain the present, not the history
@@ -185,7 +189,7 @@ Prod and beta builds also remove the Wally and Roblox packages that nothing in t
 ### Wally vs Lute packages
 
 - **Wally** (`Packages/`) installs Roblox runtime deps (React, Charm, Storyteller, ModuleLoader, etc.)
-- **Lute packages** are the tooling that `.lute/` scripts use, declared in `pkg.luau` with lowercase kebab-case keys. `lute run install` runs `lute pkg install --vendor`, which copies each one into a gitignored `.lpm/<key>@<rev>` folder. `.config.luau` has one alias for all of them, `lpm = "./.lpm"`, so scripts require a dependency through its folder, as in `require("@lpm/batteries@v1.0.1-nightly.20261115/cli")`. A vendored package's own `@lpm` requires resolve through this repo's alias, so the alias has to stay; [#694](https://github.com/flipbook-labs/flipbook/issues/694) tracks removing that requirement. Scripts load `.env` with flipbook-batteries' `dotenv`. The shared skill library is the `agent-skills` dev dependency, vendored into `.lpm/agent-skills@<rev>` for agents to read (not required at runtime). The `code-quality` dev dependency holds the CodeQuality lint rules, which `.lute/lint.luau` points `lute lint` at Publishing to the Creator Store uses the `open-cloud-*` packages, typed Open Cloud clients from [flipbook-labs/open-cloud](https://github.com/flipbook-labs/open-cloud).
+- **Lute packages** are the tooling that `.lute/` scripts use, declared in `pkg.luau` with lowercase kebab-case keys. `lute run install` runs `lute pkg install --vendor`, which copies each one into a gitignored `.lpm/<key>@<rev>` folder. `.config.luau` has one alias for all of them, `lpm = "./.lpm"`, so scripts require a dependency through its folder, as in `require("@lpm/batteries@v1.0.1-nightly.20261219/cli")`. A vendored package's own `@lpm` requires resolve through this repo's alias, so the alias has to stay; [#694](https://github.com/flipbook-labs/flipbook/issues/694) tracks removing that requirement. Scripts load `.env` with flipbook-batteries' `dotenv`. The shared skill library is the `agent-skills` dev dependency, vendored into `.lpm/agent-skills@<rev>` for agents to read (not required at runtime). The `code-quality` dev dependency holds the CodeQuality lint rules, which `.lute/lint.luau` points `lute lint` at Publishing to the Creator Store uses the `open-cloud-*` packages, typed Open Cloud clients from [flipbook-labs/open-cloud](https://github.com/flipbook-labs/open-cloud).
 
 ### The build and require paths
 
@@ -203,7 +207,7 @@ Preserve `.github/pull_request_template.md` instead of replacing it with an agen
 
 Greptile must treat this file, `.github/MERGE_POLICY.md`, and the relevant skills as authoritative repository guidance. The repositories listed in `.greptile/config.json` provide shared conventions and cross-repository implementation context. Keep `.greptile/files.json` limited to stable initial context, then follow this index and the changed code into specialized skills. When sources conflict, prefer this repository and then the shared skills. Assess implementation safety independently from merge authorization: a change requiring human application approval is not inherently lower quality.
 
-Greptile findings must be evaluated rather than accepted mechanically. Fix valid findings. For an invalid finding, reply with concrete repository context and request another review. If Greptile still withholds the required 5/5 status, only a member of `@flipbook-labs/flipbook-admins` may bypass it; agents must not bypass merge requirements.
+Evaluate Greptile findings rather than accepting them mechanically, and fix valid ones. Only `@flipbook-labs/flipbook-admins` may bypass a withheld 5/5 status.
 
 ### Flipbook skills
 

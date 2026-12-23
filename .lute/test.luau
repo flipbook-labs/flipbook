@@ -1,11 +1,12 @@
-local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.13.1")
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
+local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
+local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 local path = require("@std/path")
 local process = require("@std/process")
 local system = require("@std/system")
 
 local project = require("@repo/project")
 local rojoBuild = require("@scripts/lib/rojoBuild")
+local runStudioSpecs = require("@scripts/lib/runStudioSpecs")
 
 local run = FlipbookBatteries.run
 
@@ -32,8 +33,18 @@ args:add("build-only", "flag", {
 args:add("run-only", "flag", {
 	help = "Run cloud tests from an existing test place",
 })
+args:add("studio", "flag", {
+	help = "Run the .studio.spec modules in a local Roblox Studio instead of the Open Cloud suite",
+})
 
 args:parse({ ... })
+
+if args:has("studio") then
+	local passed = runStudioSpecs({
+		testPathPattern = args:get("filter"),
+	})
+	process.exit(if passed then 0 else 1)
+end
 
 local buildOnly = args:has("build-only")
 local runOnly = args:has("run-only")
