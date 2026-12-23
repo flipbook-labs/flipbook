@@ -1,5 +1,7 @@
 local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
 local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
+local fs = require("@std/fs")
+local json = require("@std/json")
 local path = require("@std/path")
 local process = require("@std/process")
 local system = require("@std/system")
@@ -33,6 +35,9 @@ args:add("build-only", "flag", {
 args:add("run-only", "flag", {
 	help = "Run cloud tests from an existing test place",
 })
+args:add("emulated", "flag", {
+	help = "Run the Jest suite locally in the emulated runtime",
+})
 args:add("studio", "flag", {
 	help = "Run the .journey modules in a local Roblox Studio instead of the Open Cloud suite",
 })
@@ -46,6 +51,7 @@ if args:has("studio") then
 	process.exit(if passed then 0 else 1)
 end
 
+local isEmulated = args:has("emulated")
 local buildOnly = args:has("build-only")
 local runOnly = args:has("run-only")
 if buildOnly and runOnly then
@@ -58,10 +64,10 @@ local apiKey = args:get("apiKey")
 if not apiKey or apiKey == "" then
 	apiKey = process.env.ROBLOX_API_KEY
 end
-if not buildOnly and (not apiKey or apiKey == "") then
+if not buildOnly and not isEmulated and (not apiKey or apiKey == "") then
 	error(table.concat({
 		"Cloud tests need an Open Cloud API key, from ROBLOX_API_KEY in .env or the --apiKey flag.",
-		"You don't need one to contribute. Run `lute run check` locally, then open a draft pull request, and CI runs the cloud tests for you.",
+		"Run `lute run test --emulated` to execute the Jest suite locally in the emulated runtime, or open a draft pull request and let CI run the cloud tests.",
 	}, "\n\n"))
 end
 
@@ -88,6 +94,11 @@ if not runOnly then
 			name = "Flipbook",
 			tree = {
 				["$className"] = "DataModel",
+				Workspace = {
+					["$properties"] = {
+						SignalBehavior = "Immediate",
+					},
+				},
 				ServerScriptService = {
 					["$properties"] = {
 						LoadStringEnabled = true,
@@ -106,6 +117,63 @@ if not runOnly then
 end
 
 if not buildOnly then
+	if isEmulated then
+		--[[
+			Runs the test place offline in the emulated runtime
+			(`r-interface record`) with GUI layout and
+			`UserInputService:CreateVirtualInput` enabled. Client play mode
+			gives specs `RenderStepped` and a real viewport, plugin identity (5)
+			permits writing `ModuleScript.Source` for reload tests,
+			`--load-module` enables `debug.loadmodule` for Jest, and `--seconds`
+			sets the virtual-time budget for async specs. Output is discarded
+			from a temporary directory after the run finishes.
+		]]
+		local recordOutDir = path.join(system.tmpdir(), `flipbook-emulated-tests-{process.pid()}`)
+		if fs.exists(recordOutDir) then
+			fs.removeDirectory(recordOutDir, { recursive = true })
+		end
+
+		local result = process.run({
+			"r-interface",
+			"record",
+			"--harness",
+			".lute/tasks/run-emulated-tests.luau",
+			"--out",
+			tostring(recordOutDir),
+			"--snapshot",
+			placePath,
+			"--run-context",
+			"client",
+			"--mode",
+			"play",
+			"--identity",
+			"5",
+			"--viewport",
+			"1280x800",
+			"--load-module",
+			"--seconds",
+			"15",
+			"--verbose",
+		})
+
+		if fs.exists(recordOutDir) then
+			fs.removeDirectory(recordOutDir, { recursive = true })
+		end
+
+		if result.stderr ~= "" then
+			print(result.stderr)
+		end
+
+		local ok, parsed = pcall(json.deserialize, result.stdout)
+		local report = if ok then json.asObject(parsed) else nil
+		if not report and result.stdout ~= "" then
+			print(result.stdout)
+		end
+
+		local passed = result.ok and report ~= nil and report.status == "ok"
+		process.exit(if passed then 0 else 1)
+	end
+
 	run("rocale", {
 		"run",
 		"--script",

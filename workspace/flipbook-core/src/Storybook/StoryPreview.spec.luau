@@ -1,4 +1,4 @@
-local CoreGui = game:GetService("CoreGui")
+local StarterGui = game:GetService("StarterGui")
 
 local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
@@ -46,7 +46,7 @@ beforeEach(function()
 	StoryPreview = require("./StoryPreview")
 
 	container = Instance.new("Folder")
-	container.Parent = CoreGui
+	container.Parent = StarterGui
 	root = ReactRoblox.createRoot(container)
 end)
 

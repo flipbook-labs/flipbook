@@ -1,4 +1,4 @@
-local CoreGui = game:GetService("CoreGui")
+local StarterGui = game:GetService("StarterGui")
 
 local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
@@ -37,7 +37,7 @@ local root: ReactRoblox.RootType
 
 beforeEach(function()
 	container = Instance.new("Folder")
-	container.Parent = CoreGui
+	container.Parent = StarterGui
 	root = ReactRoblox.createRoot(container)
 end)
 

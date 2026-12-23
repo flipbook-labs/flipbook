@@ -1,5 +1,5 @@
-local CoreGui = game:GetService("CoreGui")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
 
 local FlipbookStorage = require("@workspace/flipbook-storage/src")
 local JestGlobals = require("@pkg/JestGlobals")
@@ -24,7 +24,7 @@ local app: typeof(createEmbeddedFlipbookApp(Instance.new("ScreenGui")))?
 
 beforeEach(function()
 	container = Instance.new("Folder")
-	container.Parent = CoreGui
+	container.Parent = StarterGui
 
 	screenGui = Instance.new("ScreenGui")
 	screenGui.Parent = container
