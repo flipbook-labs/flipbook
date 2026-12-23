@@ -139,7 +139,7 @@ local function InstancePicker(props: Props)
 
 		Selection = if props.value
 			then e(Foundation.View, {
-				tag = "auto-x size-0-full align-y-center row gap-small",
+				tag = "fill size-0-full clip align-y-center row gap-small",
 				LayoutOrder = 1,
 			}, {
 				ClassIcon = if classIcon
@@ -155,16 +155,16 @@ local function InstancePicker(props: Props)
 
 				Labels = e(Foundation.View, {
 					LayoutOrder = 2,
-					tag = "auto-x size-0-full align-y-center col gap-xsmall",
+					tag = "fill size-0-full clip align-y-center col gap-xsmall",
 				}, {
 					DisplayName = e(Foundation.Text, {
-						tag = "auto-xy content-default text-body-small",
+						tag = "size-full-0 auto-y text-align-x-left text-truncate-end content-default text-body-small",
 						LayoutOrder = 1,
 						Text = props.value.Name,
 					}),
 
 					FullName = e(Foundation.Text, {
-						tag = "auto-xy content-muted text-caption-small",
+						tag = "size-full-0 auto-y text-align-x-left text-truncate-end content-muted text-caption-small",
 						LayoutOrder = 2,
 						Text = props.value:GetFullName(),
 					}),
