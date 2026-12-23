@@ -1,16 +1,18 @@
 local CoreGui = game:GetService("CoreGui")
 
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 
-local AppMode = require("@root/Enums/AppMode")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
 local createFoundationStub = require("@root/Testing/createFoundationStub")
 
-type AppMode = AppMode.AppMode
+type AppMode = FlipbookRuntime.AppMode
+
+local AppMode = FlipbookRuntime.AppMode
 
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach

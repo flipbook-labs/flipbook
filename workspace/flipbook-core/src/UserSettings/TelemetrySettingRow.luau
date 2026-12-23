@@ -1,11 +1,12 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
-local AppMode = require("@root/Enums/AppMode")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 
+local AppMode = FlipbookRuntime.AppMode
 local useCallback = React.useCallback
 local useSignalState = ReactCharm.useSignalState
 

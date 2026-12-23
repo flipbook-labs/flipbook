@@ -1,11 +1,13 @@
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 local Sift = require("@pkg/Sift")
 
 local LocalStorageStore = require("@root/Plugin/LocalStorageStore")
 local UserSettingsStore = require("@root/UserSettings/UserSettingsStore")
-local getInstanceFromPath = require("@root/Common/getInstanceFromPath")
-local getInstancePath = require("@root/Common/getInstancePath")
+
+local getInstanceFromPath = FlipbookStorage.getInstanceFromPath
+local getInstancePath = FlipbookStorage.getInstancePath
 
 local useCallback = React.useCallback
 local useMemo = React.useMemo

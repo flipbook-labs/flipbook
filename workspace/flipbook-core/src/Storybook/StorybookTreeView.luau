@@ -1,3 +1,4 @@
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 local Sift = require("@pkg/Sift")
@@ -13,7 +14,8 @@ local findTreeNodeFromPath = require("@root/TreeView/findTreeNodeFromPath")
 local syncStoryNodes = require("@root/Storybook/syncStoryNodes")
 local useLastOpenedStory = require("@root/Storybook/useLastOpenedStory")
 local usePrevious = require("@root/Common/usePrevious")
-local watchStoryRoots = require("@root/Storybook/watchStoryRoots")
+
+local watchStoryRoots = FlipbookStoryteller.watchStoryRoots
 
 type TreeNodeStore = TreeView.TreeNodeStore
 type LoadedStorybook = Storyteller.LoadedStorybook

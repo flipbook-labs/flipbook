@@ -1,14 +1,14 @@
 local CoreGui = game:GetService("CoreGui")
 
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 
-local CommonTypes = require("@root/Common/types")
 local ContextProviders = require("@root/Common/ContextProviders")
 local FlipbookApp = require("./FlipbookApp")
 
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach

@@ -1,14 +1,15 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local Sift = require("@pkg/Sift")
 
-local AppMode = require("@root/Enums/AppMode")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local SettingRow = require("@root/UserSettings/SettingRow")
 local TelemetrySettingRow = require("@root/UserSettings/TelemetrySettingRow")
 local defaultSettings = require("@root/UserSettings/defaultSettings")
 local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
 
+local AppMode = FlipbookRuntime.AppMode
 local useMemo = React.useMemo
 
 type Setting = defaultSettings.Setting

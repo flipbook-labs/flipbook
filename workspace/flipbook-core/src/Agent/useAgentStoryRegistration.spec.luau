@@ -1,26 +1,28 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local FlipbookAgents = require("@workspace/flipbook-agents/src")
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Storyteller = require("@pkg/Storyteller")
 
 local AgentContext = require("@root/Agent/AgentContext")
-local FlipbookAgents = require("@workspace/flipbook-agents/src")
-local createStoryControlsStore = require("@root/StoryControls/createStoryControlsStore")
-local getInstancePath = require("@root/Common/getInstancePath")
 local useAgentStoryRegistration = require("@root/Agent/useAgentStoryRegistration")
 
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
+local createStoryControlsStore = FlipbookStoryteller.createStoryControlsStore
 local expect = JestGlobals.expect
+local getInstancePath = FlipbookStorage.getInstancePath
 local test = JestGlobals.test
 
 type AgentController = FlipbookAgents.AgentController
 type LoadedStory = useAgentStoryRegistration.LoadedStory
 type StoryControlsSchema = Storyteller.StoryControlsSchema
-type StoryControlsStore = createStoryControlsStore.StoryControlsStore
+type StoryControlsStore = FlipbookStoryteller.StoryControlsStore
 
 type MountedStory = {
 	storyModule: ModuleScript,
