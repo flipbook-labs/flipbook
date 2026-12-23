@@ -34,7 +34,7 @@ Charm.flags.frozen = false
 
 local toolbar = plugin:CreateToolbar(PLUGIN_NAME)
 
-local info = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Float, false, false, 800, 600)
+local info = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Float, false, false, 1024, 576)
 
 local widget = plugin:CreateDockWidgetPluginGuiAsync(PLUGIN_NAME, info)
 widget.Name = PLUGIN_NAME
