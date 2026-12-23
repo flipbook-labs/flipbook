@@ -14,8 +14,8 @@ local types = require("@root/Storybook/types")
 local useStoryControlValues = require("@root/StoryControls/useStoryControlValues")
 
 local e = React.createElement
+local useCallback = React.useCallback
 local useState = React.useState
-local useEffect = React.useEffect
 local useSignalState = ReactCharm.useSignalState
 
 type LoadedStory = Storyteller.LoadedStory<unknown>
@@ -32,14 +32,20 @@ local function StoryPreview(props: Props): React.Node
 	local isMountedInViewport = useSignalState(flipbookStore.story.getIsMountedInViewport)
 	local zoom = useSignalState(flipbookStore.story.getZoom)
 	local controls = useStoryControlValues()
-	local err: string?, setErr = useState<<string?>>(nil)
+	local errState: { story: LoadedStory, message: string }?, setErrState = useState<<{
+		story: LoadedStory,
+		message: string,
+	}?>>(nil)
+	local err = if errState and errState.story == props.story then errState.message else nil
+	local onError = useCallback(function(message: string)
+		setErrState({
+			story = props.story,
+			message = message,
+		})
+	end, { props.story } :: { unknown })
 	local onOpenScript = if flipbookStore.story.getMode() == AppMode.PluginWidget
 		then flipbookStore.story.viewCode
 		else nil
-
-	useEffect(function()
-		setErr(nil)
-	end, { props.story })
 
 	if err then
 		return e(StoryError, {
@@ -70,7 +76,7 @@ local function StoryPreview(props: Props): React.Node
 			story = props.story,
 			controls = controls,
 			extraProps = props.extraProps,
-			onError = setErr,
+			onError = onError,
 		}),
 	})
 

@@ -77,6 +77,7 @@ local function createFoundationStub(): FoundationStub
 
 	return {
 		components = {
+			Alert = createComponent("Alert"),
 			Button = createComponent("Button"),
 			Checkbox = createComponent("Checkbox"),
 			Dialog = {
@@ -86,7 +87,10 @@ local function createFoundationStub(): FoundationStub
 				Text = createComponent("Dialog.Text"),
 				Title = createComponent("Dialog.Title"),
 			},
+			Divider = createComponent("Divider"),
 			Enums = {
+				AlertSeverity = makeEnumProxy(),
+				AlertVariant = makeEnumProxy(),
 				ButtonVariant = {
 					Emphasis = "Emphasis",
 					Utility = "Utility",
@@ -98,7 +102,11 @@ local function createFoundationStub(): FoundationStub
 				-- load. Each value in Foundation's enum is its own name.
 				ThemeName = makeEnumProxy(),
 			},
+			FoundationProvider = createComponent("FoundationProvider"),
 			Hooks = {
+				useOverlay = function()
+					return nil
+				end,
 				useTokens = function()
 					return stubTokens
 				end,
@@ -106,6 +114,11 @@ local function createFoundationStub(): FoundationStub
 			Icon = createComponent("Icon"),
 			ScrollView = createComponent("ScrollView"),
 			Text = createComponent("Text"),
+			Utility = {
+				withCommonProps = function(_props: Props, base: Props)
+					return base
+				end,
+			},
 			View = createComponent("View"),
 		},
 		getMountedProps = getMountedProps,

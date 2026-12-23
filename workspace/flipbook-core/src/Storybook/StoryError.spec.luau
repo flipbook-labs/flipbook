@@ -3,8 +3,16 @@ local CoreGui = game:GetService("CoreGui")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
+local Storyteller = require("@pkg/Storyteller")
 
+local AppMode = require("@root/Enums/AppMode")
+local MockPlugin = require("@root/Testing/MockPlugin")
+local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
 local createFoundationStub = require("@root/Testing/createFoundationStub")
+local createLoadedStorybook = require("@root/Storybook/createLoadedStorybook")
+
+type AppMode = AppMode.AppMode
+type LoadedStory = Storyteller.LoadedStory<unknown>
 
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
@@ -16,7 +24,11 @@ local test = JestGlobals.test
 local e = React.createElement
 
 -- Required in beforeEach, after Foundation is mocked.
+local ContextProviders: typeof(require("@root/Common/ContextProviders"))
+local StoryControlsContext: typeof(require("@root/StoryControls/StoryControlsContext"))
 local StoryError: typeof(require("./StoryError"))
+local StoryPreview: typeof(require("./StoryPreview"))
+local StoryView: typeof(require("./StoryView"))
 
 local foundation = createFoundationStub()
 local container: Folder
@@ -27,7 +39,11 @@ beforeEach(function()
 		return foundation.components
 	end)
 
+	ContextProviders = require("@root/Common/ContextProviders")
+	StoryControlsContext = require("@root/StoryControls/StoryControlsContext")
 	StoryError = require("./StoryError")
+	StoryPreview = require("./StoryPreview")
+	StoryView = require("./StoryView")
 
 	container = Instance.new("Folder")
 	container.Parent = CoreGui
@@ -162,4 +178,136 @@ test("refreshes the source preview when module Source changes with the same erro
 	end)
 
 	expect(hasMountedText("AfterEdit")).toBe(true)
+end)
+
+local function findButton(text: string): typeof(foundation.getMountedProps("Button")[1])?
+	for _, buttonProps in foundation.getMountedProps("Button") do
+		if buttonProps.text == text then
+			return buttonProps
+		end
+	end
+	return nil
+end
+
+local function waitUntil(predicate: () -> boolean)
+	local elapsed = 0
+	while not predicate() and elapsed < 3 do
+		act(function()
+			task.wait(0.1)
+		end)
+		elapsed += 0.1
+	end
+end
+
+test("StoryPreview shows a working script button in plugin mode and hides it in embedded mode", function()
+	local storyModule = Instance.new("ModuleScript")
+	storyModule.Name = "FailingPreview.story"
+	storyModule.Source = "return {}"
+	storyModule.Parent = container
+
+	local failingStory: LoadedStory = {
+		id = "FailingPreview",
+		name = "FailingPreview",
+		story = function()
+			error("render exploded")
+		end,
+		source = storyModule,
+		storybook = createLoadedStorybook(),
+	} :: LoadedStory
+
+	local function renderForMode(mode: AppMode): () -> number
+		local viewCodeCalls = 0
+		local plugin = MockPlugin.new()
+		local store = createFlipbookStore({
+			mode = mode,
+			plugin = plugin,
+		})
+		store.story.viewCode = function()
+			viewCodeCalls += 1
+		end
+
+		act(function()
+			root:render(e(ContextProviders, {
+				plugin = plugin,
+				mode = mode,
+				store = store,
+			}, {
+				Controls = e(StoryControlsContext.StoryControlsProvider, {}, {
+					StoryPreview = e(StoryPreview, {
+						story = failingStory,
+					}),
+				}),
+			}))
+		end)
+
+		return function()
+			return viewCodeCalls
+		end
+	end
+
+	local getPluginCalls = renderForMode(AppMode.PluginWidget)
+	expect(hasMountedText("Failed to load FailingPreview.story")).toBe(true)
+	local openButton = findButton("Open in Script Editor")
+	assert(openButton, 'no "Open in Script Editor" button')
+
+	act(function()
+		openButton.onActivated()
+	end)
+	expect(getPluginCalls()).toBe(1)
+
+	renderForMode(AppMode.EmbeddedClient)
+	expect(hasMountedText("Failed to load FailingPreview.story")).toBe(true)
+	expect(findButton("Open in Script Editor")).toBeNil()
+end)
+
+test("StoryView shows a working script button in plugin mode and hides it in embedded mode", function()
+	local brokenModule = Instance.new("ModuleScript")
+	brokenModule.Name = "BrokenView.story"
+	brokenModule.Source = "return {"
+	brokenModule.Parent = container
+
+	local function renderForMode(mode: AppMode): () -> number
+		local viewCodeCalls = 0
+		local plugin = MockPlugin.new()
+		local store = createFlipbookStore({
+			mode = mode,
+			plugin = plugin,
+		})
+		store.story.viewCode = function()
+			viewCodeCalls += 1
+		end
+		store.story.openStory(brokenModule, createLoadedStorybook())
+
+		act(function()
+			root:render(e(ContextProviders, {
+				plugin = plugin,
+				mode = mode,
+				store = store,
+			}, {
+				StoryView = e(StoryView),
+			}))
+		end)
+
+		waitUntil(function()
+			return hasMountedText("Failed to load BrokenView.story")
+		end)
+
+		return function()
+			return viewCodeCalls
+		end
+	end
+
+	local getPluginCalls = renderForMode(AppMode.PluginWidget)
+	expect(hasMountedText("Failed to load BrokenView.story")).toBe(true)
+	local openButton = findButton("Open in Script Editor")
+	assert(openButton, 'no "Open in Script Editor" button')
+
+	act(function()
+		openButton.onActivated()
+	end)
+	expect(getPluginCalls()).toBe(1)
+
+	renderForMode(AppMode.EmbeddedClient)
+	expect(hasMountedText("Failed to load BrokenView.story")).toBe(true)
+	expect(findButton("Open in Script Editor")).toBeNil()
 end)
