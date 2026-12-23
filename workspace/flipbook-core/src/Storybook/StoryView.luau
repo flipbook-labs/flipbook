@@ -1,3 +1,4 @@
+local FlipbookJourneys = require("@workspace/flipbook-journeys/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
@@ -6,8 +7,8 @@ local Storyteller = require("@pkg/Storyteller")
 local AppMode = require("@root/Enums/AppMode")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local PluginStore = require("@root/Plugin/PluginStore")
+local StoryBottomPanel = require("@root/Storybook/StoryBottomPanel")
 local StoryControlsContext = require("@root/StoryControls/StoryControlsContext")
-local StoryControlsPanel = require("@root/StoryControls/StoryControlsPanel")
 local StoryError = require("@root/Storybook/StoryError")
 local StoryPreview = require("@root/Storybook/StoryPreview")
 local StoryProblemNotice = require("@root/Storybook/StoryProblemNotice")
@@ -21,13 +22,16 @@ local Text = Foundation.Text
 local View = Foundation.View
 
 local e = React.createElement
+local useCallback = React.useCallback
 local useEffect = React.useEffect
 local useMemo = React.useMemo
 local useSignalState = ReactCharm.useSignalState
+local useState = React.useState
 local useStory = Storyteller.useStory
 local useOverlay = Foundation.Hooks.useOverlay
 
 type SelectedStory = types.SelectedStory
+type StoryJourneys = FlipbookJourneys.StoryJourneys
 
 type SelectedStoryViewProps = {
 	selectedStory: SelectedStory,
@@ -85,6 +89,24 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 		then flipbookStore.story.viewCode
 		else nil
 
+	local previewResetVersion, setPreviewResetVersion = useState(0)
+	local onResetStory = useCallback(function()
+		controlsStore.resetControls()
+		setPreviewResetVersion(function(prev)
+			return prev + 1
+		end)
+	end, { controlsStore })
+
+	local storyJourneys: StoryJourneys? = useMemo(function(): StoryJourneys?
+		if story == nil or story.journeys == nil or next(story.journeys) == nil then
+			return nil
+		end
+		return story.journeys :: StoryJourneys
+	end, { story } :: { unknown })
+
+	local hasControls = story ~= nil and story.controls ~= nil and next(story.controls) ~= nil
+	local hasBottomPanel = hasControls or storyJourneys ~= nil
+
 	return e(
 		StoryControlsContext.StoryControlsProvider,
 		{
@@ -137,6 +159,7 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 					StoryPreview = React.createElement(StoryPreview, {
 						story = story,
 						extraProps = extraProps,
+						resetVersion = previewResetVersion,
 					}),
 
 					-- Drawn over the bottom of the preview rather than above it,
@@ -147,9 +170,12 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 					}),
 				}),
 
-				Controls = story.controls ~= nil and next(story.controls) ~= nil and e(StoryControlsPanel, {
+				BottomPanel = hasBottomPanel and e(StoryBottomPanel, {
 					LayoutOrder = 4,
 					controlsSchema = story.controls,
+					journeys = storyJourneys,
+					storyKey = story,
+					onResetStory = onResetStory,
 				}),
 			}),
 		})

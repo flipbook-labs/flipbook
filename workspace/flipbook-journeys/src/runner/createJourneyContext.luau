@@ -274,7 +274,7 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 		runTrackedVoidStep("click", label, function()
 			local guiTarget = resolveTarget(target)
 			runFrameWrapped(function()
-				scrollIntoView(guiTarget)
+				scrollIntoView(guiTarget, controller.isCancelled)
 				clickAsync(options.widget, guiTarget, {
 					speed = controller.getSpeed(),
 					isFastForward = controller.isFastForwarding(activeStepIndex),
@@ -315,7 +315,7 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 				error(`target {guiTarget:GetFullName()} is a {guiTarget.ClassName}, expected TextBox`, 0)
 			end
 			runFrameWrapped(function()
-				scrollIntoView(guiTarget)
+				scrollIntoView(guiTarget, controller.isCancelled)
 				typeAsync(options.widget, guiTarget, text, {
 					speed = controller.getSpeed(),
 					isFastForward = controller.isFastForwarding(activeStepIndex),
@@ -349,7 +349,7 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 				return queryShownModule.queryShownByText(options.getRoots(), text, className)
 			end)
 			runFrameWrapped(function()
-				scrollIntoView(target)
+				scrollIntoView(target, controller.isCancelled)
 				clickAsync(options.widget, target, {
 					speed = controller.getSpeed(),
 					isFastForward = controller.isFastForwarding(activeStepIndex),
@@ -369,7 +369,7 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 				return queryShownModule.queryShownByPlaceholder(options.getRoots(), placeholder)
 			end) :: TextBox
 			runFrameWrapped(function()
-				scrollIntoView(target)
+				scrollIntoView(target, controller.isCancelled)
 				typeAsync(options.widget, target, text, {
 					speed = controller.getSpeed(),
 					isFastForward = controller.isFastForwarding(activeStepIndex),

@@ -88,13 +88,15 @@ local function createFoundationStub(): FoundationStub
 				Title = createComponent("Dialog.Title"),
 			},
 			Divider = createComponent("Divider"),
+			Dropdown = {
+				Root = createComponent("Dropdown.Root"),
+			},
 			Enums = {
 				AlertSeverity = makeEnumProxy(),
 				AlertVariant = makeEnumProxy(),
-				ButtonVariant = {
-					Emphasis = "Emphasis",
-					Utility = "Utility",
-				},
+				ButtonSize = makeEnumProxy(),
+				ButtonVariant = makeEnumProxy(),
+				DividerOrientation = makeEnumProxy(),
 				IconName = makeEnumProxy(),
 				IconSize = makeEnumProxy(),
 				InputSize = makeEnumProxy(),
