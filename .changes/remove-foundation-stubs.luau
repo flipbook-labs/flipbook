@@ -2,5 +2,5 @@ return {
 	bump = "patch",
 	category = "Internal",
 	kind = "tooling",
-	summary = "Remove the Foundation MainGui install patch and migrate component specs to real Foundation UI under r-interface.",
+	summary = "Migrate component specs from Foundation stubs to real Foundation UI clicked through r-interface.",
 }
