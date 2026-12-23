@@ -189,7 +189,7 @@ jobs:
     timeout-minutes: 5
     needs: tools
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/use-rokit-tools
 
@@ -199,15 +199,16 @@ jobs:
       - name: Create .env
         run: cp .env.template .env
 
-      - name: Run unit specs through r-interface
+      - name: Run emulated unit tests
         run: lute run test --emulated
 
       # Full-app journeys under workspace/flipbook-journeys are excluded until
-      # r-interface fixes TreeNode.Title collapsing to zero width in the sidebar.
-      - name: Run component journeys through r-interface
+      # the emulated runtime fixes TreeNode.Title collapsing to zero width in
+      # the sidebar.
+      - name: Run emulated component journeys
         run: lute run test --emulated --journeys --filter "flipbook-core"
 
-      - name: Run example story journeys through r-interface
+      - name: Run emulated example journeys
         run: lute run test --emulated --journeys --filter "JourneyDemo"
 
   # Builds everything Flipbook publishes or deploys and reports how big each

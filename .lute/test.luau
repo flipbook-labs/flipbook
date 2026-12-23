@@ -37,10 +37,10 @@ args:add("run-only", "flag", {
 	help = "Run cloud tests from an existing test place",
 })
 args:add("emulated", "flag", {
-	help = "Run the Jest unit suite locally in the emulated r-interface runtime instead of Open Cloud",
+	help = "Run the Jest suite locally in the emulated runtime",
 })
 args:add("journeys", "flag", {
-	help = "Run the .journey modules in the emulated r-interface runtime instead of unit specs",
+	help = "Run the .journey modules locally in the emulated runtime",
 })
 args:add("studio", "flag", {
 	help = "Run the .journey modules in a local Roblox Studio instead of the Open Cloud suite",
@@ -72,7 +72,7 @@ end
 if not buildOnly and not isEmulated and (not apiKey or apiKey == "") then
 	error(table.concat({
 		"Cloud tests need an Open Cloud API key, from ROBLOX_API_KEY in .env or the --apiKey flag.",
-		"Run `lute run test --emulated` to execute the Jest suite offline through r-interface, or open a draft pull request and let CI run the cloud tests.",
+		"Run `lute run test --emulated` to execute the Jest suite locally in the emulated runtime, or open a draft pull request and let CI run the cloud tests.",
 	}, "\n\n"))
 end
 
@@ -129,13 +129,14 @@ if not buildOnly then
 		end
 
 		--[[
-			`r-interface record` runs the embedded `r-engine` VM with the full
-			GUI layout and `UserInputService:CreateVirtualInput` layer installed.
-			Client play mode gives specs `RenderStepped` and a real viewport,
-			plugin identity (5) permits writing `ModuleScript.Source` for reload
-			tests, `--load-module` enables `debug.loadmodule` for Jest, and
-			`--seconds` sets the virtual-time budget for async specs. Output is
-			discarded from a temporary directory after the run finishes.
+			Runs the test place offline in the emulated runtime
+			(`r-interface record`) with GUI layout and
+			`UserInputService:CreateVirtualInput` enabled. Client play mode
+			gives specs `RenderStepped` and a real viewport, plugin identity (5)
+			permits writing `ModuleScript.Source` for reload tests,
+			`--load-module` enables `debug.loadmodule` for Jest, and `--seconds`
+			sets the virtual-time budget for async specs. Output is discarded
+			from a temporary directory after the run finishes.
 		]]
 		local recordOutDir = path.join(system.tmpdir(), `flipbook-emulated-tests-{process.pid()}`)
 		if fs.exists(recordOutDir) then

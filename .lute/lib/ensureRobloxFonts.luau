@@ -25,12 +25,13 @@ local function hasLocalStudioFonts(): boolean
 end
 
 --[[
-	Ensures Roblox's built-in font files are available for `r-interface` when no
-	local Roblox Studio install provides them (such as on Linux CI runners).
+	Ensures Roblox's built-in font files are available to the emulated runtime
+	when no local Roblox Studio install provides them (such as on Linux CI
+	runners).
 
 	Returns a directory suitable for `R_INTERFACE_ROBLOX_CONTENT` when fonts
-	were fetched or reused from the temp cache, or `nil` when `r-interface`
-	should use the caller's environment or local Studio installation.
+	were fetched or reused from the temp cache, or `nil` when the emulated
+	runtime should use the caller's environment or local Studio installation.
 ]]
 local function ensureRobloxFonts(): string?
 	local configured = process.env.R_INTERFACE_ROBLOX_CONTENT

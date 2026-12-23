@@ -25,12 +25,12 @@ In Flipbook, `lute run check` is the local check for every change. It runs `chan
 
 The Jest unit tests run in Roblox's cloud. CI runs them on every pull request, so push to a draft PR to get results. Same-repository PRs start them right away, and fork PRs wait for a maintainer to approve the run. Read the `tests` job's log with `gh pr checks` and `gh run view --log-failed`.
 
-`lute run test` runs them from your machine when `ROBLOX_API_KEY` is set in `.env`, which saves a CI round trip while iterating. It builds a dev plugin, packs a test place, and runs Jest through Rocale. `lute run test --emulated` runs the same unit suite offline through `r-interface` with no API key. Useful flags:
+Running `lute run test` executes the suite from your machine when `ROBLOX_API_KEY` is set in `.env`, which saves a CI round trip while iterating. It builds a dev plugin, packs a test place, and runs Jest through Rocale. Running `lute run test --emulated` executes the same unit suite offline in the emulated runtime with no API key. Useful flags:
 
 - `--filter <pattern>` runs only specs whose path matches.
 - `--build-only` and `--run-only` split the build from the cloud run, with `--place` naming the file in between.
-- `--emulated` runs the `*.spec.luau` unit suite in the emulated `r-interface` runtime.
-- `--emulated --journeys` runs `*.journey.luau` modules in the emulated `r-interface` runtime (supports `--filter`).
+- `--emulated` runs the `*.spec.luau` unit suite in the emulated runtime.
+- `--emulated --journeys` runs `*.journey.luau` modules in the emulated runtime (supports `--filter`).
 
 ### Studio journeys
 
