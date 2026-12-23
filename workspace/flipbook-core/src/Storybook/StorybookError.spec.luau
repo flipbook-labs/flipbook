@@ -13,41 +13,25 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
--- Stands in for the plugin, which specs don't have, and records each script
--- it's asked to open.
-local fakePlugin = {
-	openedScripts = {} :: { Instance },
-}
+local openedScripts: { LuaSourceContainer } = {}
 
-function fakePlugin.OpenScript(self: typeof(fakePlugin), scriptToOpen: Instance)
-	table.insert(self.openedScripts, scriptToOpen)
-end
-
--- Required in beforeEach, after Foundation and PluginStore are mocked.
+-- Required in beforeEach, after Foundation and openScriptDocument are mocked.
 local StorybookError: typeof(require("./StorybookError"))
 
 local foundation = createFoundationStub()
-local currentPlugin: typeof(fakePlugin)?
 local container: Folder
 local root: ReactRoblox.RootType
 
 beforeEach(function()
-	fakePlugin.openedScripts = {}
-	currentPlugin = fakePlugin
+	openedScripts = {}
 
 	jest.mock(script.Parent.Parent.Parent.Parent.RobloxPackages.Foundation, function()
 		return foundation.components
 	end)
-	jest.mock(script.Parent.Parent.Plugin.PluginStore, function()
-		return {
-			get = function()
-				return {
-					getPlugin = function()
-						return currentPlugin
-					end,
-				}
-			end,
-		}
+	jest.mock(script.Parent.openScriptDocument, function()
+		return function(scriptToOpen: LuaSourceContainer)
+			table.insert(openedScripts, scriptToOpen)
+		end
 	end)
 
 	StorybookError = require("./StorybookError")
@@ -124,21 +108,12 @@ test("opens the failed storybook's module in the Script Editor", function()
 		openButton.onActivated()
 	end)
 
-	expect(fakePlugin.openedScripts).toEqual({ storybookModule })
+	expect(openedScripts).toEqual({ storybookModule })
 end)
 
 test("offers no way to open the script when disabled", function()
 	local storybookModule, problem = createBrokenStorybook()
 	renderStorybookError(storybookModule, problem, false)
-
-	expect(hasMountedText("Failed to load Broken")).toBe(true)
-	expect(findButton("Open in Script Editor")).toBeNil()
-end)
-
-test("offers no way to open the script without a plugin", function()
-	currentPlugin = nil
-	local storybookModule, problem = createBrokenStorybook()
-	renderStorybookError(storybookModule, problem)
 
 	expect(hasMountedText("Failed to load Broken")).toBe(true)
 	expect(findButton("Open in Script Editor")).toBeNil()

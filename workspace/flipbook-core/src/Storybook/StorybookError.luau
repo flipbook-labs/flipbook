@@ -1,13 +1,11 @@
 local React = require("@pkg/React")
-local ReactCharm = require("@pkg/ReactCharm")
 local Storyteller = require("@pkg/Storyteller")
 
-local PluginStore = require("@root/Plugin/PluginStore")
 local StoryError = require("@root/Storybook/StoryError")
+local openScriptDocument = require("@root/Storybook/openScriptDocument")
 
 local e = React.createElement
 local useCallback = React.useCallback
-local useSignalState = ReactCharm.useSignalState
 
 type UnavailableStorybook = Storyteller.UnavailableStorybook
 
@@ -18,15 +16,11 @@ export type Props = {
 }
 
 local function StorybookError(props: Props)
-	local pluginStore = useSignalState(PluginStore.get)
-	local plugin = useSignalState(pluginStore.getPlugin)
 	local storybookSource = props.unavailableStorybook.storybook.source
 
 	local onOpenScript = useCallback(function()
-		if plugin then
-			plugin:OpenScript(storybookSource)
-		end
-	end, { plugin, storybookSource } :: { unknown })
+		openScriptDocument(storybookSource)
+	end, { storybookSource } :: { unknown })
 
 	return e(StoryError, {
 		LayoutOrder = props.layoutOrder,
@@ -34,7 +28,7 @@ local function StorybookError(props: Props)
 		errorMessage = props.unavailableStorybook.problem,
 		storyModule = storybookSource,
 		sourceTitle = "Storybook Source",
-		onOpenScript = if props.canOpenScript ~= false and plugin then onOpenScript else nil,
+		onOpenScript = if props.canOpenScript ~= false then onOpenScript else nil,
 	})
 end
 

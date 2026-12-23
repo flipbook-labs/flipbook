@@ -19,9 +19,9 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-local openedScripts: { Instance } = {}
+local openedScripts: { LuaSourceContainer } = {}
 
--- Required in beforeEach, after Foundation and PluginStore are mocked.
+-- Required in beforeEach, after Foundation and openScriptDocument are mocked.
 local Screen: typeof(require("./Screen"))
 
 local foundation = createFoundationStub()
@@ -31,24 +31,13 @@ local root: ReactRoblox.RootType
 beforeEach(function()
 	openedScripts = {}
 
-	local fakePlugin = MockPlugin.new()
-	fakePlugin.OpenScript = function(_self, scriptToOpen: LuaSourceContainer)
-		table.insert(openedScripts, scriptToOpen)
-	end
-
 	jest.mock(script.Parent.Parent.Parent.Parent.RobloxPackages.Foundation, function()
 		return foundation.components
 	end)
-	jest.mock(script.Parent.Parent.Plugin.PluginStore, function()
-		return {
-			get = function()
-				return {
-					getPlugin = function()
-						return fakePlugin
-					end,
-				}
-			end,
-		}
+	jest.mock(script.Parent.Parent.Storybook.openScriptDocument, function()
+		return function(scriptToOpen: LuaSourceContainer)
+			table.insert(openedScripts, scriptToOpen)
+		end
 	end)
 
 	Screen = require("./Screen")

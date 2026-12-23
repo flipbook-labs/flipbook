@@ -9,7 +9,7 @@ local StorySelectionKind = require("@root/Storybook/StorySelectionKind")
 local createLoadedStorybook = require("@root/Storybook/createLoadedStorybook")
 local createStoryControlsStore = require("@root/StoryControls/createStoryControlsStore")
 local logger = require("@root/logger")
-local tryGetService = require("@root/Permissions/tryGetService")
+local openScriptDocument = require("@root/Storybook/openScriptDocument")
 local types = require("@root/Storybook/types")
 
 type AppMode = AppMode.AppMode
@@ -130,7 +130,7 @@ local function createStoryStore(options: Options): StoryStore
 		end)
 	end
 
-	local function openScriptDocument(storyModule: ModuleScript)
+	local function openStoryScript(storyModule: ModuleScript)
 		if options.openScriptDocument then
 			local didOpen, problem = options.openScriptDocument(storyModule)
 			if not didOpen then
@@ -139,18 +139,7 @@ local function createStoryStore(options: Options): StoryStore
 			return
 		end
 
-		local scriptEditorService = tryGetService("ScriptEditorService")
-		if scriptEditorService and scriptEditorService:IsA("ScriptEditorService") then
-			task.spawn(function()
-				local ok, didOpen, problem =
-					pcall(scriptEditorService.OpenScriptDocumentAsync, scriptEditorService, storyModule)
-				if not ok then
-					logger:Warn(`Failed to open {storyModule:GetFullName()}: {didOpen}`)
-				elseif not didOpen then
-					logger:Warn(`Failed to open {storyModule:GetFullName()}: {problem}`)
-				end
-			end)
-		end
+		openScriptDocument(storyModule)
 	end
 
 	local function viewCode()
@@ -160,7 +149,7 @@ local function createStoryStore(options: Options): StoryStore
 		end
 
 		pcall(Selection.Set, Selection, { selectedStory.storyModule })
-		openScriptDocument(selectedStory.storyModule)
+		openStoryScript(selectedStory.storyModule)
 	end
 
 	local function viewExplorer()
