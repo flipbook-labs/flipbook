@@ -1,11 +1,9 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 local Storyteller = require("@pkg/Storyteller")
 
-local AppMode = require("@root/Enums/AppMode")
-local BuildChannel = require("@root/Enums/BuildChannel")
-local BuildTarget = require("@root/Enums/BuildTarget")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local PanelTypes = require("@root/Panels/types")
 local ResizablePanel = require("@root/Panels/ResizablePanel")
@@ -19,6 +17,9 @@ local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
 local useAgentRegistration = require("@root/Agent/useAgentRegistration")
 local useTopbarInset = require("@root/Embedding/useTopbarInset")
 
+local AppMode = FlipbookRuntime.AppMode
+local BuildChannel = FlipbookRuntime.BuildChannel
+local BuildTarget = FlipbookRuntime.BuildTarget
 local useEffect = React.useEffect
 local useSignalState = ReactCharm.useSignalState
 
@@ -28,8 +29,15 @@ local function FlipbookApp()
 	local userSettings = useSignalState(userSettingsStore.getStorage)
 	local storybooks = Storyteller.useStorybooks()
 
+	local buildInfo = FlipbookRuntime.getBuildInfo()
 	local appRef = React.useRef<<GuiObject?>>(nil)
 	local topbarInset = useTopbarInset(appRef)
+	local isSidebarCollapsed, setIsSidebarCollapsed = React.useState(false)
+	local onToggleSidebar = React.useCallback(function()
+		setIsSidebarCollapsed(function(prev)
+			return not prev
+		end)
+	end, {})
 
 	-- The embedded app extends into the Roblox topbar, so it lays out around
 	-- the core buttons drawn on top of it.
@@ -67,6 +75,18 @@ local function FlipbookApp()
 			dragHandles = { PanelTypes.DragHandle.Right },
 			minSize = Vector2.new(constants.SIDEBAR_MIN_WIDTH, 0),
 			maxSize = Vector2.new(constants.SIDEBAR_MAX_WIDTH, math.huge),
+			minRemainingSize = Vector2.new(constants.SIDEBAR_MIN_REMAINING_WIDTH, 0),
+			collapsible = true,
+			isCollapsed = isSidebarCollapsed,
+			collapsedSize = Vector2.zero,
+			onCollapsedChange = setIsSidebarCollapsed,
+			onResizeEnd = function(newSize: Vector2)
+				userSettingsStore.setStorage(function(prev)
+					local nextStorage = table.clone(prev)
+					nextStorage.sidebarWidth = newSize.X
+					return nextStorage
+				end)
+			end,
 		}, {
 			Sidebar = React.createElement(Sidebar, {
 				topbarInset = occludingTopbarInset,
@@ -78,10 +98,12 @@ local function FlipbookApp()
 			LayoutOrder = nextLayoutOrder(),
 		}, {
 			Topbar = React.createElement(Topbar, {
-				showDevBadge = _G.BUILD_CHANNEL == BuildChannel.Development,
-				showBetaBadge = _G.BUILD_CHANNEL == BuildChannel.Beta,
-				showInternalBadge = _G.BUILD_TARGET == BuildTarget.Rotriever,
+				showDevBadge = buildInfo.channel == BuildChannel.Development,
+				showBetaBadge = buildInfo.channel == BuildChannel.Beta,
+				showInternalBadge = buildInfo.target == BuildTarget.Rotriever,
 				topbarInset = occludingTopbarInset,
+				isSidebarCollapsed = isSidebarCollapsed,
+				onToggleSidebar = onToggleSidebar,
 				LayoutOrder = nextLayoutOrder(),
 			}),
 

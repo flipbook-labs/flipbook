@@ -1,7 +1,7 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
-local CommonTypes = require("@root/Common/types")
 local types = require("@root/Storybook/types")
 local useColorMode = require("@root/Common/useColorMode")
 local useThemeName = require("@root/Common/useThemeName")
@@ -10,7 +10,7 @@ local useMemo = React.useMemo
 
 type ColorMode = useColorMode.ColorMode
 type ExtraStoryProps = types.ExtraStoryProps
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 type ThemeName = Foundation.ThemeName
 
 export type Options = {

@@ -50,11 +50,16 @@ flipbook/
 ├── .claude/skills/         # Flipbook agent skills (see Skills below)
 ├── src/                    # Thin plugin entry point (Studio bootstrap only)
 ├── workspace/              # Real application code, organized as workspace members:
-│   ├── flipbook-core/      # Main library — React app, story browser, telemetry, settings
+│   ├── flipbook-core/      # Main application: React UI, story browser, navigation, settings views
 │   ├── flipbook-agents/    # AgentGateway actions, controller lifecycle, and protocol types
+│   ├── flipbook-http/      # HTTP transport, feedback, and telemetry transport wiring
+│   ├── flipbook-runtime/   # Host bootstraps, Pluginlike, build metadata, launch data, runtime cloning
+│   ├── flipbook-storage/   # Plugin settings persistence, DataModel path helpers, and safe service lookup
+│   ├── flipbook-storyteller/ # Storyteller adapters: controls store, root watching, control and error parsing
+│   ├── flipbook-telemetry/ # Consent-gated telemetry client and event protocol types
 │   ├── flipbook-next/      # Experimental next-gen package
-│   ├── flipbook-journeys/  # Studio specs that drive the whole app with real input
-│   ├── test-runner/        # Runs Jest.runCLI against flipbook-core tests
+│   ├── flipbook-journeys/  # Story Journeys runner, playback controller, virtual cursor, and .journey specs
+│   ├── test-runner/        # Runs Jest.runCLI against workspace unit tests
 │   ├── example/            # Dogfood stories/components
 │   ├── code-samples/       # Sample stories for Roact, Fusion, React+Storyteller
 │   └── template/           # Scaffold for new workspace members
@@ -124,7 +129,7 @@ lute run lint
 lute run analyze
 lute run test
 
-# Run the .studio.spec modules in a local Roblox Studio, with real input
+# Run the .journey modules in a local Roblox Studio, with real input
 lute run test --studio
 
 # Build every channel and target, and report how big each one is
@@ -144,7 +149,7 @@ Use `--clean` after dependency changes or when build output appears stale. `--ch
 - **Luau formatter:** StyLua with `sort_requires = true`. Run `stylua <file>` or `lute run lint` will check.
 - **Luau linter:** `lute lint` with the CodeQuality rules, run by `lute run lint`. `global_usage` is off in `.config.luau`.
 - **Markdown, YAML, JSON, and docs-site formatter:** Prettier, with one config at the repo root (`.prettierrc.json`, `.prettierignore`). Run `lute run check-docs` to check every file; run `npm --prefix docs/site run format` to auto-fix.
-- **Test files:** `*.spec.luau` colocated with source files. Jest config uses `testMatch = { "**/*.spec" }`. Specs that need real input end in `.studio.spec.luau`; the cloud run skips them and `lute run test --studio` runs them.
+- **Test files:** `*.spec.luau` colocated with source files. Jest config uses `testMatch = { "**/*.spec" }`. Studio journey tests that need real input end in `.journey.luau`; the cloud run skips them and `lute run test --studio` runs them.
 - **Imports:** In source, use Luau-style path aliases (`@pkg/Charm`, `@workspace/flipbook-core/src`, etc.); the build converts these to Roblox `require()` calls.
 
 ### Comments explain the present, not the history
