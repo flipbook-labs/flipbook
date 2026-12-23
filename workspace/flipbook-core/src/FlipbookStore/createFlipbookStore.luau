@@ -1,19 +1,18 @@
+local FlipbookHttp = require("@workspace/flipbook-http/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Storyteller = require("@pkg/Storyteller")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
-local AppMode = require("@root/Enums/AppMode")
-local CommonTypes = require("@root/Common/types")
-local EmbeddingTypes = require("@root/Embedding/types")
 local createNavigationStore = require("@root/Navigation/createNavigationStore")
 local createStoryStore = require("@root/Storybook/createStoryStore")
-local createTelemetry = require("@root/Telemetry/createTelemetry")
+local logCallbacks = require("@root/Common/logCallbacks")
 local navigationEnums = require("@root/Navigation/enums")
 
-type AppMode = AppMode.AppMode
-type LaunchData = EmbeddingTypes.LaunchData
+type AppMode = FlipbookRuntime.AppMode
+type LaunchData = FlipbookRuntime.LaunchData
 type LoadedStorybook = Storyteller.LoadedStorybook
 type NavigationStore = createNavigationStore.NavigationStore
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 type StoryStore = createStoryStore.StoryStore
 type TelemetryClient = Telemetry.TelemetryClient
 type UnavailableStorybook = Storyteller.UnavailableStorybook
@@ -35,7 +34,10 @@ export type FlipbookStore = {
 }
 
 local function createFlipbookStore(options: Options): FlipbookStore
-	local telemetry = options.telemetry or createTelemetry(options.mode, options.plugin)
+	local telemetry = options.telemetry
+		or FlipbookHttp.createTelemetry(options.mode, options.plugin, {
+			log = logCallbacks,
+		})
 	local navigation = createNavigationStore(telemetry)
 	local story = createStoryStore({
 		mode = options.mode,

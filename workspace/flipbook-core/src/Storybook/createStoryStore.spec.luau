@@ -1,10 +1,13 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local JestGlobals = require("@pkg/JestGlobals")
 
-local AppMode = require("@root/Enums/AppMode")
 local StorySelectionKind = require("@root/Storybook/StorySelectionKind")
-local createLoadedStorybook = require("@root/Storybook/createLoadedStorybook")
-local createStoryControlsStore = require("@root/StoryControls/createStoryControlsStore")
 local createStoryStore = require("./createStoryStore")
+
+local AppMode = FlipbookRuntime.AppMode
+local createLoadedStorybook = FlipbookStoryteller.createLoadedStorybook
+local createStoryControlsStore = FlipbookStoryteller.createStoryControlsStore
 
 local describe = JestGlobals.describe
 local expect = JestGlobals.expect

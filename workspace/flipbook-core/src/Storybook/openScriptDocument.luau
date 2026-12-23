@@ -1,5 +1,8 @@
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
+
 local logger = require("@root/logger")
-local tryGetService = require("@root/Permissions/tryGetService")
+
+local tryGetService = FlipbookStorage.tryGetService
 
 local function openScriptDocument(scriptToOpen: LuaSourceContainer)
 	local scriptEditorService = tryGetService("ScriptEditorService")
