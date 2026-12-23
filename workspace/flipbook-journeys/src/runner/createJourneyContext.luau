@@ -96,14 +96,6 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 		end
 	end
 
-	local function getInputOptions()
-		return {
-			speed = controller.getSpeed(),
-			isFastForward = controller.isFastForwarding(activeStepIndex),
-			isCancelled = controller.isCancelled,
-		}
-	end
-
 	local function runFrameWrapped(callback: () -> ())
 		if options.wrapFrame then
 			options.wrapFrame(callback)
@@ -283,7 +275,11 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 			local guiTarget = resolveTarget(target)
 			runFrameWrapped(function()
 				scrollIntoView(guiTarget)
-				clickAsync(options.widget, guiTarget, getInputOptions())
+				clickAsync(options.widget, guiTarget, {
+					speed = controller.getSpeed(),
+					isFastForward = controller.isFastForwarding(activeStepIndex),
+					isCancelled = controller.isCancelled,
+				})
 			end)
 			checkCancelled()
 			if settleAfterInput then
@@ -296,13 +292,12 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 		local label = if typeof(target) == "string" then `Drag {target}` else `Drag {target.Name}`
 		runTrackedVoidStep("drag", label, function()
 			local guiTarget = resolveTarget(target)
-			local inputOpts = getInputOptions()
 			runFrameWrapped(function()
 				dragAsync(options.widget, guiTarget, delta, {
 					duration = duration,
-					speed = inputOpts.speed,
-					isFastForward = inputOpts.isFastForward,
-					isCancelled = inputOpts.isCancelled,
+					speed = controller.getSpeed(),
+					isFastForward = controller.isFastForwarding(activeStepIndex),
+					isCancelled = controller.isCancelled,
 				})
 			end)
 			checkCancelled()
@@ -321,7 +316,11 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 			end
 			runFrameWrapped(function()
 				scrollIntoView(guiTarget)
-				typeAsync(options.widget, guiTarget, text, getInputOptions())
+				typeAsync(options.widget, guiTarget, text, {
+					speed = controller.getSpeed(),
+					isFastForward = controller.isFastForwarding(activeStepIndex),
+					isCancelled = controller.isCancelled,
+				})
 			end)
 			checkCancelled()
 			if settleAfterInput then
@@ -333,7 +332,11 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 	local function press(keyCode: Enum.KeyCode)
 		runTrackedVoidStep("press", `Press {keyCode.Name}`, function()
 			runFrameWrapped(function()
-				pressKeyAsync(options.widget, keyCode, getInputOptions())
+				pressKeyAsync(options.widget, keyCode, {
+					speed = controller.getSpeed(),
+					isFastForward = controller.isFastForwarding(activeStepIndex),
+					isCancelled = controller.isCancelled,
+				})
 			end)
 			checkCancelled()
 		end)
@@ -347,7 +350,11 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 			end)
 			runFrameWrapped(function()
 				scrollIntoView(target)
-				clickAsync(options.widget, target, getInputOptions())
+				clickAsync(options.widget, target, {
+					speed = controller.getSpeed(),
+					isFastForward = controller.isFastForwarding(activeStepIndex),
+					isCancelled = controller.isCancelled,
+				})
 			end)
 			checkCancelled()
 			if settleAfterInput then
@@ -363,7 +370,11 @@ local function createJourneyContext(options: JourneyContextOptions): CreatedJour
 			end) :: TextBox
 			runFrameWrapped(function()
 				scrollIntoView(target)
-				typeAsync(options.widget, target, text, getInputOptions())
+				typeAsync(options.widget, target, text, {
+					speed = controller.getSpeed(),
+					isFastForward = controller.isFastForwarding(activeStepIndex),
+					isCancelled = controller.isCancelled,
+				})
 			end)
 			checkCancelled()
 			if settleAfterInput then
