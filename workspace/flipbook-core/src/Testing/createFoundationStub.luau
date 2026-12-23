@@ -51,8 +51,34 @@ local function createFoundationStub(): FoundationStub
 		end
 	end
 
+	local function makeEnumProxy()
+		return setmetatable({}, {
+			__index = function(_self, name: string)
+				return name
+			end,
+		})
+	end
+
+	local stubTokens = {
+		Color = {
+			ActionAlert = {
+				Foreground = { Color3 = Color3.new(1, 0, 0), Transparency = 0 },
+			},
+			Content = {
+				Default = { Color3 = Color3.new(1, 1, 1), Transparency = 0 },
+				Muted = { Color3 = Color3.new(0.7, 0.7, 0.7), Transparency = 0 },
+			},
+		},
+		Typography = {
+			BodySmall = { FontSize = 12, Font = Enum.Font.BuilderSans },
+			BodyMedium = { FontSize = 14, Font = Enum.Font.BuilderSans },
+		},
+	}
+
 	return {
 		components = {
+			Alert = createComponent("Alert"),
+			Button = createComponent("Button"),
 			Checkbox = createComponent("Checkbox"),
 			Dialog = {
 				Actions = createComponent("Dialog.Actions"),
@@ -61,17 +87,37 @@ local function createFoundationStub(): FoundationStub
 				Text = createComponent("Dialog.Text"),
 				Title = createComponent("Dialog.Title"),
 			},
+			Divider = createComponent("Divider"),
 			Enums = {
+				AlertSeverity = makeEnumProxy(),
+				AlertVariant = makeEnumProxy(),
 				ButtonVariant = {
 					Emphasis = "Emphasis",
+					Utility = "Utility",
 				},
+				IconName = makeEnumProxy(),
+				IconSize = makeEnumProxy(),
+				InputSize = makeEnumProxy(),
 				-- Flipbook's default settings read names from this enum when they
 				-- load. Each value in Foundation's enum is its own name.
-				ThemeName = setmetatable({}, {
-					__index = function(_self, themeName: string)
-						return themeName
-					end,
-				}),
+				ThemeName = makeEnumProxy(),
+			},
+			FoundationProvider = createComponent("FoundationProvider"),
+			Hooks = {
+				useOverlay = function()
+					return nil
+				end,
+				useTokens = function()
+					return stubTokens
+				end,
+			},
+			Icon = createComponent("Icon"),
+			ScrollView = createComponent("ScrollView"),
+			Text = createComponent("Text"),
+			Utility = {
+				withCommonProps = function(_props: Props, base: Props)
+					return base
+				end,
 			},
 			View = createComponent("View"),
 		},
