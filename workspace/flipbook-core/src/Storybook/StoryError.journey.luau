@@ -1,6 +1,5 @@
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
-local ReactRoblox = require("@pkg/ReactRoblox")
 local Storyteller = require("@pkg/Storyteller")
 
 local AppMode = require("@root/Enums/AppMode")
@@ -18,7 +17,6 @@ type AppMode = AppMode.AppMode
 type LoadedStory = Storyteller.LoadedStory<unknown>
 type UITestHost = createUITestHost.UITestHost
 
-local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
@@ -42,10 +40,8 @@ end)
 local function waitUntil(predicate: () -> boolean)
 	local elapsed = 0
 	while not predicate() and elapsed < 3 do
-		act(function()
-			task.wait(0.1)
-		end)
-		elapsed += 0.1
+		task.wait(0.05)
+		elapsed += 0.05
 	end
 end
 
@@ -67,20 +63,18 @@ test("shows the failing module, wrapped error, source preview, and opens the scr
 
 	local openCount = 0
 
-	act(function()
-		host.root:render(e(ContextProviders, {
-			plugin = MockPlugin.new(),
-			overlayGui = host.screenGui,
-		}, {
-			StoryError = e(StoryError, {
-				storyModule = storyModule,
-				errorMessage = 'Invalid controls schema: control "count" (Number): default value "-10" must be a number within the range [0, 100]',
-				onOpenScript = function()
-					openCount += 1
-				end,
-			}),
-		}))
-	end)
+	host.render(e(ContextProviders, {
+		plugin = MockPlugin.new(),
+		overlayGui = host.screenGui,
+	}, {
+		StoryError = e(StoryError, {
+			storyModule = storyModule,
+			errorMessage = 'Invalid controls schema: control "count" (Number): default value "-10" must be a number within the range [0, 100]',
+			onOpenScript = function()
+				openCount += 1
+			end,
+		}),
+	}))
 
 	expect(host.hasText("Failed to load OutOfRange.story")).toBe(true)
 	expect(host.hasText(storyModule:GetFullName())).toBe(true)
@@ -113,17 +107,15 @@ test("strips internal location prefixes from the summary and collapses stack tra
 		"PluginDebugService.user_Flipbook.rbxm.Flipbook.Packages.ModuleLoader:113",
 	}, "\n")
 
-	act(function()
-		host.root:render(e(ContextProviders, {
-			plugin = MockPlugin.new(),
-			overlayGui = host.screenGui,
-		}, {
-			StoryError = e(StoryError, {
-				storyModule = storyModule,
-				errorMessage = errorWithStack,
-			}),
-		}))
-	end)
+	host.render(e(ContextProviders, {
+		plugin = MockPlugin.new(),
+		overlayGui = host.screenGui,
+	}, {
+		StoryError = e(StoryError, {
+			storyModule = storyModule,
+			errorMessage = errorWithStack,
+		}),
+	}))
 
 	expect(host.hasText('Invalid Slider control: default value "-5"')).toBe(true)
 	expect(host.hasText("ModuleLoader:113")).toBe(false)
@@ -144,24 +136,20 @@ test("refreshes the source preview when module Source changes with the same erro
 
 	local errorMessage = 'Invalid controls schema: control "count" (Number): bad default'
 
-	act(function()
-		host.root:render(e(ContextProviders, {
-			plugin = MockPlugin.new(),
-			overlayGui = host.screenGui,
-		}, {
-			StoryError = e(StoryError, {
-				storyModule = storyModule,
-				errorMessage = errorMessage,
-			}),
-		}))
-	end)
+	host.render(e(ContextProviders, {
+		plugin = MockPlugin.new(),
+		overlayGui = host.screenGui,
+	}, {
+		StoryError = e(StoryError, {
+			storyModule = storyModule,
+			errorMessage = errorMessage,
+		}),
+	}))
 
 	expect(host.hasText("BeforeEdit")).toBe(true)
 
-	act(function()
-		storyModule.Source = 'return { name = "AfterEdit" }'
-		task.wait()
-	end)
+	storyModule.Source = 'return { name = "AfterEdit" }'
+	host.settle()
 
 	expect(host.hasText("AfterEdit")).toBe(true)
 end)
@@ -193,20 +181,18 @@ test("StoryPreview shows a working script button in plugin mode and hides it in 
 			viewCodeCalls += 1
 		end
 
-		act(function()
-			host.root:render(e(ContextProviders, {
-				plugin = plugin,
-				overlayGui = host.screenGui,
-				mode = mode,
-				store = store,
-			}, {
-				Controls = e(StoryControlsContext.StoryControlsProvider, {}, {
-					StoryPreview = e(StoryPreview, {
-						story = failingStory,
-					}),
+		host.render(e(ContextProviders, {
+			plugin = plugin,
+			overlayGui = host.screenGui,
+			mode = mode,
+			store = store,
+		}, {
+			Controls = e(StoryControlsContext.StoryControlsProvider, {}, {
+				StoryPreview = e(StoryPreview, {
+					story = failingStory,
 				}),
-			}))
-		end)
+			}),
+		}))
 
 		return function()
 			return viewCodeCalls
@@ -244,16 +230,14 @@ test("StoryView shows a working script button in plugin mode and hides it in emb
 		end
 		store.story.openStory(brokenModule, createLoadedStorybook())
 
-		act(function()
-			host.root:render(e(ContextProviders, {
-				plugin = plugin,
-				overlayGui = host.screenGui,
-				mode = mode,
-				store = store,
-			}, {
-				StoryView = e(StoryView),
-			}))
-		end)
+		host.render(e(ContextProviders, {
+			plugin = plugin,
+			overlayGui = host.screenGui,
+			mode = mode,
+			store = store,
+		}, {
+			StoryView = e(StoryView),
+		}))
 
 		waitUntil(function()
 			return host.hasText("Failed to load BrokenView.story")

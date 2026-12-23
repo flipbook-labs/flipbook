@@ -1,10 +1,8 @@
 local JestGlobals = require("@pkg/JestGlobals")
-local ReactRoblox = require("@pkg/ReactRoblox")
 
 local CommonTypes = require("@root/Common/types")
 local createUITestHost = require("@root/Testing/createUITestHost")
 
-local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
@@ -78,9 +76,8 @@ test("shows a way to reload when an error escapes the app, and reloads it", func
 		trackLifecycleTelemetry = false,
 	})
 
-	act(function()
-		app.mount()
-	end)
+	app.mount()
+	host.settle()
 
 	expect(host.container:FindFirstChild("App", true)).toBeUndefined()
 	expect(host.hasText("Flipbook ran into a problem")).toBe(true)
@@ -95,7 +92,6 @@ test("shows a way to reload when an error escapes the app, and reloads it", func
 	expect(host.container:FindFirstChild("App", true)).toBeDefined()
 	expect(host.hasText("Flipbook ran into a problem")).toBe(false)
 
-	act(function()
-		app.destroy()
-	end)
+	app.destroy()
+	host.settle(1)
 end)

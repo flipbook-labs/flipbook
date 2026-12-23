@@ -2,5 +2,5 @@ return {
 	bump = "patch",
 	category = "Internal",
 	kind = "tooling",
-	summary = "Migrate component specs from Foundation stubs to real Foundation UI clicked through r-interface.",
+	summary = "Migrate component specs from Foundation stubs to `.journey.luau` modules run through `r-interface` (`lute run test --emulated --journeys`).",
 }

@@ -14,8 +14,8 @@ local LAYOUT_TIMEOUT = 2
 	exists in `PluginGuiService` (as created by `createTestGateway` during
 	`lute run test --studio`), this returns it. Otherwise it creates or reuses a
 	`ScreenGui` of the same name under `Players.LocalPlayer.PlayerGui` (used by
-	`lute run test --local`), and errors if neither a plugin widget nor a local
-	player is available.
+	`lute run test --emulated --journeys`), and errors if neither a plugin widget nor a
+	local player is available.
 ]]
 local function getTestWidget(): LayerCollector
 	local existing = PluginGuiService:FindFirstChild(constants.TEST_WIDGET_NAME)
@@ -27,7 +27,7 @@ local function getTestWidget(): LayerCollector
 		local localPlayer = Players.LocalPlayer
 		if not localPlayer then
 			error(
-				`no {constants.TEST_WIDGET_NAME} widget. Run interactive specs with \`lute run test --local\` or \`--studio\``
+				`no {constants.TEST_WIDGET_NAME} widget. Run journeys with \`lute run test --emulated --journeys\` or \`--studio\``
 			)
 		end
 

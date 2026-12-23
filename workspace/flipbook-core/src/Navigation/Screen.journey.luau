@@ -1,6 +1,5 @@
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
-local ReactRoblox = require("@pkg/ReactRoblox")
 
 local AppMode = require("@root/Enums/AppMode")
 local ContextProviders = require("@root/Common/ContextProviders")
@@ -11,7 +10,6 @@ local createUITestHost = require("@root/Testing/createUITestHost")
 type AppMode = AppMode.AppMode
 type UITestHost = createUITestHost.UITestHost
 
-local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
@@ -77,16 +75,14 @@ local function renderUnavailableStorybook(mode: AppMode): ModuleScript
 		},
 	})
 
-	act(function()
-		host.root:render(React.createElement(ContextProviders, {
-			plugin = fakePlugin,
-			overlayGui = host.screenGui,
-			mode = mode,
-			store = store,
-		}, {
-			Screen = React.createElement(Screen),
-		}))
-	end)
+	host.render(React.createElement(ContextProviders, {
+		plugin = fakePlugin,
+		overlayGui = host.screenGui,
+		mode = mode,
+		store = store,
+	}, {
+		Screen = React.createElement(Screen),
+	}))
 
 	return storybookModule
 end

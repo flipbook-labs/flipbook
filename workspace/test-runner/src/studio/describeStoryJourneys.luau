@@ -29,8 +29,10 @@ local function describeStoryJourneys(suiteName: string, story: unknown)
 		for _, journeyName in names do
 			test(journeyName, function()
 				local widget = getTestWidget()
-				local widgetTitle = widget.Title
-				widget.Title = `{widgetTitle}: {suiteName} › {journeyName}`
+				local widgetTitle = if widget:IsA("DockWidgetPluginGui") then widget.Title else nil
+				if widget:IsA("DockWidgetPluginGui") and widgetTitle then
+					widget.Title = `{widgetTitle}: {suiteName} › {journeyName}`
+				end
 
 				local ok, resultOrErr = pcall(function()
 					return FlipbookJourneys.runStoryJourney(story, journeyName, {
@@ -39,7 +41,9 @@ local function describeStoryJourneys(suiteName: string, story: unknown)
 					})
 				end)
 
-				widget.Title = widgetTitle
+				if widget:IsA("DockWidgetPluginGui") and widgetTitle then
+					widget.Title = widgetTitle
+				end
 
 				if not ok then
 					error(resultOrErr, 0)

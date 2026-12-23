@@ -1,6 +1,5 @@
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
-local ReactRoblox = require("@pkg/ReactRoblox")
 
 local ContextProviders = require("@root/Common/ContextProviders")
 local MockPlugin = require("@root/Testing/MockPlugin")
@@ -8,7 +7,6 @@ local createUITestHost = require("@root/Testing/createUITestHost")
 
 type UITestHost = createUITestHost.UITestHost
 
-local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
@@ -75,24 +73,22 @@ local function createBrokenStorybook(): (ModuleScript, string)
 end
 
 local function renderStorybookError(storybookModule: ModuleScript, problem: string, canOpenScript: boolean?)
-	act(function()
-		host.root:render(React.createElement(ContextProviders, {
-			plugin = MockPlugin.new(),
-			overlayGui = host.screenGui,
-		}, {
-			StorybookError = React.createElement(StorybookError, {
-				unavailableStorybook = {
-					problem = problem,
-					storybook = {
-						name = "Broken",
-						storyRoots = {},
-						source = storybookModule,
-					},
+	host.render(React.createElement(ContextProviders, {
+		plugin = MockPlugin.new(),
+		overlayGui = host.screenGui,
+	}, {
+		StorybookError = React.createElement(StorybookError, {
+			unavailableStorybook = {
+				problem = problem,
+				storybook = {
+					name = "Broken",
+					storyRoots = {},
+					source = storybookModule,
 				},
-				canOpenScript = canOpenScript,
-			}),
-		}))
-	end)
+			},
+			canOpenScript = canOpenScript,
+		}),
+	}))
 end
 
 test("opens the failed storybook's module in the Script Editor", function()

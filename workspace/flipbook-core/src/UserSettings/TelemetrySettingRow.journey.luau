@@ -1,6 +1,5 @@
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
-local ReactRoblox = require("@pkg/ReactRoblox")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
 local AppMode = require("@root/Enums/AppMode")
@@ -8,7 +7,6 @@ local CommonTypes = require("@root/Common/types")
 local createUITestHost = require("@root/Testing/createUITestHost")
 
 local ConsentState = Telemetry.ConsentState
-local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
@@ -78,16 +76,14 @@ local function renderRow(mode: AppMode?)
 		plugin = plugin,
 	})
 
-	act(function()
-		host.root:render(React.createElement(ContextProviders, {
-			plugin = plugin,
-			overlayGui = host.screenGui,
-			mode = appMode,
-			store = store,
-		}, {
-			Row = React.createElement(TelemetrySettingRow),
-		}))
-	end)
+	host.render(React.createElement(ContextProviders, {
+		plugin = plugin,
+		overlayGui = host.screenGui,
+		mode = appMode,
+		store = store,
+	}, {
+		Row = React.createElement(TelemetrySettingRow),
+	}))
 
 	return store.telemetry
 end

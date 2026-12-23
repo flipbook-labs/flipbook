@@ -184,7 +184,7 @@ jobs:
       - name: Test the build scripts
         run: lute test .lute
 
-  local-tests:
+  emulated-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: tools
@@ -199,8 +199,16 @@ jobs:
       - name: Create .env
         run: cp .env.template .env
 
-      - name: Run Jest suite through r-interface
-        run: lute run test --local
+      - name: Run unit specs through r-interface
+        run: lute run test --emulated
+
+      # Full-app journeys under workspace/flipbook-journeys are excluded until
+      # r-interface fixes TreeNode.Title collapsing to zero width in the sidebar.
+      - name: Run component journeys through r-interface
+        run: lute run test --emulated --journeys --filter "flipbook-core"
+
+      - name: Run example story journeys through r-interface
+        run: lute run test --emulated --journeys --filter "JourneyDemo"
 
   # Builds everything Flipbook publishes or deploys and reports how big each
   # one is. A pull request from this repository gets the report as a comment,
