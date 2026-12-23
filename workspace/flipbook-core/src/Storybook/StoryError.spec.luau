@@ -213,7 +213,7 @@ test("StoryPreview shows a working script button in plugin mode and hides it in 
 		end,
 		source = storyModule,
 		storybook = createLoadedStorybook(),
-	} :: LoadedStory
+	}
 
 	local function renderForMode(mode: AppMode): () -> number
 		local viewCodeCalls = 0
