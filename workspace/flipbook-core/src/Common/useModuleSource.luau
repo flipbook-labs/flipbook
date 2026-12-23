@@ -26,12 +26,10 @@ local function useModuleSource(module: ModuleScript?): string?
 			return
 		end
 
-		local conn = module.Changed:Connect(function(property)
-			if property == "Source" then
-				setSourceVersion(function(version)
-					return version + 1
-				end)
-			end
+		local conn = module:GetPropertyChangedSignal("Source"):Connect(function()
+			setSourceVersion(function(version)
+				return version + 1
+			end)
 		end)
 
 		return function()
