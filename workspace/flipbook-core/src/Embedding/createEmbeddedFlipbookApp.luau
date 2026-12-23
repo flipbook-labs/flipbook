@@ -1,34 +1,13 @@
-local AppMode = require("@root/Enums/AppMode")
-local FlipbookAgents = require("@workspace/flipbook-agents/src")
-local createFlipbookApp = require("@root/createFlipbookApp")
-local types = require("@root/Embedding/types")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 
-type LaunchData = types.LaunchData
+local createFlipbookApp = require("@root/createFlipbookApp")
+
+type LaunchData = FlipbookRuntime.LaunchData
 
 local function createEmbeddedFlipbookApp(screenGui: ScreenGui, launchData: LaunchData?)
-	assert(screenGui.Parent ~= nil, "embedded ScreenGui must be parented")
-
-	local agentController = FlipbookAgents.createAgentController(screenGui)
-	local app = createFlipbookApp(screenGui, {
-		launchData = launchData,
-		overlayGui = screenGui :: GuiBase2d,
-		mode = AppMode.EmbeddedClient,
-		agentController = agentController,
+	return FlipbookRuntime.createEmbeddedFlipbookApp(screenGui, launchData, {
+		createApp = createFlipbookApp,
 	})
-
-	app.mount()
-	local cleanupAgentGateway = FlipbookAgents.createEmbeddedAgentGateway(agentController, screenGui.Parent :: Instance)
-
-	local function destroy()
-		cleanupAgentGateway()
-		app.destroy()
-	end
-
-	return {
-		mount = app.mount,
-		unmount = app.unmount,
-		destroy = destroy,
-	}
 end
 
 return createEmbeddedFlipbookApp

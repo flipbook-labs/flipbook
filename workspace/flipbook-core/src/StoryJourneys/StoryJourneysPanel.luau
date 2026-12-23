@@ -1,14 +1,13 @@
-local RunService = game:GetService("RunService")
-
 local FlipbookJourneys = require("@workspace/flipbook-journeys/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 local Storyteller = require("@pkg/Storyteller")
 
-local AppMode = require("@root/Enums/AppMode")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 
+local AppMode = FlipbookRuntime.AppMode
 local Button = Foundation.Button
 local Divider = Foundation.Divider
 local ScrollView = Foundation.ScrollView
@@ -27,9 +26,7 @@ local useState = React.useState
 local PlaybackMode = FlipbookJourneys.PlaybackMode
 local StepStatus = FlipbookJourneys.StepStatus
 
-type JourneyRunController = FlipbookJourneys.JourneyRunController
-type PlaybackMode = FlipbookJourneys.PlaybackMode
-type StepRecord = FlipbookJourneys.StepRecord
+type JourneyPlayerState = FlipbookJourneys.JourneyPlayerState
 type StoryJourneys = FlipbookJourneys.StoryJourneys
 
 local SPEED_OPTIONS = { 0.5, 1, 2 }
@@ -49,53 +46,6 @@ local function findHostWidget(instance: Instance?): DockWidgetPluginGui?
 		return instance
 	end
 	return instance:FindFirstAncestorWhichIsA("DockWidgetPluginGui")
-end
-
---[[
-	Returns the Story's mounted preview container plus any generic sibling
-	overlay containers inside `overlayGui` or `widget` that are not ancestors
-	of the Story preview (avoiding Flipbook's own sidebar, topbar, and panels).
-]]
-local function collectGenericSearchRoots(
-	storyContainer: Instance?,
-	overlayGui: Instance?,
-	widget: DockWidgetPluginGui?
-): { Instance }
-	local roots: { Instance } = {}
-	local seen: { [Instance]: boolean } = {}
-
-	local function addRoot(candidate: Instance)
-		if not seen[candidate] then
-			seen[candidate] = true
-			table.insert(roots, candidate)
-		end
-	end
-
-	if storyContainer then
-		addRoot(storyContainer)
-	end
-
-	local function addSiblingOverlays(host: Instance?)
-		if not host or not storyContainer then
-			return
-		end
-		for _, child in host:GetChildren() do
-			if
-				child ~= storyContainer
-				and child.Name ~= FlipbookJourneys.virtualCursor.OVERLAY_NAME
-				and not storyContainer:IsDescendantOf(child)
-			then
-				addRoot(child)
-			end
-		end
-	end
-
-	addSiblingOverlays(overlayGui)
-	if widget and widget ~= overlayGui then
-		addSiblingOverlays(widget)
-	end
-
-	return roots
 end
 
 local function formatStatusTag(status: FlipbookJourneys.StepStatus): (string, string)
@@ -131,15 +81,30 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 	end, { props.journeys })
 
 	local selectedName: string?, setSelectedName = useState<<string?>>(journeyNames[1])
-	local mode: PlaybackMode, setMode = useState<<PlaybackMode>>(PlaybackMode.Idle)
-	local speed, setSpeed = useState(1)
-	local steps, setSteps = useState<<{ StepRecord }>>({})
-	local runProblem: string?, setRunProblem = useState<<string?>>(nil)
-	local lastDuration: number?, setLastDuration = useState<<number?>>(nil)
+	local playbackState: JourneyPlayerState, setPlaybackState = useState<<JourneyPlayerState>>(
+		function(): JourneyPlayerState
+			return {
+				mode = PlaybackMode.Idle,
+				speed = 1,
+				steps = {},
+				problem = nil,
+				duration = nil,
+			}
+		end
+	)
 
-	local controllerRef = useRef<<JourneyRunController?>>(nil)
-	local isMountedRef = useRef(true)
-	local runIdRef = useRef(0)
+	local player = useMemo(function()
+		return FlipbookJourneys.createJourneyPlayer({
+			onStateChange = setPlaybackState,
+		})
+	end, {})
+
+	local mode = playbackState.mode
+	local speed = playbackState.speed
+	local steps = playbackState.steps
+	local runProblem = playbackState.problem
+	local lastDuration = playbackState.duration
+
 	local scrollingFrameRef = useRef<<ScrollingFrame?>>(nil)
 	local isPinnedToBottomRef = useRef(true)
 	local isAutoScrollingRef = useRef(false)
@@ -168,39 +133,32 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 		end
 	end, { scrollToBottom })
 
-	local cancelActiveRun = useCallback(function()
-		runIdRef.current += 1
-		if controllerRef.current then
-			controllerRef.current.cancel()
-			controllerRef.current = nil
-		end
-	end, {})
-
 	useEffect(function()
-		isMountedRef.current = true
 		return function()
-			isMountedRef.current = false
-			cancelActiveRun()
+			player.destroy()
 		end
-	end, { cancelActiveRun })
+	end, { player })
 
 	useEffect(function()
 		if isMountedInViewport then
-			cancelActiveRun()
-			setMode(PlaybackMode.Idle)
+			player.cancel()
 		end
-	end, { isMountedInViewport, cancelActiveRun } :: { unknown })
+	end, { isMountedInViewport, player } :: { unknown })
 
-	useEffect(function()
-		cancelActiveRun()
-		setMode(PlaybackMode.Idle)
-		setSteps({})
-		setRunProblem(nil)
-		setLastDuration(nil)
-		if selectedName == nil or props.journeys[selectedName] == nil then
-			setSelectedName(journeyNames[1])
-		end
-	end, { props.storyKey, props.journeys, journeyNames } :: { unknown })
+	useEffect(
+		function()
+			player.reset()
+			if selectedName == nil or props.journeys[selectedName] == nil then
+				setSelectedName(journeyNames[1])
+			end
+		end,
+		{
+			player,
+			props.storyKey,
+			props.journeys,
+			journeyNames,
+		} :: { unknown }
+	)
 
 	local startRun = useCallback(
 		function(options: {
@@ -221,17 +179,9 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 				return
 			end
 
-			cancelActiveRun()
-			local runId = runIdRef.current + 1
-			runIdRef.current = runId
-
 			local shouldReset = if options and options.resetFirst ~= nil then options.resetFirst else true
 			local pauseAfterStep = if options then options.pauseAfterStep else nil
 
-			setSteps({})
-			setRunProblem(nil)
-			setLastDuration(nil)
-			setMode(PlaybackMode.Playing)
 			isPinnedToBottomRef.current = true
 			if scrollingFrameRef.current then
 				isAutoScrollingRef.current = true
@@ -239,89 +189,45 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 				isAutoScrollingRef.current = false
 			end
 
-			local controller = FlipbookJourneys.createRunController({
-				speed = speed,
-				fastForwardUntilStep = pauseAfterStep,
-				pauseAfterStep = pauseAfterStep,
-				shouldCancel = flipbookStore.story.getIsMountedInViewport,
-				onPauseChange = function(isPaused: boolean)
-					if not isMountedRef.current or runIdRef.current ~= runId then
-						return
+			player.play(journey, {
+				widget = widget,
+				getRoots = function(): { Instance }
+					if flipbookStore.story.getIsMountedInViewport() then
+						return {}
 					end
-					setMode(if isPaused then PlaybackMode.Paused else PlaybackMode.Playing)
+					return FlipbookJourneys.collectSearchRoots(
+						flipbookStore.story.getStoryContainer(),
+						overlayGui,
+						widget
+					)
+				end,
+				shouldCancel = flipbookStore.story.getIsMountedInViewport,
+				resetStory = if shouldReset then props.onResetStory else nil,
+				pauseAfterStep = pauseAfterStep,
+				setControl = function(name: string, value: unknown)
+					local activeControlsStore = flipbookStore.story.getActiveControlsStore()
+					if
+						activeControlsStore == nil
+						or props.controlsSchema == nil
+						or props.controlsSchema[name] == nil
+					then
+						error(`Unknown Story control "{name}"`, 0)
+					end
+					activeControlsStore.setControl(name, value :: Storyteller.StoryControlValue)
 				end,
 			})
-			controllerRef.current = controller
-
-			if shouldReset then
-				props.onResetStory()
-			end
-
-			task.spawn(function()
-				-- Wait two Heartbeats after remount so React commits the fresh Story
-				-- container and Studio calculates its initial bounds.
-				if shouldReset then
-					RunService.Heartbeat:Wait()
-					RunService.Heartbeat:Wait()
-				end
-
-				if controller.isCancelled() or not isMountedRef.current or runIdRef.current ~= runId then
-					return
-				end
-
-				local result = FlipbookJourneys.runJourney(journey, {
-					widget = widget,
-					getRoots = function(): { Instance }
-						if flipbookStore.story.getIsMountedInViewport() then
-							return {}
-						end
-						return collectGenericSearchRoots(flipbookStore.story.getStoryContainer(), overlayGui, widget)
-					end,
-					controller = controller,
-					setControl = function(name: string, value: unknown)
-						local activeControlsStore = flipbookStore.story.getActiveControlsStore()
-						if
-							activeControlsStore == nil
-							or props.controlsSchema == nil
-							or props.controlsSchema[name] == nil
-						then
-							error(`Unknown Story control "{name}"`, 0)
-						end
-						activeControlsStore.setControl(name, value :: Storyteller.StoryControlValue)
-					end,
-					onStepsChanged = function(nextSteps: { StepRecord })
-						if not isMountedRef.current or runIdRef.current ~= runId then
-							return
-						end
-						setSteps(nextSteps)
-					end,
-				})
-
-				if not isMountedRef.current or runIdRef.current ~= runId then
-					return
-				end
-
-				if controllerRef.current == controller then
-					controllerRef.current = nil
-				end
-
-				setSteps(result.steps)
-				setRunProblem(result.problem)
-				setLastDuration(result.duration)
-				setMode(result.status)
-			end)
 		end,
 		{
 			selectedName,
 			journeyNames,
+			props.controlsSchema,
 			props.journeys,
 			props.onResetStory,
 			widget,
 			isMountedInViewport,
 			overlayGui,
 			flipbookStore,
-			speed,
-			cancelActiveRun,
+			player,
 		} :: { unknown }
 	)
 
@@ -330,41 +236,24 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 	end, { startRun })
 
 	local onPauseOrResume = useCallback(function()
-		local controller = controllerRef.current
-		if controller == nil then
-			return
-		end
-		if controller.isPaused() then
-			controller.resume()
-		else
-			controller.pause()
-		end
-	end, {})
+		player.pauseOrResume()
+	end, { player })
 
 	local onStop = useCallback(function()
-		cancelActiveRun()
-		setMode(PlaybackMode.Idle)
-		setRunProblem(nil)
-		props.onResetStory()
-	end, { cancelActiveRun, props.onResetStory } :: { unknown })
+		player.stop(props.onResetStory)
+	end, { player, props.onResetStory } :: { unknown })
 
 	local onSelectSpeed = useCallback(function(nextSpeed: number)
-		setSpeed(nextSpeed)
-		if controllerRef.current then
-			controllerRef.current.setSpeed(nextSpeed)
-		end
-	end, {})
+		player.setSpeed(nextSpeed)
+	end, { player })
 
 	local onSelectJourney = useCallback(function(id: number | string)
 		if mode == PlaybackMode.Playing or mode == PlaybackMode.Paused then
 			return
 		end
 		setSelectedName(tostring(id))
-		setSteps({})
-		setRunProblem(nil)
-		setLastDuration(nil)
-		setMode(PlaybackMode.Idle)
-	end, { mode })
+		player.reset()
+	end, { mode, player } :: { unknown })
 
 	local isActiveRun = mode == PlaybackMode.Playing or mode == PlaybackMode.Paused
 	local isLocked = isActiveRun

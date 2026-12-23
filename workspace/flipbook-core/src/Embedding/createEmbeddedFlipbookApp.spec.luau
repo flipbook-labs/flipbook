@@ -1,11 +1,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
 
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local ReactRoblox = require("@pkg/ReactRoblox")
 
 local createEmbeddedFlipbookApp = require("./createEmbeddedFlipbookApp")
-local getInstancePath = require("@root/Common/getInstancePath")
+
+local getInstancePath = FlipbookStorage.getInstancePath
 
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach

@@ -1,11 +1,11 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
-local AppMode = require("@root/Enums/AppMode")
-local CommonTypes = require("@root/Common/types")
 local createUITestHost = require("@root/Testing/createUITestHost")
 
+local AppMode = FlipbookRuntime.AppMode
 local ConsentState = Telemetry.ConsentState
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -13,8 +13,8 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-type AppMode = AppMode.AppMode
-type Pluginlike = CommonTypes.Pluginlike
+type AppMode = FlipbookRuntime.AppMode
+type Pluginlike = FlipbookRuntime.Pluginlike
 type UITestHost = createUITestHost.UITestHost
 
 -- Required in beforeEach, after requestAsync is mocked.
@@ -31,7 +31,7 @@ local mockSentEvents: { string }
 beforeEach(function()
 	mockSentEvents = {}
 
-	jest.mock(script.Parent.Parent.Http.requestAsync, function()
+	jest.mock(script.Parent.Parent.Parent["flipbook-http"].requestAsync, function()
 		return function(_url: string, options: { body: { eventName: string } })
 			table.insert(mockSentEvents, options.body.eventName)
 			return nil

@@ -1,6 +1,6 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 
-local CommonTypes = require("@root/Common/types")
 local createUITestHost = require("@root/Testing/createUITestHost")
 
 local afterEach = JestGlobals.afterEach
@@ -9,7 +9,7 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 type UITestHost = createUITestHost.UITestHost
 
 -- Required in beforeEach, after it mocks the modules the app depends on.
@@ -21,7 +21,7 @@ local shouldAppThrow: boolean
 beforeEach(function()
 	shouldAppThrow = false
 
-	jest.mock(script.Parent.Http.requestAsync, function()
+	jest.mock(script.Parent.Parent["flipbook-http"].requestAsync, function()
 		return function()
 			return nil
 		end

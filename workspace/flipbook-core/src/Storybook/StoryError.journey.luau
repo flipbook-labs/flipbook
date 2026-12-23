@@ -1,8 +1,9 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 local Storyteller = require("@pkg/Storyteller")
 
-local AppMode = require("@root/Enums/AppMode")
 local ContextProviders = require("@root/Common/ContextProviders")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local StoryControlsContext = require("@root/StoryControls/StoryControlsContext")
@@ -10,13 +11,14 @@ local StoryError = require("./StoryError")
 local StoryPreview = require("./StoryPreview")
 local StoryView = require("./StoryView")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
-local createLoadedStorybook = require("@root/Storybook/createLoadedStorybook")
 local createUITestHost = require("@root/Testing/createUITestHost")
 
-type AppMode = AppMode.AppMode
+type AppMode = FlipbookRuntime.AppMode
 type LoadedStory = Storyteller.LoadedStory<unknown>
 type UITestHost = createUITestHost.UITestHost
 
+local AppMode = FlipbookRuntime.AppMode
+local createLoadedStorybook = FlipbookStoryteller.createLoadedStorybook
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect

@@ -1,14 +1,16 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 
-local AppMode = require("@root/Enums/AppMode")
 local ContextProviders = require("@root/Common/ContextProviders")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
 local createUITestHost = require("@root/Testing/createUITestHost")
 
-type AppMode = AppMode.AppMode
+type AppMode = FlipbookRuntime.AppMode
 type UITestHost = createUITestHost.UITestHost
+
+local AppMode = FlipbookRuntime.AppMode
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach

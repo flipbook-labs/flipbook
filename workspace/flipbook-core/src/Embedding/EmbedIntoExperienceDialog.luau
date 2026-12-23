@@ -2,13 +2,15 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Selection = game:GetService("Selection")
 
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
 local InstancePicker = require("@root/Common/InstancePicker")
-local constants = require("@root/constants")
-local embedFlipbookRuntime = require("@root/Embedding/embedFlipbookRuntime")
 local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
+
+local FLIPBOOK_RUNTIME_TAG = FlipbookRuntime.FLIPBOOK_RUNTIME_TAG
+local embedFlipbookRuntime = FlipbookRuntime.embedFlipbookRuntime
 
 local e = React.createElement
 local useCallback = React.useCallback
@@ -33,7 +35,7 @@ local EmbedStep = {
 }
 
 local function getExistingRuntime()
-	local existing = CollectionService:GetTagged(constants.FLIPBOOK_RUNTIME_TAG)
+	local existing = CollectionService:GetTagged(FLIPBOOK_RUNTIME_TAG)
 	if #existing > 0 then
 		return existing[1]
 	end
@@ -63,7 +65,7 @@ local function EmbedIntoExperienceDialog(props: Props)
 	end, { selectedDestination })
 
 	local onOverwrite = useCallback(function()
-		for _, existingRuntime in CollectionService:GetTagged(constants.FLIPBOOK_RUNTIME_TAG) do
+		for _, existingRuntime in CollectionService:GetTagged(FLIPBOOK_RUNTIME_TAG) do
 			existingRuntime:Destroy()
 		end
 

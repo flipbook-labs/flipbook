@@ -1,18 +1,19 @@
 local CoreGui = game:GetService("CoreGui")
 
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Storyteller = require("@pkg/Storyteller")
 
-local AppMode = require("@root/Enums/AppMode")
 local ErrorBoundary = require("@root/Common/ErrorBoundary")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local StoryError = require("@root/Storybook/StoryError")
 local types = require("@root/Storybook/types")
 local useStoryControlValues = require("@root/StoryControls/useStoryControlValues")
 
+local AppMode = FlipbookRuntime.AppMode
 local e = React.createElement
 local useCallback = React.useCallback
 local useState = React.useState

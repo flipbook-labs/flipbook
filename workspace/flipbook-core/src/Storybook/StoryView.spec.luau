@@ -1,15 +1,18 @@
 local StarterGui = game:GetService("StarterGui")
 
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 
-local AppMode = require("@root/Enums/AppMode")
 local ContextProviders = require("@root/Common/ContextProviders")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local StoryView = require("./StoryView")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
-local createLoadedStorybook = require("@root/Storybook/createLoadedStorybook")
+
+local AppMode = FlipbookRuntime.AppMode
+local createLoadedStorybook = FlipbookStoryteller.createLoadedStorybook
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach

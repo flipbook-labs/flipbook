@@ -50,11 +50,16 @@ flipbook/
 ├── .claude/skills/         # Flipbook agent skills (see Skills below)
 ├── src/                    # Thin plugin entry point (Studio bootstrap only)
 ├── workspace/              # Real application code, organized as workspace members:
-│   ├── flipbook-core/      # Main library — React app, story browser, telemetry, settings
+│   ├── flipbook-core/      # Main application: React UI, story browser, navigation, settings views
 │   ├── flipbook-agents/    # AgentGateway actions, controller lifecycle, and protocol types
+│   ├── flipbook-http/      # HTTP transport, feedback, and telemetry transport wiring
+│   ├── flipbook-runtime/   # Host bootstraps, Pluginlike, build metadata, launch data, runtime cloning
+│   ├── flipbook-storage/   # Plugin settings persistence, DataModel path helpers, and safe service lookup
+│   ├── flipbook-storyteller/ # Storyteller adapters: controls store, root watching, control and error parsing
+│   ├── flipbook-telemetry/ # Consent-gated telemetry client and event protocol types
 │   ├── flipbook-next/      # Experimental next-gen package
-│   ├── flipbook-journeys/  # Studio specs that drive the whole app with real input
-│   ├── test-runner/        # Runs Jest.runCLI against flipbook-core tests
+│   ├── flipbook-journeys/  # Story Journeys runner, playback controller, virtual cursor, and .journey specs
+│   ├── test-runner/        # Runs Jest.runCLI against workspace unit tests
 │   ├── example/            # Dogfood stories/components
 │   ├── code-samples/       # Sample stories for Roact, Fusion, React+Storyteller
 │   └── template/           # Scaffold for new workspace members

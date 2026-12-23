@@ -125,6 +125,39 @@ export type JourneyRunResult = {
 	duration: number,
 }
 
+export type JourneyPlayerState = {
+	mode: PlaybackMode,
+	speed: number,
+	steps: { StepRecord },
+	problem: string?,
+	duration: number?,
+}
+
+export type JourneyPlayerOptions = {
+	speed: number?,
+	onStateChange: ((state: JourneyPlayerState) -> ())?,
+}
+
+export type JourneyPlayerPlayOptions = {
+	widget: DockWidgetPluginGui,
+	getRoots: () -> { Instance },
+	setControl: ((name: string, value: unknown) -> ())?,
+	shouldCancel: (() -> boolean)?,
+	resetStory: (() -> ())?,
+	pauseAfterStep: number?,
+}
+
+export type JourneyPlayer = {
+	getState: () -> JourneyPlayerState,
+	play: (journey: Journey, options: JourneyPlayerPlayOptions) -> (),
+	pauseOrResume: () -> (),
+	stop: (resetStory: (() -> ())?) -> (),
+	cancel: () -> (),
+	reset: () -> (),
+	setSpeed: (speed: number) -> (),
+	destroy: () -> (),
+}
+
 export type RunStoryJourneyOptions = {
 	widget: LayerCollector,
 	controller: JourneyRunController?,
