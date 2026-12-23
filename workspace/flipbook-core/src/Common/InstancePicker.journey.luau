@@ -1,4 +1,5 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Selection = game:GetService("Selection")
 local StudioService = game:GetService("StudioService")
 
@@ -13,7 +14,6 @@ local MockPlugin = require("@root/Testing/MockPlugin")
 local clickAsync = require("@workspace/test-runner/src/studio/clickAsync")
 local getTestWidget = require("@workspace/test-runner/src/studio/getTestWidget")
 
-local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
@@ -31,7 +31,7 @@ beforeEach(function()
 	Selection:Set({})
 
 	fixtureRoot = Instance.new("Folder")
-	fixtureRoot.Name = "InstancePickerStudioSpecFixtures"
+	fixtureRoot.Name = "InstancePickerJourneyFixtures"
 	fixtureRoot.Parent = ReplicatedStorage
 
 	container = Instance.new("Frame")
@@ -43,9 +43,8 @@ beforeEach(function()
 end)
 
 afterEach(function()
-	act(function()
-		root:unmount()
-	end)
+	root:unmount()
+	RunService.Heartbeat:Wait()
 	container:Destroy()
 	fixtureRoot:Destroy()
 	Selection:Set(previousSelection)
@@ -93,15 +92,11 @@ end
 
 local function pickInstance(target: Instance)
 	local picker = findPicker()
-	act(function()
-		clickAsync(widget, picker)
-		task.wait(0.25)
-	end)
+	clickAsync(widget, picker)
+	task.wait(0.25)
 
-	act(function()
-		Selection:Set({ target })
-		task.wait(0.45)
-	end)
+	Selection:Set({ target })
+	task.wait(0.45)
 end
 
 test("displays native Studio Explorer class icons as different instances are picked", function()
@@ -117,14 +112,12 @@ test("displays native Studio Explorer class icons as different instances are pic
 	moduleScript.Name = "Button.story"
 	moduleScript.Parent = fixtureRoot
 
-	act(function()
-		root:render(React.createElement(ContextProviders, {
-			plugin = MockPlugin.new(),
-		}, {
-			Harness = React.createElement(PickerHarness),
-		}))
-		task.wait(0.35)
-	end)
+	root:render(React.createElement(ContextProviders, {
+		plugin = MockPlugin.new(),
+	}, {
+		Harness = React.createElement(PickerHarness),
+	}))
+	task.wait(0.35)
 
 	expect(findClassIcon()).toBeUndefined()
 
@@ -149,10 +142,8 @@ test("displays native Studio Explorer class icons as different instances are pic
 		)
 
 		-- Clear selection before picking the next class so the reset path is covered too.
-		act(function()
-			clickAsync(widget, clearButton)
-			task.wait(0.35)
-		end)
+		clickAsync(widget, clearButton)
+		task.wait(0.35)
 		expect(findClassIcon()).toBeUndefined()
 	end
 
@@ -182,16 +173,14 @@ test(
 		longModule.Name = "ExtremelyLongComponentStoryNameThatMustTruncateInsidePicker"
 		longModule.Parent = deepFolder
 
-		act(function()
-			root:render(React.createElement(ContextProviders, {
-				plugin = MockPlugin.new(),
-			}, {
-				Harness = React.createElement(PickerHarness, {
-					maxWidth = 200,
-					initialValue = longModule,
-				}),
-			}))
-		end)
+		root:render(React.createElement(ContextProviders, {
+			plugin = MockPlugin.new(),
+		}, {
+			Harness = React.createElement(PickerHarness, {
+				maxWidth = 200,
+				initialValue = longModule,
+			}),
+		}))
 		task.wait(0.35)
 
 		local picker = findPicker()

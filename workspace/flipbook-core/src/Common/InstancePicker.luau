@@ -1,9 +1,10 @@
 local Selection = game:GetService("Selection")
 
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
-local tryGetService = require("@root/Permissions/tryGetService")
+local tryGetService = FlipbookStorage.tryGetService
 
 local e = React.createElement
 local useCallback = React.useCallback
