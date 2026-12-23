@@ -1,7 +1,6 @@
 local JestGlobals = require("@pkg/JestGlobals")
 
 local AppMode = require("@root/Enums/AppMode")
-local MockPlugin = require("@root/Testing/MockPlugin")
 local StorySelectionKind = require("@root/Storybook/StorySelectionKind")
 local createLoadedStorybook = require("@root/Storybook/createLoadedStorybook")
 local createStoryControlsStore = require("@root/StoryControls/createStoryControlsStore")
@@ -11,10 +10,10 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local test = JestGlobals.test
 
-local function createStore()
+local function createStore(openScriptDocument: ((storyModule: ModuleScript) -> (boolean, string?))?)
 	return createStoryStore({
 		mode = AppMode.PluginWidget,
-		plugin = MockPlugin.new(),
+		openScriptDocument = openScriptDocument,
 	})
 end
 
@@ -123,5 +122,48 @@ describe("story-scoped state", function()
 		store.zoomOut()
 
 		expect(store.getZoom()).toBe(0.25)
+	end)
+end)
+
+describe("viewCode", function()
+	test("opens the selected story module", function()
+		local openedModules: { ModuleScript } = {}
+		local store = createStore(function(storyModule)
+			table.insert(openedModules, storyModule)
+			return true, nil
+		end)
+		local storyModule = createStoryModule()
+
+		store.openStory(storyModule, createLoadedStorybook())
+		store.viewCode()
+
+		expect(openedModules).toEqual({ storyModule })
+	end)
+
+	test("does nothing when no story is selected", function()
+		local openedModules: { ModuleScript } = {}
+		local store = createStore(function(storyModule)
+			table.insert(openedModules, storyModule)
+			return true, nil
+		end)
+
+		store.viewCode()
+		expect(openedModules).toEqual({})
+
+		local storyModule = createStoryModule()
+		store.openStory(storyModule, createLoadedStorybook())
+		store.viewCode()
+		expect(openedModules).toEqual({ storyModule })
+	end)
+
+	test("does not throw when ScriptEditorService lacks plugin permissions", function()
+		local store = createStore()
+		local storyModule = createStoryModule()
+
+		store.openStory(storyModule, createLoadedStorybook())
+
+		expect(function()
+			store.viewCode()
+		end).never.toThrow()
 	end)
 end)

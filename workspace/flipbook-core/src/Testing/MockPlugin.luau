@@ -37,8 +37,4 @@ function MockPlugin:GetMouse()
 	}
 end
 
-function MockPlugin:OpenScript()
-	error("not implemented")
-end
-
 return MockPlugin

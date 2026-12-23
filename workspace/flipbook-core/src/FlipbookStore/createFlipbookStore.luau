@@ -39,7 +39,6 @@ local function createFlipbookStore(options: Options): FlipbookStore
 	local navigation = createNavigationStore(telemetry)
 	local story = createStoryStore({
 		mode = options.mode,
-		plugin = options.plugin,
 		telemetry = telemetry,
 	})
 
