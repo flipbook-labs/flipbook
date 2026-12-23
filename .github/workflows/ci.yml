@@ -49,7 +49,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: flipbook-labs/changewrite@v0.16.0
+      - uses: flipbook-labs/changewrite@v0.17.1
         with:
           require-entry: "true"
 

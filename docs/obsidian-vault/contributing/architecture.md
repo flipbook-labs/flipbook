@@ -91,7 +91,7 @@ This command validates the change entry, runs formatting and static analysis, an
 The strict workflow builds the test place from pull-request code on a secretless runner. A protected runner then executes that artifact against Roblox after environment approval.
 
 > [!TIP]
-> The CI `analyze` job runs luau-lsp type checking (`lute run analyze`) and selene linting (`lute run lint`) on every PR. Run them locally before opening a PR to catch type errors early.
+> The CI `analyze` job runs luau-lsp type checking (`lute run analyze`) and CodeQuality linting (`lute run lint`) on every PR. Run them locally before opening a PR to catch type errors early.
 
 ## CI
 
