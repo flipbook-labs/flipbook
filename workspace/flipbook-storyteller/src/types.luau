@@ -9,6 +9,7 @@ export type StoryControlValue = Storyteller.StoryControlValue | { Storyteller.St
 export type StoryControlsStore = {
 	getControlValue: (key: string) -> () -> StoryControlValue?,
 	setControl: (key: string, value: StoryControlValue?) -> (),
+	resetControls: () -> (),
 	getControls: () -> StoryControls,
 }
 

@@ -1,7 +1,7 @@
 local JestGlobals = require("@pkg/JestGlobals")
 
-local createJourneyFixtures = require("./createJourneyFixtures")
-local mountJourney = require("./mountJourney")
+local createJourneyFixtures = require("@workspace/test-runner/src/studio/createJourneyFixtures")
+local mountJourney = require("@workspace/test-runner/src/studio/mountJourney")
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach

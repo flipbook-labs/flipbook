@@ -20,7 +20,7 @@ flipbook/
     flipbook-storage/      # Plugin settings persistence, DataModel path helpers, and safe service lookup
     flipbook-storyteller/  # Storyteller adapters: controls store, root watching, error parsing, discovery reconciler
     flipbook-telemetry/    # Consent-gated telemetry client and event protocol types
-    flipbook-journeys/     # Studio specs that drive the whole app with real input
+    flipbook-journeys/     # Story Journeys runner, playback controller, virtual cursor, and .journey specs
     test-runner/           # Jest runner
     example/               # Dogfood Stories and components
     code-samples/          # Source-backed documentation examples

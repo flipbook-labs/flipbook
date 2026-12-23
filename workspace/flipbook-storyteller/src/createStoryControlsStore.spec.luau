@@ -73,3 +73,20 @@ describe("getControls", function()
 		expect(store.getControls()).toEqual({})
 	end)
 end)
+
+describe("resetControls", function()
+	test("restores overridden controls back to their schema defaults", function()
+		local store = createStoryControlsStore(SCHEMA)
+		store.setControl("name", "Bob")
+		store.setControl("count", 10)
+
+		store.resetControls()
+
+		expect(store.getControlValue("name")()).toBe("Alice")
+		expect(store.getControlValue("count")()).toBe(5)
+		expect(store.getControls()).toEqual({
+			name = "Alice",
+			count = 5,
+		})
+	end)
+end)

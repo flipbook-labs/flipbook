@@ -32,6 +32,12 @@ local function FlipbookApp()
 	local buildInfo = FlipbookRuntime.getBuildInfo()
 	local appRef = React.useRef<<GuiObject?>>(nil)
 	local topbarInset = useTopbarInset(appRef)
+	local isSidebarCollapsed, setIsSidebarCollapsed = React.useState(false)
+	local onToggleSidebar = React.useCallback(function()
+		setIsSidebarCollapsed(function(prev)
+			return not prev
+		end)
+	end, {})
 
 	-- The embedded app extends into the Roblox topbar, so it lays out around
 	-- the core buttons drawn on top of it.
@@ -69,6 +75,18 @@ local function FlipbookApp()
 			dragHandles = { PanelTypes.DragHandle.Right },
 			minSize = Vector2.new(constants.SIDEBAR_MIN_WIDTH, 0),
 			maxSize = Vector2.new(constants.SIDEBAR_MAX_WIDTH, math.huge),
+			minRemainingSize = Vector2.new(constants.SIDEBAR_MIN_REMAINING_WIDTH, 0),
+			collapsible = true,
+			isCollapsed = isSidebarCollapsed,
+			collapsedSize = Vector2.zero,
+			onCollapsedChange = setIsSidebarCollapsed,
+			onResizeEnd = function(newSize: Vector2)
+				userSettingsStore.setStorage(function(prev)
+					local nextStorage = table.clone(prev)
+					nextStorage.sidebarWidth = newSize.X
+					return nextStorage
+				end)
+			end,
 		}, {
 			Sidebar = React.createElement(Sidebar, {
 				topbarInset = occludingTopbarInset,
@@ -84,6 +102,8 @@ local function FlipbookApp()
 				showBetaBadge = buildInfo.channel == BuildChannel.Beta,
 				showInternalBadge = buildInfo.target == BuildTarget.Rotriever,
 				topbarInset = occludingTopbarInset,
+				isSidebarCollapsed = isSidebarCollapsed,
+				onToggleSidebar = onToggleSidebar,
 				LayoutOrder = nextLayoutOrder(),
 			}),
 

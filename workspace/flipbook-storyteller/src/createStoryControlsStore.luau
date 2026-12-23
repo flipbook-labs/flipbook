@@ -57,6 +57,12 @@ local function createStoryControlsStore(schema: StoryControlsSchema?): StoryCont
 		signals[key].set(value)
 	end
 
+	local function resetControls()
+		for _, signal in signals do
+			signal.set(nil)
+		end
+	end
+
 	local getRawControls = Charm.computed(function()
 		local result: StoryControls = {}
 		if schema ~= nil then
@@ -81,6 +87,7 @@ local function createStoryControlsStore(schema: StoryControlsSchema?): StoryCont
 	return {
 		getControlValue = getControlValue,
 		setControl = setControl,
+		resetControls = resetControls,
 		getControls = getControls,
 	}
 end

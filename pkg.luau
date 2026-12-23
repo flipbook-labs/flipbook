@@ -8,6 +8,7 @@
 -- prunes them with these patterns, and each member's `files` excludes them too.
 local PRUNED_FILES = {
 	"*.spec.lua*",
+	"*.journey.lua*",
 	"*.story.lua*",
 	"*.storybook.lua*",
 	"jest.config.lua*",
@@ -37,6 +38,7 @@ return {
 			["flipbook-agents"] = { sourceKind = "path", source = "./workspace/flipbook-agents" },
 			["flipbook-core"] = { sourceKind = "path", source = "./workspace/flipbook-core" },
 			["flipbook-http"] = { sourceKind = "path", source = "./workspace/flipbook-http" },
+			["flipbook-journeys"] = { sourceKind = "path", source = "./workspace/flipbook-journeys" },
 			["flipbook-next"] = { sourceKind = "path", source = "./workspace/flipbook-next" },
 			["flipbook-runtime"] = { sourceKind = "path", source = "./workspace/flipbook-runtime" },
 			["flipbook-storage"] = { sourceKind = "path", source = "./workspace/flipbook-storage" },
@@ -76,7 +78,6 @@ return {
 		dev_dependencies = {
 			["code-samples"] = { sourceKind = "path", source = "./workspace/code-samples" },
 			example = { sourceKind = "path", source = "./workspace/example" },
-			["flipbook-journeys"] = { sourceKind = "path", source = "./workspace/flipbook-journeys" },
 			template = { sourceKind = "path", source = "./workspace/template" },
 			["test-runner"] = { sourceKind = "path", source = "./workspace/test-runner" },
 
