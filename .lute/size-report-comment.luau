@@ -4,8 +4,8 @@
 	only size reports start with. When the pull request already has a comment
 	starting with it, that comment is updated and no new one is added.
 ]]
-local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.13.1")
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
+local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
+local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 local fs = require("@std/fs")
 local json = require("@std/json")
 local path = require("@std/path")
