@@ -1,16 +1,12 @@
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
-local ReactCharm = require("@pkg/ReactCharm")
 local Sift = require("@pkg/Sift")
 
-local PluginStore = require("@root/Plugin/PluginStore")
 local types = require("@root/Panels/types")
 local useBrandAccent = require("@root/Common/useBrandAccent")
 
 local useCallback = React.useCallback
-local useEffect = React.useEffect
 local useRef = React.useRef
-local useSignalState = ReactCharm.useSignalState
 local useState = React.useState
 local useTokens = Foundation.Hooks.useTokens
 
@@ -37,9 +33,6 @@ local function DragHandle(providedProps: Props)
 	local brandAccent = useBrandAccent()
 	local tokens = useTokens()
 
-	local pluginStore = useSignalState(PluginStore.get)
-	local plugin = useSignalState(pluginStore.getPlugin)
-
 	local isDragging, setIsDragging = useState(false)
 	local isHovered, setIsHovered = useState(false)
 
@@ -52,6 +45,8 @@ local function DragHandle(providedProps: Props)
 	onDragEndRef.current = props.onDragEnd
 
 	local isHorizontal = props.handle == types.DragHandle.Left or props.handle == types.DragHandle.Right
+	local dragAxis = if isHorizontal then Vector2.new(1, 0) else Vector2.new(0, 1)
+	local cursorIcon = if isHorizontal then props.hoverIconX else props.hoverIconY
 
 	local onDragStart = useCallback(function(_rbx: UIDragDetector, inputPosition: Vector2)
 		dragOriginRef.current = inputPosition
@@ -61,19 +56,26 @@ local function DragHandle(providedProps: Props)
 		end
 	end, {})
 
-	local onDragContinue = useCallback(function(_rbx: UIDragDetector, inputPosition: Vector2)
+	local onDragContinue = useCallback(function(rbx: UIDragDetector, inputPosition: Vector2)
 		local origin = dragOriginRef.current
 		if origin == nil then
 			return
 		end
-		onDragRef.current(inputPosition - origin)
-	end, {})
 
-	local onDragEnd = useCallback(function(_rbx: UIDragDetector, _inputPosition: Vector2)
+		local pointerDelta = inputPosition - origin
+		local projectedDelta = if pointerDelta ~= Vector2.zero
+			then Vector2.new(pointerDelta.X * dragAxis.X, pointerDelta.Y * dragAxis.Y)
+			else Vector2.new(rbx.DragUDim2.X.Offset, rbx.DragUDim2.Y.Offset)
+
+		onDragRef.current(projectedDelta)
+	end, { dragAxis })
+
+	local onDragEnd = useCallback(function(rbx: UIDragDetector, _inputPosition: Vector2)
 		if dragOriginRef.current == nil then
 			return
 		end
 		dragOriginRef.current = nil
+		rbx.DragUDim2 = UDim2.new()
 		setIsDragging(false)
 		if onDragEndRef.current then
 			onDragEndRef.current()
@@ -87,35 +89,6 @@ local function DragHandle(providedProps: Props)
 	local onMouseLeave = useCallback(function()
 		setIsHovered(false)
 	end, {})
-
-	useEffect(
-		function(): (() -> ())?
-			if not plugin then
-				return nil
-			end
-
-			local mouse = plugin:GetMouse()
-			if isHovered or isDragging then
-				mouse.Icon = if isHorizontal then props.hoverIconX else props.hoverIconY
-			else
-				mouse.Icon = ""
-			end
-
-			return function()
-				if isHovered or isDragging then
-					mouse.Icon = ""
-				end
-			end
-		end,
-		{
-			plugin,
-			isDragging,
-			isHovered,
-			isHorizontal,
-			props.hoverIconX,
-			props.hoverIconY,
-		} :: { unknown }
-	)
 
 	local hitboxSize: UDim2
 	local restingLineSize: UDim2
@@ -158,7 +131,11 @@ local function DragHandle(providedProps: Props)
 		[React.Event.MouseLeave] = untypedOnMouseLeave,
 	}, {
 		DragDetector = React.createElement("UIDragDetector", {
-			DragStyle = Enum.UIDragDetectorDragStyle.Scriptable,
+			DragStyle = Enum.UIDragDetectorDragStyle.TranslateLine,
+			DragAxis = dragAxis,
+			ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset,
+			CursorIcon = cursorIcon,
+			ActivatedCursorIcon = cursorIcon,
 			[React.Event.DragStart] = untypedOnDragStart,
 			[React.Event.DragContinue] = untypedOnDragContinue,
 			[React.Event.DragEnd] = untypedOnDragEnd,
