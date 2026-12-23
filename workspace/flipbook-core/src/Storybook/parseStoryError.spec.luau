@@ -12,7 +12,6 @@ describe("parseStoryError", function()
 
 		expect(parsed.summary).toBe("Invalid Slider control")
 		expect(parsed.stackTrace).toBeNil()
-		expect(parsed.stackLineCount).toBe(0)
 	end)
 
 	test("strips path:line prefixes while preserving multiline validation summaries", function()
@@ -30,10 +29,9 @@ describe("parseStoryError", function()
 			'- control "tint" (Color): "default" must be Color3, got string',
 		}, "\n"))
 		expect(parsed.stackTrace).toBeNil()
-		expect(parsed.stackLineCount).toBe(0)
 	end)
 
-	test("splits stack frames out of the summary and counts non-empty frames", function()
+	test("splits stack frames out of the summary", function()
 		local message = table.concat({
 			'[string "PluginDebugService.Flipbook.createSliderControl"]:15: Invalid Slider control',
 			'[string "ReplicatedStorage.Slider.story"]:3',
@@ -48,6 +46,5 @@ describe("parseStoryError", function()
 			'[string "ReplicatedStorage.Slider.story"]:3',
 			"PluginDebugService.Flipbook.ModuleLoader:113 function load",
 		}, "\n"))
-		expect(parsed.stackLineCount).toBe(2)
 	end)
 end)

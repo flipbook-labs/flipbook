@@ -41,10 +41,6 @@ local function StoryError(props: Props)
 	local heading = props.title
 		or (if props.storyModule then `Failed to load {props.storyModule.Name}` else "Failed to load story")
 
-	local stackToggleText = if parsed.stackLineCount == 1
-		then "Stack Trace (1 frame)"
-		else `Stack Trace ({parsed.stackLineCount} frames)`
-
 	return e(Foundation.ScrollView, {
 		LayoutOrder = props.LayoutOrder,
 		scroll = {
@@ -160,7 +156,7 @@ local function StoryError(props: Props)
 			}, {
 				Toggle = e(Foundation.Button, {
 					LayoutOrder = 1,
-					text = stackToggleText,
+					text = "View stack trace",
 					icon = if isStackExpanded then IconName.ChevronSmallUp else IconName.ChevronSmallDown,
 					variant = ButtonVariant.Utility,
 					size = InputSize.Small,

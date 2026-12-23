@@ -131,7 +131,7 @@ test("strips internal location prefixes from the summary and collapses stack tra
 
 	local stackToggle = foundation.getMountedProps("Button")[1]
 	expect(stackToggle).toBeDefined()
-	expect(stackToggle.text).toBe("Stack Trace (2 frames)")
+	expect(stackToggle.text).toBe("View stack trace")
 
 	act(function()
 		stackToggle.onActivated()

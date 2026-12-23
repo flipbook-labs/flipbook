@@ -1,7 +1,6 @@
 export type ParsedStoryError = {
 	summary: string,
 	stackTrace: string?,
-	stackLineCount: number,
 }
 
 local function isStackFrameLine(line: string): boolean
@@ -32,7 +31,6 @@ local function parseStoryError(errorMessage: string): ParsedStoryError
 		return {
 			summary = stripLocationPrefix(errorMessage),
 			stackTrace = nil,
-			stackLineCount = 0,
 		}
 	end
 
@@ -54,7 +52,6 @@ local function parseStoryError(errorMessage: string): ParsedStoryError
 			return {
 				summary = table.concat(summaryLines, "\n"),
 				stackTrace = if #stackLines > 0 then table.concat(stackLines, "\n") else nil,
-				stackLineCount = #stackLines,
 			}
 		end
 	end
@@ -63,7 +60,6 @@ local function parseStoryError(errorMessage: string): ParsedStoryError
 	return {
 		summary = table.concat(lines, "\n"),
 		stackTrace = nil,
-		stackLineCount = 0,
 	}
 end
 
