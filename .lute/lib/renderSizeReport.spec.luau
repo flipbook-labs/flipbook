@@ -4,9 +4,10 @@ local renderSizeReport = require("./renderSizeReport")
 
 type Report = renderSizeReport.Report
 
-local function getReport(): Report
+local function getReport(sha: string?): Report
+	local reportSha = sha or "bbbbbbb"
 	return {
-		sha = "bbbbbbb",
+		sha = reportSha,
 		bundles = {
 			{ name = "Plugin (prod)", bytes = 2_500_000 },
 			{ name = "Storybook place", bytes = 4_000_000 },
@@ -20,15 +21,13 @@ local function getReport(): Report
 		},
 		storybookDeployBytes = 6_500_000,
 		history = {
-			{ sha = "bbbbbbb", bytes = { ["Plugin (prod)"] = 2_500_000 } },
+			{ sha = reportSha, bytes = { ["Plugin (prod)"] = 2_500_000 } },
 		},
 	}
 end
 
 local function getBaseReport(): Report
-	local baseReport = getReport()
-	baseReport.sha = "aaaaaaa"
-	return baseReport
+	return getReport("aaaaaaa")
 end
 
 local function hasLine(markdown: string, line: string): boolean
