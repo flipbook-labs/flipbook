@@ -32,10 +32,7 @@ local function StoryPreview(props: Props): React.Node
 	local isMountedInViewport = useSignalState(flipbookStore.story.getIsMountedInViewport)
 	local zoom = useSignalState(flipbookStore.story.getZoom)
 	local controls = useStoryControlValues()
-	local errState: { story: LoadedStory, message: string }?, setErrState = useState<<{
-		story: LoadedStory,
-		message: string,
-	}?>>(nil)
+	local errState, setErrState = useState<<{ story: LoadedStory, message: string }?>>(nil)
 	local err = if errState and errState.story == props.story then errState.message else nil
 	local onError = useCallback(function(message: string)
 		setErrState({
