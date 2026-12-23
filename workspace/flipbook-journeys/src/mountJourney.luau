@@ -117,8 +117,10 @@ end
 ]]
 local function mountJourney(): Journey
 	local widget = getTestWidget()
-	local widgetTitle = widget.Title
-	widget.Title = `{widgetTitle}: {expect.getState().currentTestName}`
+	local widgetTitle = if widget:IsA("DockWidgetPluginGui") then widget.Title else nil
+	if widget:IsA("DockWidgetPluginGui") and widgetTitle then
+		widget.Title = `{widgetTitle}: {expect.getState().currentTestName}`
+	end
 
 	local container = Instance.new("Frame")
 	container.Name = "Journey"
@@ -185,7 +187,9 @@ local function mountJourney(): Journey
 			end)
 		end)
 		container:Destroy()
-		widget.Title = widgetTitle
+		if widget:IsA("DockWidgetPluginGui") and widgetTitle then
+			widget.Title = widgetTitle
+		end
 		if not ok then
 			error(problem, 0)
 		end

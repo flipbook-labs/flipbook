@@ -40,7 +40,7 @@ end
 	The mouse moves to the point first, so the element passes through its hover
 	state before the press.
 ]]
-local function clickAsync(widget: DockWidgetPluginGui, target: GuiObject)
+local function clickAsync(widget: LayerCollector, target: GuiObject)
 	local virtualInput = UserInputService:CreateVirtualInput(widget)
 
 	waitForStableBounds(target)

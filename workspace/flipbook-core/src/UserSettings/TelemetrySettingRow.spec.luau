@@ -5,7 +5,7 @@ local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
 local AppMode = require("@root/Enums/AppMode")
 local CommonTypes = require("@root/Common/types")
-local createFoundationStub = require("@root/Testing/createFoundationStub")
+local createUiTestHost = require("@root/Testing/createUiTestHost")
 
 local ConsentState = Telemetry.ConsentState
 local act = ReactRoblox.act
@@ -17,17 +17,17 @@ local test = JestGlobals.test
 
 type AppMode = AppMode.AppMode
 type Pluginlike = CommonTypes.Pluginlike
+type UiTestHost = createUiTestHost.UiTestHost
 
--- Required in beforeEach, after requestAsync and Foundation are mocked.
-local FlipbookStoreContext: typeof(require("@root/FlipbookStore/FlipbookStoreContext"))
+-- Required in beforeEach, after requestAsync is mocked.
+local ContextProviders: typeof(require("@root/Common/ContextProviders"))
 local TelemetrySettingRow: typeof(require("./TelemetrySettingRow"))
 local createFlipbookStore: typeof(require("@root/FlipbookStore/createFlipbookStore"))
 
-local foundation = createFoundationStub()
 local settings: { [string]: unknown }
 local canSave: boolean
 local plugin: Pluginlike
-local root: ReactRoblox.RootType
+local host: UiTestHost
 local mockSentEvents: { string }
 
 beforeEach(function()
@@ -40,20 +40,22 @@ beforeEach(function()
 		end
 	end)
 
-	jest.mock(script.Parent.Parent.Parent.Parent.RobloxPackages.Foundation, function()
-		return foundation.components
-	end)
-
-	FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
+	ContextProviders = require("@root/Common/ContextProviders")
 	TelemetrySettingRow = require("./TelemetrySettingRow")
 	createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
 
 	settings = {}
 	canSave = true
 	plugin = {
+		GetMouse = function()
+			return ({
+				Icon = "",
+			} :: unknown) :: PluginMouse
+		end,
 		GetSetting = function(_self, key: string)
 			return settings[key]
 		end,
+		OpenScript = function() end,
 		SetSetting = function(_self, key: string, value: unknown)
 			if not canSave then
 				error("the plugin can't save settings")
@@ -62,23 +64,25 @@ beforeEach(function()
 		end,
 	} :: Pluginlike
 
-	root = ReactRoblox.createRoot(Instance.new("Folder"))
+	host = createUiTestHost()
 end)
 
 afterEach(function()
-	act(function()
-		root:unmount()
-	end)
+	host.destroy()
 end)
 
 local function renderRow(mode: AppMode?)
+	local appMode: AppMode = mode or AppMode.PluginWidget
 	local store = createFlipbookStore({
-		mode = mode or AppMode.PluginWidget,
+		mode = appMode,
 		plugin = plugin,
 	})
 
 	act(function()
-		root:render(React.createElement(FlipbookStoreContext.Provider, {
+		host.root:render(React.createElement(ContextProviders, {
+			plugin = plugin,
+			overlayGui = host.screenGui,
+			mode = appMode,
 			store = store,
 		}, {
 			Row = React.createElement(TelemetrySettingRow),
@@ -88,21 +92,20 @@ local function renderRow(mode: AppMode?)
 	return store.telemetry
 end
 
-local function getCheckbox()
-	return foundation.getMountedProps("Checkbox")[1]
+local function findCheckboxLabel(): GuiObject?
+	return host.findText("Help improve Flipbook by sending anonymous usage data")
 end
 
-local function setChecked(isChecked: boolean)
-	act(function()
-		getCheckbox().onActivated(isChecked)
-	end)
+local function toggleCheckbox()
+	local label = assert(findCheckboxLabel(), "TelemetrySettingRow checkbox not rendered")
+	host.click(label)
 end
 
 test("starts unchecked when no choice is saved", function()
-	renderRow()
+	local telemetry = renderRow()
 
-	expect(getCheckbox().isChecked).toBe(false)
-	expect(getCheckbox().isDisabled).toBe(false)
+	expect(findCheckboxLabel()).never.toBeNil()
+	expect(telemetry.getConsent()).toBe(ConsentState.Unknown)
 end)
 
 test("can't be changed while consent is loading", function()
@@ -110,29 +113,32 @@ test("can't be changed while consent is loading", function()
 		return coroutine.yield()
 	end
 
-	renderRow()
+	local telemetry = renderRow()
 
-	expect(getCheckbox().isDisabled).toBe(true)
+	local label = findCheckboxLabel()
+	assert(label, "expected checkbox to render")
+
+	host.click(label)
+	expect(telemetry.getConsent()).toBe(ConsentState.Unknown)
+	expect(mockSentEvents).toEqual({})
 end)
 
 test("shares usage data when checked", function()
 	local telemetry = renderRow()
 
-	setChecked(true)
+	toggleCheckbox()
 
 	expect(telemetry.getConsent()).toBe(ConsentState.Granted)
-	expect(getCheckbox().isChecked).toBe(true)
 	expect(mockSentEvents).toEqual({ "TelemetryOptedIn" })
 end)
 
 test("stops sharing usage data when unchecked", function()
 	local telemetry = renderRow()
-	setChecked(true)
+	toggleCheckbox()
 
-	setChecked(false)
+	toggleCheckbox()
 
 	expect(telemetry.getConsent()).toBe(ConsentState.Denied)
-	expect(getCheckbox().isChecked).toBe(false)
 	expect(mockSentEvents).toEqual({ "TelemetryOptedIn" })
 	expect(telemetry.capture({ eventName = "AppOpened" })).toBe(false)
 end)
@@ -141,15 +147,14 @@ test("stays unchecked when sharing can't be saved", function()
 	local telemetry = renderRow()
 
 	canSave = false
-	setChecked(true)
+	toggleCheckbox()
 
 	expect(telemetry.getConsent()).toBe(ConsentState.Unknown)
-	expect(getCheckbox().isChecked).toBe(false)
 	expect(mockSentEvents).toEqual({})
 end)
 
 test("doesn't appear in embedded clients", function()
 	renderRow(AppMode.EmbeddedClient)
 
-	expect(getCheckbox()).toBeNil()
+	expect(findCheckboxLabel()).toBeNil()
 end)

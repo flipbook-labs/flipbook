@@ -15,7 +15,7 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-local widget: DockWidgetPluginGui
+local widget: LayerCollector
 local container: Frame
 local root: ReactRoblox.RootType
 

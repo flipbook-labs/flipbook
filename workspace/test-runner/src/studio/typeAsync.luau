@@ -18,7 +18,7 @@ end
 	Each key press reaches the TextBox as its own event, so anything listening
 	to its text sees every change along the way, not only the final text.
 ]]
-local function typeAsync(widget: DockWidgetPluginGui, target: TextBox, text: string)
+local function typeAsync(widget: LayerCollector, target: TextBox, text: string)
 	local virtualInput = UserInputService:CreateVirtualInput(widget)
 
 	clickAsync(widget, target)

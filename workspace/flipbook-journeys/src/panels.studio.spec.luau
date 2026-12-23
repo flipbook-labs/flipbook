@@ -76,7 +76,7 @@ local function hasVisiblePlaceholder(placeholder: string): boolean
 	return false
 end
 
-local function clampToWidget(widget: DockWidgetPluginGui, position: Vector2): Vector2
+local function clampToWidget(widget: LayerCollector, position: Vector2): Vector2
 	local maxX = math.max(WIDGET_EDGE_PADDING, widget.AbsoluteSize.X - WIDGET_EDGE_PADDING)
 	local maxY = math.max(WIDGET_EDGE_PADDING, widget.AbsoluteSize.Y - WIDGET_EDGE_PADDING)
 	return Vector2.new(

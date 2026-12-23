@@ -1,22 +1,52 @@
+local Players = game:GetService("Players")
 local PluginGuiService = game:GetService("PluginGuiService")
 
 local constants = require("@root/constants")
 
--- How long to wait for the widget to be laid out before giving up.
+-- Seconds to wait for the returned LayerCollector to get a non-zero width.
 local LAYOUT_TIMEOUT = 2
 
 --[[
-	Returns the plugin widget that Studio specs render into. The test gateway
-	creates and shows it while `lute run test --studio` runs, so a Studio spec
-	run any other way finds no widget and fails here.
+	Returns the `LayerCollector` that interactive UI specs render into, waiting
+	until it has a non-zero `AbsoluteSize.X` before returning.
+
+	When a `DockWidgetPluginGui` named `constants.TEST_WIDGET_NAME` already
+	exists in `PluginGuiService` (as created by `createTestGateway` during
+	`lute run test --studio`), this returns it. Otherwise it creates or reuses a
+	`ScreenGui` of the same name under `Players.LocalPlayer.PlayerGui` (used by
+	`lute run test --local`), and errors if neither a plugin widget nor a local
+	player is available.
 ]]
-local function getTestWidget(): DockWidgetPluginGui
-	local widget = PluginGuiService:FindFirstChild(constants.TEST_WIDGET_NAME)
-	if not widget or not widget:IsA("DockWidgetPluginGui") then
-		error(`no {constants.TEST_WIDGET_NAME} widget. Run Studio specs with \`lute run test --studio\``)
+local function getTestWidget(): LayerCollector
+	local existing = PluginGuiService:FindFirstChild(constants.TEST_WIDGET_NAME)
+	local widget: LayerCollector
+
+	if existing and existing:IsA("DockWidgetPluginGui") then
+		widget = existing
+	else
+		local localPlayer = Players.LocalPlayer
+		if not localPlayer then
+			error(
+				`no {constants.TEST_WIDGET_NAME} widget. Run interactive specs with \`lute run test --local\` or \`--studio\``
+			)
+		end
+
+		local playerGui = localPlayer:WaitForChild("PlayerGui")
+		local screenGui = playerGui:FindFirstChild(constants.TEST_WIDGET_NAME)
+		if screenGui and screenGui:IsA("ScreenGui") then
+			widget = screenGui
+		else
+			local created = Instance.new("ScreenGui")
+			created.Name = constants.TEST_WIDGET_NAME
+			created.IgnoreGuiInset = true
+			created.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+			created.Parent = playerGui
+			widget = created
+		end
 	end
 
-	-- A widget lays out a frame after it's shown, and has no size until then.
+	-- Newly created widgets and ScreenGuis start at zero width until a layout
+	-- pass runs, so poll until AbsoluteSize.X is populated.
 	local elapsed = 0
 	while widget.AbsoluteSize.X == 0 do
 		elapsed += task.wait()

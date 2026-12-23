@@ -1,10 +1,12 @@
-local CoreGui = game:GetService("CoreGui")
-
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 
-local createFoundationStub = require("@root/Testing/createFoundationStub")
+local ContextProviders = require("@root/Common/ContextProviders")
+local MockPlugin = require("@root/Testing/MockPlugin")
+local createUiTestHost = require("@root/Testing/createUiTestHost")
+
+type UiTestHost = createUiTestHost.UiTestHost
 
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
@@ -23,21 +25,17 @@ function fakePlugin.OpenScript(self: typeof(fakePlugin), scriptToOpen: Instance)
 	table.insert(self.openedScripts, scriptToOpen)
 end
 
--- Required in beforeEach, after Foundation and PluginStore are mocked.
+-- Required in beforeEach, after PluginStore is mocked.
 local StorybookError: typeof(require("./StorybookError"))
 
-local foundation = createFoundationStub()
 local currentPlugin: typeof(fakePlugin)?
-local container: Folder
-local root: ReactRoblox.RootType
+local host: UiTestHost
+local moduleFolder: Folder
 
 beforeEach(function()
 	fakePlugin.openedScripts = {}
 	currentPlugin = fakePlugin
 
-	jest.mock(script.Parent.Parent.Parent.Parent.RobloxPackages.Foundation, function()
-		return foundation.components
-	end)
 	jest.mock(script.Parent.Parent.Plugin.PluginStore, function()
 		return {
 			get = function()
@@ -52,16 +50,13 @@ beforeEach(function()
 
 	StorybookError = require("./StorybookError")
 
-	container = Instance.new("Folder")
-	container.Parent = CoreGui
-	root = ReactRoblox.createRoot(container)
+	host = createUiTestHost()
+	moduleFolder = Instance.new("Folder")
+	moduleFolder.Parent = host.container
 end)
 
 afterEach(function()
-	act(function()
-		root:unmount()
-	end)
-	container:Destroy()
+	host.destroy()
 end)
 
 local function createBrokenStorybook(): (ModuleScript, string)
@@ -73,7 +68,7 @@ local function createBrokenStorybook(): (ModuleScript, string)
 		'\tstoryRoots = "not a table",',
 		"}",
 	}, "\n")
-	storybookModule.Parent = container
+	storybookModule.Parent = moduleFolder
 
 	local problem = `[string "{storybookModule:GetFullName()}"]:3: storyRoots must be a table`
 	return storybookModule, problem
@@ -81,48 +76,33 @@ end
 
 local function renderStorybookError(storybookModule: ModuleScript, problem: string, canOpenScript: boolean?)
 	act(function()
-		root:render(React.createElement(StorybookError, {
-			unavailableStorybook = {
-				problem = problem,
-				storybook = {
-					name = "Broken",
-					storyRoots = {},
-					source = storybookModule,
+		host.root:render(React.createElement(ContextProviders, {
+			plugin = MockPlugin.new(),
+			overlayGui = host.screenGui,
+		}, {
+			StorybookError = React.createElement(StorybookError, {
+				unavailableStorybook = {
+					problem = problem,
+					storybook = {
+						name = "Broken",
+						storyRoots = {},
+						source = storybookModule,
+					},
 				},
-			},
-			canOpenScript = canOpenScript,
+				canOpenScript = canOpenScript,
+			}),
 		}))
 	end)
-end
-
-local function findButton(text: string): typeof(foundation.getMountedProps("Button")[1])?
-	for _, buttonProps in foundation.getMountedProps("Button") do
-		if buttonProps.text == text then
-			return buttonProps
-		end
-	end
-	return nil
-end
-
-local function hasMountedText(text: string): boolean
-	for _, textProps in foundation.getMountedProps("Text") do
-		if textProps.Text == text then
-			return true
-		end
-	end
-	return false
 end
 
 test("opens the failed storybook's module in the Script Editor", function()
 	local storybookModule, problem = createBrokenStorybook()
 	renderStorybookError(storybookModule, problem)
 
-	local openButton = findButton("Open in Script Editor")
+	local openButton = host.findButton("Open in Script Editor")
 	assert(openButton, 'no "Open in Script Editor" button')
 
-	act(function()
-		openButton.onActivated()
-	end)
+	host.click(openButton)
 
 	expect(fakePlugin.openedScripts).toEqual({ storybookModule })
 end)
@@ -131,8 +111,8 @@ test("offers no way to open the script when disabled", function()
 	local storybookModule, problem = createBrokenStorybook()
 	renderStorybookError(storybookModule, problem, false)
 
-	expect(hasMountedText("Failed to load Broken")).toBe(true)
-	expect(findButton("Open in Script Editor")).toBeNil()
+	expect(host.hasText("Failed to load Broken")).toBe(true)
+	expect(host.findButton("Open in Script Editor")).toBeNil()
 end)
 
 test("offers no way to open the script without a plugin", function()
@@ -140,6 +120,6 @@ test("offers no way to open the script without a plugin", function()
 	local storybookModule, problem = createBrokenStorybook()
 	renderStorybookError(storybookModule, problem)
 
-	expect(hasMountedText("Failed to load Broken")).toBe(true)
-	expect(findButton("Open in Script Editor")).toBeNil()
+	expect(host.hasText("Failed to load Broken")).toBe(true)
+	expect(host.findButton("Open in Script Editor")).toBeNil()
 end)
