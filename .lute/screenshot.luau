@@ -20,7 +20,7 @@
 	macOS.
 ]]
 
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
+local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 local fs = require("@std/fs")
 local json = require("@std/json")
 local path = require("@std/path")

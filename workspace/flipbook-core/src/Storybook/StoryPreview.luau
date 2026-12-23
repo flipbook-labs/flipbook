@@ -6,6 +6,7 @@ local ReactCharm = require("@pkg/ReactCharm")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Storyteller = require("@pkg/Storyteller")
 
+local AppMode = require("@root/Enums/AppMode")
 local ErrorBoundary = require("@root/Common/ErrorBoundary")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local StoryError = require("@root/Storybook/StoryError")
@@ -13,8 +14,8 @@ local types = require("@root/Storybook/types")
 local useStoryControlValues = require("@root/StoryControls/useStoryControlValues")
 
 local e = React.createElement
+local useCallback = React.useCallback
 local useState = React.useState
-local useEffect = React.useEffect
 local useSignalState = ReactCharm.useSignalState
 
 type LoadedStory = Storyteller.LoadedStory<unknown>
@@ -31,16 +32,24 @@ local function StoryPreview(props: Props): React.Node
 	local isMountedInViewport = useSignalState(flipbookStore.story.getIsMountedInViewport)
 	local zoom = useSignalState(flipbookStore.story.getZoom)
 	local controls = useStoryControlValues()
-	local err: string?, setErr = useState<<string?>>(nil)
-
-	useEffect(function()
-		setErr(nil)
-	end, { props.story })
+	local errState, setErrState = useState<<{ story: LoadedStory, message: string }?>>(nil)
+	local err = if errState and errState.story == props.story then errState.message else nil
+	local onError = useCallback(function(message: string)
+		setErrState({
+			story = props.story,
+			message = message,
+		})
+	end, { props.story } :: { unknown })
+	local onOpenScript = if flipbookStore.story.getMode() == AppMode.PluginWidget
+		then flipbookStore.story.viewCode
+		else nil
 
 	if err then
 		return e(StoryError, {
 			LayoutOrder = props.LayoutOrder,
 			errorMessage = err,
+			storyModule = props.story.source,
+			onOpenScript = onOpenScript,
 		})
 	end
 
@@ -55,6 +64,8 @@ local function StoryPreview(props: Props): React.Node
 		fallback = function(problem: string)
 			return e(StoryError, {
 				errorMessage = problem,
+				storyModule = props.story.source,
+				onOpenScript = onOpenScript,
 			})
 		end,
 	}, {
@@ -62,7 +73,7 @@ local function StoryPreview(props: Props): React.Node
 			story = props.story,
 			controls = controls,
 			extraProps = props.extraProps,
-			onError = setErr,
+			onError = onError,
 		}),
 	})
 
