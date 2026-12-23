@@ -1,7 +1,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 
+local FlipbookJourneys = require("@workspace/flipbook-journeys/src")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 
@@ -20,6 +20,10 @@ export type UITestHost = {
 	hasText: (pattern: string) -> boolean,
 	destroy: () -> (),
 }
+
+local function isPreviewMode(): boolean
+	return _G.__FLIPBOOK_PREVIEW_MODE__ == true
+end
 
 local function waitFrames(count: number)
 	for _ = 1, count do
@@ -117,6 +121,15 @@ local function createUITestHost(): UITestHost
 	container.BackgroundTransparency = 1
 	container.Parent = screenGui
 
+	if isPreviewMode() then
+		local padding = Instance.new("UIPadding")
+		padding.PaddingTop = UDim.new(0, 24)
+		padding.PaddingBottom = UDim.new(0, 64)
+		padding.PaddingLeft = UDim.new(0, 24)
+		padding.PaddingRight = UDim.new(0, 24)
+		padding.Parent = container
+	end
+
 	local root = ReactRoblox.createRoot(container)
 
 	local function settle(frames: number?)
@@ -126,19 +139,20 @@ local function createUITestHost(): UITestHost
 	local function render(element: React.Node)
 		root:render(element)
 		settle(3)
+		if isPreviewMode() then
+			task.wait(0.35)
+		end
 	end
 
 	local function click(target: GuiObject)
 		waitForLayout(target)
-
-		local virtualInput = UserInputService:CreateVirtualInput(screenGui)
-		local position = target.AbsolutePosition - screenGui.AbsolutePosition + target.AbsoluteSize / 2
-		virtualInput:SendMousePosition(position)
-		task.wait(0.02)
-		virtualInput:SendMouseButton(position, Enum.UserInputType.MouseButton1, true)
-		task.wait(0.02)
-		virtualInput:SendMouseButton(position, Enum.UserInputType.MouseButton1, false)
+		FlipbookJourneys.clickAsync(screenGui, target, {
+			isFastForward = not isPreviewMode(),
+		})
 		waitFrames(2)
+		if isPreviewMode() then
+			task.wait(0.45)
+		end
 	end
 
 	local function findText(pattern: string): GuiObject?
@@ -177,9 +191,13 @@ local function createUITestHost(): UITestHost
 	end
 
 	local function destroy()
+		if isPreviewMode() then
+			task.wait(0.25)
+		end
 		root:unmount()
 		RunService.Heartbeat:Wait()
 		container:Destroy()
+		FlipbookJourneys.virtualCursor.reset(screenGui)
 		if ownsScreenGui then
 			screenGui:Destroy()
 		end

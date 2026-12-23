@@ -29,18 +29,21 @@ local function describeStoryJourneys(suiteName: string, story: unknown)
 		for _, journeyName in names do
 			test(journeyName, function()
 				local widget = getTestWidget()
+				local displayTitle = `{suiteName} › {journeyName}`
 				local widgetTitle = if widget:IsA("DockWidgetPluginGui") then widget.Title else nil
 				if widget:IsA("DockWidgetPluginGui") and widgetTitle then
-					widget.Title = `{widgetTitle}: {suiteName} › {journeyName}`
+					widget.Title = `{widgetTitle}: {displayTitle}`
 				end
+				widget:SetAttribute("Title", displayTitle)
 
 				local ok, resultOrErr = pcall(function()
 					return FlipbookJourneys.runStoryJourney(story, journeyName, {
 						widget = widget,
-						fastForward = true,
+						fastForward = _G.__FLIPBOOK_PREVIEW_MODE__ ~= true,
 					})
 				end)
 
+				widget:SetAttribute("Title", nil)
 				if widget:IsA("DockWidgetPluginGui") and widgetTitle then
 					widget.Title = widgetTitle
 				end
