@@ -119,3 +119,30 @@ test("resize, snap-to-close, and toggle the controls panel", function()
 	expect(controlsPanel.AbsoluteSize.Y).toBeGreaterThanOrEqual(constants.CONTROLS_MIN_HEIGHT)
 	expect(#journey.query('TextBox[PlaceholderText = "Enter text..."]')).toBe(1)
 end)
+
+test("clicking another tab while a multi-tab drawer is collapsed reopens it", function()
+	journey.clickText("Example Storybook")
+	journey.clickText("JourneyDemo")
+	journey.waitForText("Hello, Guest!", "TextLabel")
+
+	local handle = journey.waitFor("#Top")
+	local drawer = handle.Parent :: GuiObject
+
+	-- Snap the 2-tab drawer closed, then click the inactive Journeys tab.
+	journey.drag("#Top", Vector2.new(0, drawer.AbsoluteSize.Y - 16), 0.8)
+	expect(drawer.AbsoluteSize.Y).toBe(COLLAPSED_CONTROLS_HEIGHT)
+	expect(journey.hasText("defaultGreeting")).toBe(false)
+
+	journey.click('#TabsWrapper >> TextLabel[Text = "Journeys (2)"]')
+	expect(drawer.AbsoluteSize.Y).toBeGreaterThanOrEqual(constants.CONTROLS_MIN_HEIGHT)
+	journey.waitForText("Play")
+
+	-- Collapse via the chevron, then click Controls to reopen and switch back.
+	journey.click("#CollapseToggle >> #Icon")
+	expect(drawer.AbsoluteSize.Y).toBe(COLLAPSED_CONTROLS_HEIGHT)
+	expect(journey.hasText("Play")).toBe(false)
+
+	journey.click('#TabsWrapper >> TextLabel[Text = "Controls"]')
+	expect(drawer.AbsoluteSize.Y).toBeGreaterThanOrEqual(constants.CONTROLS_MIN_HEIGHT)
+	journey.waitForText("defaultGreeting")
+end)
