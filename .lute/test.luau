@@ -1,5 +1,6 @@
 local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
 local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
+local json = require("@std/json")
 local path = require("@std/path")
 local process = require("@std/process")
 local system = require("@std/system")
@@ -33,6 +34,9 @@ args:add("build-only", "flag", {
 args:add("run-only", "flag", {
 	help = "Run cloud tests from an existing test place",
 })
+args:add("local", "flag", {
+	help = "Run the Jest suite locally through r-engine instead of Open Cloud",
+})
 args:add("studio", "flag", {
 	help = "Run the .studio.spec modules in a local Roblox Studio instead of the Open Cloud suite",
 })
@@ -46,6 +50,7 @@ if args:has("studio") then
 	process.exit(if passed then 0 else 1)
 end
 
+local isLocal = args:has("local")
 local buildOnly = args:has("build-only")
 local runOnly = args:has("run-only")
 if buildOnly and runOnly then
@@ -58,10 +63,10 @@ local apiKey = args:get("apiKey")
 if not apiKey or apiKey == "" then
 	apiKey = process.env.ROBLOX_API_KEY
 end
-if not buildOnly and (not apiKey or apiKey == "") then
+if not buildOnly and not isLocal and (not apiKey or apiKey == "") then
 	error(table.concat({
 		"Cloud tests need an Open Cloud API key, from ROBLOX_API_KEY in .env or the --apiKey flag.",
-		"You don't need one to contribute. Run `lute run check` locally, then open a draft pull request, and CI runs the cloud tests for you.",
+		"Run `lute run test --local` to execute the Jest suite offline through r-engine, or open a draft pull request and let CI run the cloud tests.",
 	}, "\n\n"))
 end
 
@@ -88,6 +93,11 @@ if not runOnly then
 			name = "Flipbook",
 			tree = {
 				["$className"] = "DataModel",
+				Workspace = {
+					["$properties"] = {
+						SignalBehavior = "Immediate",
+					},
+				},
 				ServerScriptService = {
 					["$properties"] = {
 						LoadStringEnabled = true,
@@ -106,6 +116,60 @@ if not runOnly then
 end
 
 if not buildOnly then
+	if isLocal then
+		--[[
+			`r-engine` runs a harness module that returns `function(Context)`, so
+			local runs use `.lute/tasks/run-local-tests.luau` rather than the
+			top-level `rocale` script below. Client play mode gives specs
+			`RenderStepped` and a real viewport, plugin identity (5) permits
+			writing `ModuleScript.Source` for reload tests, `--load-module`
+			enables `debug.loadmodule` for Jest, and `--seconds` sets the
+			virtual-time budget for async specs. `r-engine` writes a JSON report
+			to stdout and a one-line summary to stderr.
+		]]
+		local result = process.run({
+			"r-engine",
+			"run",
+			"--harness",
+			".lute/tasks/run-local-tests.luau",
+			"--snapshot",
+			placePath,
+			"--run-context",
+			"client",
+			"--mode",
+			"play",
+			"--identity",
+			"5",
+			"--viewport",
+			"1280x800",
+			"--load-module",
+			"--seconds",
+			"15",
+		})
+
+		local ok, parsed = pcall(json.deserialize, result.stdout)
+		local report = if ok then json.asObject(parsed) else nil
+		local outputLines = if report then json.asArray(report.output) else nil
+
+		if outputLines then
+			for _, entry in outputLines do
+				local item = json.asObject(entry)
+				if item and type(item.message) == "string" then
+					print(item.message)
+				end
+			end
+		elseif result.stdout ~= "" then
+			print(result.stdout)
+		end
+
+		if result.stderr ~= "" then
+			print(result.stderr)
+		end
+
+		local passed = result.ok and report ~= nil and report.status == "ok"
+		process.exit(if passed then 0 else 1)
+	end
+
 	run("rocale", {
 		"run",
 		"--script",

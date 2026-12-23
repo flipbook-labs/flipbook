@@ -1,5 +1,5 @@
-local CoreGui = game:GetService("CoreGui")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
 
 local JestGlobals = require("@pkg/JestGlobals")
 local ReactRoblox = require("@pkg/ReactRoblox")
@@ -22,7 +22,7 @@ local app: typeof(createEmbeddedFlipbookApp(Instance.new("ScreenGui")))?
 
 beforeEach(function()
 	container = Instance.new("Folder")
-	container.Parent = CoreGui
+	container.Parent = StarterGui
 
 	screenGui = Instance.new("ScreenGui")
 	screenGui.Parent = container

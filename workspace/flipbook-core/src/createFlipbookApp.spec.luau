@@ -1,4 +1,4 @@
-local CoreGui = game:GetService("CoreGui")
+local StarterGui = game:GetService("StarterGui")
 
 local JestGlobals = require("@pkg/JestGlobals")
 local ReactRoblox = require("@pkg/ReactRoblox")
@@ -64,7 +64,7 @@ beforeEach(function()
 	createFlipbookApp = require("./createFlipbookApp")
 
 	container = Instance.new("ScreenGui")
-	container.Parent = CoreGui
+	container.Parent = StarterGui
 end)
 
 afterEach(function()
