@@ -86,7 +86,7 @@ test("fades in the resolved username with TweenService", function()
 		if label.Text == "@Roblox" and label.TextTransparency > 0.01 and label.TextTransparency < 0.99 then
 			observedMidTween = true
 		end
-		if label.Text == "@Roblox" and label.TextTransparency <= 0.01 and elapsed >= 0.4 then
+		if label.Text == "@Roblox" and label.TextTransparency == 0 and elapsed >= 0.4 then
 			break
 		end
 	end
