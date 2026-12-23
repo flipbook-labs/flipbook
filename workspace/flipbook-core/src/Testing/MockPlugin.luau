@@ -1,9 +1,9 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+
 local MockPlugin = {}
 MockPlugin.__index = MockPlugin
 
-local CommonTypes = require("@root/Common/types")
-
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 
 local function simulateDiskAccess()
 	task.wait()

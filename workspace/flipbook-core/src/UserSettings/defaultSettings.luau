@@ -108,12 +108,32 @@ local colorMode: DropdownSetting = {
 	},
 }
 
-local function themeNameChoice(themeName: Foundation.ThemeName): SettingChoice
-	return {
-		name = themeName,
-		displayName = themeName,
-		description = `Use the {themeName} theme`,
-	}
+local THEME_NAMES: { Foundation.ThemeName } = {
+	ThemeName.Default,
+	ThemeName.CircuitRush,
+	ThemeName.CosmicDust,
+	ThemeName.ElectricLime,
+	ThemeName.HyperPlum,
+	ThemeName.InfernoBlast,
+	ThemeName.Kids,
+	ThemeName.KineticEnergy,
+	ThemeName.LavaGlow,
+	ThemeName.NebulaDrift,
+	ThemeName.NitroFrost,
+	ThemeName.PixelPop,
+	ThemeName.PolarFreeze,
+	ThemeName.QuantumPulse,
+	ThemeName.StarBurst,
+	ThemeName.SuperCharge,
+}
+
+local themeNameChoices: { SettingChoice } = {}
+for _, name in THEME_NAMES do
+	table.insert(themeNameChoices, {
+		name = name,
+		displayName = name,
+		description = `Use the {name} theme`,
+	})
 end
 
 local themeName: DropdownSetting = {
@@ -122,24 +142,7 @@ local themeName: DropdownSetting = {
 	displayName = "Theme",
 	description = "Select the app theme that Flipbook and stories render with",
 	settingType = SettingType.Dropdown,
-	choices = {
-		themeNameChoice(ThemeName.Default),
-		themeNameChoice(ThemeName.CircuitRush),
-		themeNameChoice(ThemeName.CosmicDust),
-		themeNameChoice(ThemeName.ElectricLime),
-		themeNameChoice(ThemeName.HyperPlum),
-		themeNameChoice(ThemeName.InfernoBlast),
-		themeNameChoice(ThemeName.Kids),
-		themeNameChoice(ThemeName.KineticEnergy),
-		themeNameChoice(ThemeName.LavaGlow),
-		themeNameChoice(ThemeName.NebulaDrift),
-		themeNameChoice(ThemeName.NitroFrost),
-		themeNameChoice(ThemeName.PixelPop),
-		themeNameChoice(ThemeName.PolarFreeze),
-		themeNameChoice(ThemeName.QuantumPulse),
-		themeNameChoice(ThemeName.StarBurst),
-		themeNameChoice(ThemeName.SuperCharge),
-	},
+	choices = themeNameChoices,
 }
 
 local sidebarWidth: NumberSetting = {

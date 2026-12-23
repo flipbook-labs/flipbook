@@ -1,41 +1,25 @@
+local FlipbookAgents = require("@workspace/flipbook-agents/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Telemetry = require(script.Parent.Parent["flipbook-telemetry"])
 
 local AppErrorFallback = require("@root/Common/AppErrorFallback")
-local AppMode = require("@root/Enums/AppMode")
-local CommonTypes = require("@root/Common/types")
 local ContextProviders = require("@root/Common/ContextProviders")
-local EmbeddingTypes = require("@root/Embedding/types")
 local ErrorBoundary = require("@root/Common/ErrorBoundary")
-local FlipbookAgents = require("@workspace/flipbook-agents/src")
 local FlipbookApp = require("@root/FlipbookApp")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
 local logger = require("@root/logger")
 
-type AppMode = AppMode.AppMode
+type AppMode = FlipbookRuntime.AppMode
 type AgentController = FlipbookAgents.AgentController
-type LaunchData = EmbeddingTypes.LaunchData
-type Pluginlike = CommonTypes.Pluginlike
+type LaunchData = FlipbookRuntime.LaunchData
+type Pluginlike = FlipbookRuntime.Pluginlike
 type TelemetryClient = Telemetry.TelemetryClient
 
-export type Options = {
-	launchData: LaunchData?,
-	plugin: Pluginlike?,
-	overlayGui: GuiBase2d?,
-	mode: AppMode?,
-	agentController: AgentController?,
-	telemetry: TelemetryClient?,
-	trackLifecycleTelemetry: boolean?,
-}
+local AppMode = FlipbookRuntime.AppMode
 
-local defaultPlugin: Pluginlike = {
-	GetSetting = function()
-		return nil
-	end,
-	OpenScript = function() end,
-	SetSetting = function() end,
-}
+export type Options = FlipbookRuntime.AppMountOptions
 
 local function stopwatch(callback: () -> ()): string
 	local start = os.clock()
@@ -46,7 +30,7 @@ end
 local function createFlipbookApp(container: GuiBase2d, options: Options?)
 	local root = ReactRoblox.createRoot(container)
 	local appOptions: Options = options or {}
-	local appPlugin = appOptions.plugin or defaultPlugin
+	local appPlugin = appOptions.plugin or FlipbookRuntime.defaultPlugin
 	local appMode: AppMode = appOptions.mode or AppMode.PluginWidget
 	local trackLifecycleTelemetry = appOptions.trackLifecycleTelemetry ~= false
 

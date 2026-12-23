@@ -9,13 +9,13 @@ This skill holds the contracts that the code does not make obvious. For repo lay
 
 ## Pluginlike and embedding
 
-Flipbook runs in two places: as a Studio plugin, and as a client-side app embedded in an experience. Both mount through `createFlipbookApp`, which takes a `Pluginlike` instead of the real `plugin` object. `Pluginlike` is declared in `workspace/flipbook-core/src/Common/types.luau` and has three methods: `GetSetting`, `SetSetting`, and `OpenScript`.
+Flipbook runs in two places: as a Studio plugin, and as a client-side app embedded in an experience. Both mount through `createFlipbookApp`, which takes a `Pluginlike` instead of the real `plugin` object. `Pluginlike` is declared in `workspace/flipbook-runtime/src/types.luau` and has three methods: `GetSetting`, `SetSetting`, and `OpenScript`.
 
-The type is the decoupling point. Code in `flipbook-core` must not reach for any other member of `plugin`, because the embedded runtime has no plugin to call. When no plugin is passed, `createFlipbookApp` substitutes a stub (`defaultPlugin`) whose settings reads return nil and whose `OpenScript` does nothing. If you need a new plugin capability, add it to `Pluginlike`, give the stub a safe default, and decide what the embedded context does without it.
+The type is the decoupling point. Code in `flipbook-core` must not reach for any other member of `plugin`, because the embedded runtime has no plugin to call. When no plugin is passed, `createFlipbookApp` substitutes a stub (`defaultPlugin` from `flipbook-runtime`) whose settings reads return nil and whose `OpenScript` does nothing. If you need a new plugin capability, add it to `Pluginlike`, give the stub a safe default, and decide what the embedded context does without it.
 
-The entry points differ by wrapper:
+The entry points live in `flipbook-runtime` and are bound to `createFlipbookApp` by `flipbook-core`:
 
-- `createFlipbookPlugin` passes the real plugin, a dock widget, and `AppMode.PluginWidget`. It mounts lazily when the widget becomes visible.
+- `createFlipbookPlugin` passes the real plugin, a dock widget, and `AppMode.PluginWidget`. It mounts eagerly for agent discovery and tracks session telemetry from widget visibility.
 - `createEmbeddedFlipbookApp` passes a `ScreenGui` and `AppMode.EmbeddedClient`, and mounts immediately.
 
 Branch on `AppMode` for context-specific UI. The topbar already does this: the viewport control only shows in the plugin, and the "Embed into Experience" action is hidden once embedded.
@@ -65,7 +65,7 @@ The internal build is a mirror of the community build, not a privileged tier. It
 
 ### Telemetry
 
-Every in-plugin event goes through the telemetry client's `capture`, which sends nothing unless consent is `Granted`. Keep that single gate. The client lives in `workspace/flipbook-telemetry`, and `createTelemetry` connects it to plugin settings and the backend. An app has one client. The plugin creates it and passes it to the app, so the events it sends when the widget opens and closes follow the consent chosen there. Consent starts `Unknown`. The first-run dialog (`TelemetryConsentDialog`) and the Settings row (`TelemetrySettingRow`) change it. The embedded client never collects. Events carry a random ID that the client creates when someone grants consent and deletes when they revoke it, never a user ID. `types.luau` in `flipbook-telemetry` mirrors the backend's event enum, so the backend must accept an event before the plugin sends it. Do not add event properties that hold user IDs, names, file paths, or place or universe IDs.
+Every in-plugin event goes through the telemetry client's `capture`, which sends nothing unless consent is `Granted`. Keep that single gate. The client lives in `workspace/flipbook-telemetry`, and `createTelemetry` in `workspace/flipbook-http` connects it to plugin settings and the backend. An app has one client. The plugin creates it and passes it to the app, so the events it sends when the widget opens and closes follow the consent chosen there. Consent starts `Unknown`. The first-run dialog (`TelemetryConsentDialog`) and the Settings row (`TelemetrySettingRow`) change it. The embedded client never collects. Events carry a random ID that the client creates when someone grants consent and deletes when they revoke it, never a user ID. `types.luau` in `flipbook-telemetry` mirrors the backend's event enum, so the backend must accept an event before the plugin sends it. Do not add event properties that hold user IDs, names, file paths, or place or universe IDs.
 
 Release-pipeline health is reported separately from Lute through `.lute/posthog.luau`. That path never runs inside the plugin.
 
@@ -78,8 +78,8 @@ Mark any claim about UI Labs or another storybook tool as unverified unless you 
 **Re-verify these claims when this skill next loads.** Run these from the repo root. A command that fails or prints nothing means the skill needs updating:
 
 ```sh
-git grep -n -E "createFlipbookPlugin|createEmbeddedFlipbookApp" -- workspace/flipbook-core/src
-git grep -n "type Pluginlike" -- workspace/flipbook-core/src
+git grep -n -E "createFlipbookPlugin|createEmbeddedFlipbookApp" -- workspace/flipbook-core/src workspace/flipbook-runtime/src
+git grep -n "type Pluginlike" -- workspace/flipbook-runtime/src
 git grep -n "FLIPBOOK_RUNTIME_TAG" -- workspace
 git grep -n "ConsentState.Granted" -- workspace/flipbook-telemetry/src/createTelemetryClient.luau
 git grep -n -E "TelemetryConsentDialog|TelemetrySettingRow" -- workspace/flipbook-core/src
