@@ -4,6 +4,7 @@ local TweenService = game:GetService("TweenService")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
+local logger = require("@root/logger")
 local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
 
 local useEffect = React.useEffect
@@ -37,8 +38,14 @@ local function RobloxProfile(props: Props)
 				return Players:GetNameFromUserIdAsync(props.userId)
 			end)
 
-			if ok and not isCancelled then
+			if isCancelled then
+				return
+			end
+
+			if ok then
 				setUsername(resolvedUsername)
+			else
+				logger:Warn(`Failed to look up username for userId {props.userId}: {resolvedUsername}`)
 			end
 		end)
 

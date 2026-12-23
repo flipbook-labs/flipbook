@@ -1,10 +1,12 @@
 local CoreGui = game:GetService("CoreGui")
 
 local JestGlobals = require("@pkg/JestGlobals")
+local Log = require("@pkg/Log")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 
 local ContextProviders = require("@root/Common/ContextProviders")
+local LogsStore = require("@root/Logs/LogsStore")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local RobloxProfile = require("./RobloxProfile")
 
@@ -102,4 +104,35 @@ test("ignores stale lookup results after userId changes", function()
 
 	local label = findUsernameLabel()
 	expect(label.Text).toBe("@SecondUser")
+end)
+
+test("logs a warning and keeps the username empty when lookup fails", function()
+	local logsStore = LogsStore.get()
+	local historyBefore = #logsStore.getHistory()
+
+	act(function()
+		root:render(React.createElement(ContextProviders, {
+			plugin = MockPlugin.new(),
+		}, {
+			Profile = React.createElement(RobloxProfile, {
+				userId = 424242,
+				getUsernameAsync = function()
+					error("HTTP 503 Service Unavailable")
+				end,
+			}),
+		}))
+		task.wait()
+	end)
+
+	local label = findUsernameLabel()
+	expect(label.Text).toBe("")
+	expect(label.TextTransparency).toBe(1)
+
+	local historyAfter = logsStore.getHistory()
+	expect(#historyAfter).toBe(historyBefore + 1)
+
+	local latest = historyAfter[#historyAfter]
+	expect(latest.LogLevel).toBe(Log.LogLevel.Warning)
+	expect(tostring(latest.Args[1])).toContain("424242")
+	expect(tostring(latest.Args[1])).toContain("HTTP 503 Service Unavailable")
 end)
