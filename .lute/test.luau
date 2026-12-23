@@ -6,6 +6,7 @@ local path = require("@std/path")
 local process = require("@std/process")
 local system = require("@std/system")
 
+local ensureRobloxFonts = require("@scripts/lib/ensureRobloxFonts")
 local project = require("@repo/project")
 local rojoBuild = require("@scripts/lib/rojoBuild")
 local runStudioSpecs = require("@scripts/lib/runStudioSpecs")
@@ -122,6 +123,11 @@ end
 
 if not buildOnly then
 	if isEmulated then
+		local fetchedContentDir = ensureRobloxFonts()
+		if fetchedContentDir then
+			process.env.R_INTERFACE_ROBLOX_CONTENT = fetchedContentDir
+		end
+
 		--[[
 			`r-interface record` runs the embedded `r-engine` VM with the full
 			GUI layout and `UserInputService:CreateVirtualInput` layer installed.
