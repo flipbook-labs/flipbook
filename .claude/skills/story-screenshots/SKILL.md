@@ -105,7 +105,7 @@ ffmpeg -v error -i <clip> -f null -
 rm -rf build/screenshots/frames/<name> && mkdir -p build/screenshots/frames/<name>
 ffmpeg -v error -i <clip> -vf fps=2 build/screenshots/frames/<name>/frame-%03d.png
 ffmpeg -v error -i <clip> -frames:v 1 build/screenshots/frames/<name>/first.png
-ffmpeg -v error -sseof -0.05 -i <clip> -frames:v 1 build/screenshots/frames/<name>/last.png
+ffmpeg -v error -sseof -1 -i <clip> -update 1 build/screenshots/frames/<name>/last.png
 ```
 
 - The full decode prints nothing and exits zero on a healthy file, catching truncated or broken encodes that a header probe misses.
