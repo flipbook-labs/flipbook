@@ -1,7 +1,9 @@
 local PlaybackMode = require("@root/runner/PlaybackMode")
 local StepStatus = require("@root/runner/StepStatus")
 local clickAsync = require("@root/input/clickAsync")
+local collectSearchRoots = require("@root/selectors/collectSearchRoots")
 local createJourneyContext = require("@root/runner/createJourneyContext")
+local createJourneyPlayer = require("@root/runner/createJourneyPlayer")
 local createRunController = require("@root/runner/createRunController")
 local dragAsync = require("@root/input/dragAsync")
 local inputTiming = require("@root/input/inputTiming")
@@ -21,6 +23,10 @@ export type JourneyConfig = types.JourneyConfig
 export type JourneyContext = types.JourneyContext
 export type JourneyContextOptions = types.JourneyContextOptions
 export type JourneyPlayFn = types.JourneyPlayFn
+export type JourneyPlayer = types.JourneyPlayer
+export type JourneyPlayerOptions = types.JourneyPlayerOptions
+export type JourneyPlayerPlayOptions = types.JourneyPlayerPlayOptions
+export type JourneyPlayerState = types.JourneyPlayerState
 export type JourneyRunController = types.JourneyRunController
 export type JourneyRunOptions = types.JourneyRunOptions
 export type JourneyRunResult = types.JourneyRunResult
@@ -41,7 +47,9 @@ return {
 	StepStatus = StepStatus,
 
 	clickAsync = clickAsync,
+	collectSearchRoots = collectSearchRoots,
 	createJourneyContext = createJourneyContext,
+	createJourneyPlayer = createJourneyPlayer,
 	createRunController = createRunController,
 	describeMatches = queryShown.describeMatches,
 	describeScreen = queryShown.describeScreen,
