@@ -13,6 +13,7 @@ local runStoryJourney = require("@root/runner/runStoryJourney")
 local scrollIntoView = require("@root/input/scrollIntoView")
 local typeAsync = require("@root/input/typeAsync")
 local types = require("@root/runner/types")
+local virtualCursor = require("@root/input/virtualCursor")
 
 export type Journey = types.Journey
 export type JourneyAction = types.JourneyAction
@@ -57,4 +58,5 @@ return {
 	runStoryJourney = runStoryJourney,
 	scrollIntoView = scrollIntoView,
 	typeAsync = typeAsync,
+	virtualCursor = virtualCursor,
 }

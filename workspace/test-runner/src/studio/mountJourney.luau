@@ -83,6 +83,7 @@ local function mountJourney(): Journey
 			app.destroy()
 		end)
 		container:Destroy()
+		FlipbookJourneys.virtualCursor.reset(widget)
 		widget.Title = widgetTitle
 		if not ok then
 			error(problem, 0)

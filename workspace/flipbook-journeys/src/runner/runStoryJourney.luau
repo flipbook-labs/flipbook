@@ -4,6 +4,7 @@ local Storyteller = require("@pkg/Storyteller")
 
 local runJourney = require("@root/runner/runJourney")
 local types = require("@root/runner/types")
+local virtualCursor = require("@root/input/virtualCursor")
 
 type Journey = types.Journey
 type JourneyRunResult = types.JourneyRunResult
@@ -125,7 +126,11 @@ local function runStoryJourney(story: unknown, journeyName: string, options: Run
 			getRoots = function(): { Instance }
 				local roots: { Instance } = { container }
 				for _, child in options.widget:GetChildren() do
-					if child ~= container and not container:IsDescendantOf(child) then
+					if
+						child ~= container
+						and child.Name ~= virtualCursor.OVERLAY_NAME
+						and not container:IsDescendantOf(child)
+					then
 						table.insert(roots, child)
 					end
 				end

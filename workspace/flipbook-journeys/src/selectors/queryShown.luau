@@ -4,10 +4,16 @@
 	visible.
 ]]
 
--- An element counts as shown when it and every GuiObject above it are visible.
+local virtualCursor = require("@root/input/virtualCursor")
+
+-- An element counts as shown when it and every GuiObject above it are visible,
+-- excluding the runner's own virtual cursor overlay.
 local function isShown(instance: GuiObject): boolean
 	local current: Instance? = instance
 	while current and current:IsA("GuiObject") do
+		if current.Name == virtualCursor.OVERLAY_NAME then
+			return false
+		end
 		if not current.Visible then
 			return false
 		end
