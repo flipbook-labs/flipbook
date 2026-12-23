@@ -61,30 +61,27 @@ afterEach(function()
 	root:Destroy()
 end)
 
-local function createOptions(available: { LoadedStorybook }): Options
-	return {
-		storybooks = {
-			available = available,
-			unavailable = {},
-		},
-		getCurrentStory = function()
-			return openedStory, if openedStory then storybook else nil
-		end,
-		openStory = function(nextStory)
-			openedStory = nextStory
-		end,
-	}
-end
-
 local function TestComponent(props: { options: Options })
 	useAgentRegistration(props.options)
 	return nil
 end
 
-local function renderWithController(options: Options)
+local function renderWithController(available: { LoadedStorybook })
 	local reactRoot = ReactRoblox.createRoot(Instance.new("Folder"))
 
-	local function render(nextOptions: Options)
+	local function render(nextAvailable: { LoadedStorybook })
+		local nextOptions: Options = {
+			storybooks = {
+				available = nextAvailable,
+				unavailable = {},
+			},
+			getCurrentStory = function()
+				return openedStory, if openedStory then storybook else nil
+			end,
+			openStory = function(nextStory)
+				openedStory = nextStory
+			end,
+		}
 		act(function()
 			reactRoot:render(React.createElement(AgentContext.Provider, {
 				value = controller,
@@ -96,7 +93,7 @@ local function renderWithController(options: Options)
 		end)
 	end
 
-	render(options)
+	render(available)
 
 	return {
 		rerender = render,
@@ -109,7 +106,7 @@ local function renderWithController(options: Options)
 end
 
 test("routes the controller's app actions to the mounted app", function()
-	local rendered = renderWithController(createOptions({ storybook }))
+	local rendered = renderWithController({ storybook })
 
 	expect(controller.listStorybooks()[1].name).toBe("Example")
 	expect(controller.getCurrentStory()).toBeNil()
@@ -126,11 +123,11 @@ test("routes the controller's app actions to the mounted app", function()
 end)
 
 test("reads the app's latest state after it re-renders", function()
-	local rendered = renderWithController(createOptions({}))
+	local rendered = renderWithController({})
 
 	expect(#controller.listStorybooks()).toBe(0)
 
-	rendered.rerender(createOptions({ storybook }))
+	rendered.rerender({ storybook })
 
 	expect(#controller.listStorybooks()).toBe(1)
 
@@ -138,7 +135,7 @@ test("reads the app's latest state after it re-renders", function()
 end)
 
 test("removes the app from the controller when it unmounts", function()
-	local rendered = renderWithController(createOptions({ storybook }))
+	local rendered = renderWithController({ storybook })
 
 	rendered.unmount()
 

@@ -1,3 +1,4 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
@@ -19,6 +20,7 @@ local Divider = Foundation.Divider
 local Text = Foundation.Text
 local View = Foundation.View
 
+local AppMode = FlipbookRuntime.AppMode
 local createStoryControlsStore = FlipbookStoryteller.createStoryControlsStore
 
 local e = React.createElement
@@ -82,6 +84,9 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 		plugin = plugin,
 		widget = overlayGui,
 	})
+	local onOpenScript = if flipbookStore.story.getMode() == AppMode.PluginWidget
+		then flipbookStore.story.viewCode
+		else nil
 
 	return e(
 		StoryControlsContext.StoryControlsProvider,
@@ -93,6 +98,8 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 		}, {
 			Error = storyError ~= nil and e(StoryError, {
 				errorMessage = storyError,
+				storyModule = props.selectedStory.storyModule,
+				onOpenScript = onOpenScript,
 			}),
 
 			Story = story ~= nil and e(View, {

@@ -16,9 +16,7 @@ end
 
 local function getLogLevelColor(tokens: Foundation.Tokens, logLevel: string): Color3
 	local lower = logLevel:lower()
-	if lower == "debug" then
-		return tokens.Color.Content.Muted.Color3
-	elseif lower == "warn" then
+	if lower == "warn" then
 		return tokens.Color.System.Warning.Color3
 	elseif lower == "err" then
 		return tokens.Color.System.Alert.Color3

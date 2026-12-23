@@ -7,23 +7,21 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local test = JestGlobals.test
 
-local function createSchema(): Storyteller.StoryControlsSchema
-	return {
-		name = Storyteller.createStringControl("Alice"),
-		count = Storyteller.createNumberControl(5),
-	}
-end
+local SCHEMA: Storyteller.StoryControlsSchema = {
+	name = Storyteller.createStringControl("Alice"),
+	count = Storyteller.createNumberControl(5),
+}
 
 describe("getControlValue", function()
 	test("returns the schema default before any override is set", function()
-		local store = createStoryControlsStore(createSchema())
+		local store = createStoryControlsStore(SCHEMA)
 
 		expect(store.getControlValue("name")()).toBe("Alice")
 		expect(store.getControlValue("count")()).toBe(5)
 	end)
 
 	test("returns the override after setControl is called", function()
-		local store = createStoryControlsStore(createSchema())
+		local store = createStoryControlsStore(SCHEMA)
 
 		store.setControl("name", "Bob")
 
@@ -31,7 +29,7 @@ describe("getControlValue", function()
 	end)
 
 	test("override does not affect other controls", function()
-		local store = createStoryControlsStore(createSchema())
+		local store = createStoryControlsStore(SCHEMA)
 
 		store.setControl("name", "Bob")
 
@@ -39,7 +37,7 @@ describe("getControlValue", function()
 	end)
 
 	test("returns the same getter reference on repeated calls for the same key", function()
-		local store = createStoryControlsStore(createSchema())
+		local store = createStoryControlsStore(SCHEMA)
 
 		local getter1 = store.getControlValue("name")
 		local getter2 = store.getControlValue("name")
@@ -50,7 +48,7 @@ end)
 
 describe("getControls", function()
 	test("returns a flat map of all effective control values", function()
-		local store = createStoryControlsStore(createSchema())
+		local store = createStoryControlsStore(SCHEMA)
 
 		expect(store.getControls()).toEqual({
 			name = "Alice",
@@ -59,7 +57,7 @@ describe("getControls", function()
 	end)
 
 	test("reflects overrides in the full map", function()
-		local store = createStoryControlsStore(createSchema())
+		local store = createStoryControlsStore(SCHEMA)
 
 		store.setControl("name", "Charlie")
 

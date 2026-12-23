@@ -28,16 +28,10 @@ export type Dependencies = {
 	openStory: (storyModule: ModuleScript, storybook: LoadedStorybook?) -> (),
 }
 
-local function serializeStorybook(storybook: LoadedStorybook): StorybookInfo
-	return {
-		name = storybook.name,
-		path = getInstancePath(storybook.source),
-	}
-end
-
 local function serializeStory(story: ModuleScript, storybook: LoadedStorybook?): StoryInfo
+	local name = story.Name:gsub("%.story$", "")
 	return {
-		name = story.Name:gsub("%.story$", ""),
+		name = name,
 		path = getInstancePath(story),
 		storybook = if storybook then getInstancePath(storybook.source) else nil,
 	}
@@ -95,9 +89,12 @@ local function createAppAdapter(dependencies: Dependencies): AppAdapter
 		end,
 
 		listStorybooks = function()
-			local result = {}
+			local result: { StorybookInfo } = {}
 			for _, storybook in dependencies.getStorybooks().available do
-				table.insert(result, serializeStorybook(storybook))
+				table.insert(result, {
+					name = storybook.name,
+					path = getInstancePath(storybook.source),
+				})
 			end
 			return result
 		end,

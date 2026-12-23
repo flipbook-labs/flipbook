@@ -55,7 +55,7 @@ flipbook/
 │   ├── flipbook-backend/   # HTTP transport, feedback, telemetry wiring, and build metadata
 │   ├── flipbook-runtime/   # Plugin and embedded host bootstraps, Pluginlike, launch data, runtime cloning
 │   ├── flipbook-storage/   # Plugin settings persistence, DataModel path helpers, and safe service lookup
-│   ├── flipbook-storyteller/ # Storyteller adapters: controls store, root watching, discovery reconciler
+│   ├── flipbook-storyteller/ # Storyteller adapters: controls store, root watching, error parsing, discovery reconciler
 │   ├── flipbook-telemetry/ # Consent-gated telemetry client and event protocol types
 │   ├── flipbook-next/      # Experimental next-gen package
 │   ├── flipbook-journeys/  # Studio specs that drive the whole app with real input
@@ -194,7 +194,7 @@ Prod and beta builds also remove the Wally and Roblox packages that nothing in t
 ### Wally vs Lute packages
 
 - **Wally** (`Packages/`) installs Roblox runtime deps (React, Charm, Storyteller, ModuleLoader, etc.)
-- **Lute packages** are the tooling that `.lute/` scripts use, declared in `pkg.luau` with lowercase kebab-case keys. `lute run install` runs `lute pkg install --vendor`, which copies each one into a gitignored `.lpm/<key>@<rev>` folder. `.config.luau` has one alias for all of them, `lpm = "./.lpm"`, so scripts require a dependency through its folder, as in `require("@lpm/batteries@v1.0.1-nightly.20261115/cli")`. A vendored package's own `@lpm` requires resolve through this repo's alias, so the alias has to stay; [#694](https://github.com/flipbook-labs/flipbook/issues/694) tracks removing that requirement. Scripts load `.env` with flipbook-batteries' `dotenv`. The shared skill library is the `agent-skills` dev dependency, vendored into `.lpm/agent-skills@<rev>` for agents to read (not required at runtime). The `code-quality` dev dependency holds the CodeQuality lint rules, which `.lute/lint.luau` points `lute lint` at Publishing to the Creator Store uses the `open-cloud-*` packages, typed Open Cloud clients from [flipbook-labs/open-cloud](https://github.com/flipbook-labs/open-cloud).
+- **Lute packages** are the tooling that `.lute/` scripts use, declared in `pkg.luau` with lowercase kebab-case keys. `lute run install` runs `lute pkg install --vendor`, which copies each one into a gitignored `.lpm/<key>@<rev>` folder. `.config.luau` has one alias for all of them, `lpm = "./.lpm"`, so scripts require a dependency through its folder, as in `require("@lpm/batteries@v1.0.1-nightly.20261219/cli")`. A vendored package's own `@lpm` requires resolve through this repo's alias, so the alias has to stay; [#694](https://github.com/flipbook-labs/flipbook/issues/694) tracks removing that requirement. Scripts load `.env` with flipbook-batteries' `dotenv`. The shared skill library is the `agent-skills` dev dependency, vendored into `.lpm/agent-skills@<rev>` for agents to read (not required at runtime). The `code-quality` dev dependency holds the CodeQuality lint rules, which `.lute/lint.luau` points `lute lint` at Publishing to the Creator Store uses the `open-cloud-*` packages, typed Open Cloud clients from [flipbook-labs/open-cloud](https://github.com/flipbook-labs/open-cloud).
 
 ### The build and require paths
 
@@ -212,7 +212,7 @@ Preserve `.github/pull_request_template.md` instead of replacing it with an agen
 
 Greptile must treat this file, `.github/MERGE_POLICY.md`, and the relevant skills as authoritative repository guidance. The repositories listed in `.greptile/config.json` provide shared conventions and cross-repository implementation context. Keep `.greptile/files.json` limited to stable initial context, then follow this index and the changed code into specialized skills. When sources conflict, prefer this repository and then the shared skills. Assess implementation safety independently from merge authorization: a change requiring human application approval is not inherently lower quality.
 
-Greptile findings must be evaluated rather than accepted mechanically. Fix valid findings. For an invalid finding, reply with concrete repository context and request another review. If Greptile still withholds the required 5/5 status, only a member of `@flipbook-labs/flipbook-admins` may bypass it; agents must not bypass merge requirements.
+Evaluate Greptile findings rather than accepting them mechanically, and fix valid ones. Only `@flipbook-labs/flipbook-admins` may bypass a withheld 5/5 status.
 
 ### Flipbook skills
 

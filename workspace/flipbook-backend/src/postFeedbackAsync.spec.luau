@@ -6,18 +6,7 @@ local types = require("@root/types")
 local expect = JestGlobals.expect
 local test = JestGlobals.test
 
-type HttpResponse = types.HttpResponse
 type RequestOptions = types.RequestOptions
-
-local function createResponse(isSuccess: boolean): HttpResponse
-	return {
-		Success = isSuccess,
-		StatusCode = if isSuccess then 200 else 500,
-		StatusMessage = if isSuccess then "OK" else "Error",
-		Headers = {},
-		Body = "",
-	}
-end
 
 test("returns true when the backend accepts the feedback", function()
 	local capturedUrl: string?
@@ -27,7 +16,13 @@ test("returns true when the backend accepts the feedback", function()
 		request = function(url, options)
 			capturedUrl = url
 			capturedOptions = options
-			return createResponse(true)
+			return {
+				Success = true,
+				StatusCode = 200,
+				StatusMessage = "OK",
+				Headers = {},
+				Body = "",
+			}
 		end,
 	})
 
@@ -43,7 +38,13 @@ end)
 test("returns false when the backend rejects the feedback", function()
 	local result = postFeedbackAsync("Title", "Body", {
 		request = function()
-			return createResponse(false)
+			return {
+				Success = false,
+				StatusCode = 500,
+				StatusMessage = "Error",
+				Headers = {},
+				Body = "",
+			}
 		end,
 	})
 

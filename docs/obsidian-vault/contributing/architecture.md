@@ -13,8 +13,13 @@ A map of the codebase and the build pipeline that turns it into a distributable 
 flipbook/
   src/                     # Thin plugin and embedded-runtime bootstraps
   workspace/
-    flipbook-core/         # React app, story browser, settings, and telemetry
+    flipbook-core/         # React app, story browser, navigation, and settings views
     flipbook-agents/       # AgentGateway actions, controller, and protocol types
+    flipbook-backend/      # HTTP transport, feedback, telemetry wiring, and build metadata
+    flipbook-runtime/      # Plugin and embedded host bootstraps, Pluginlike, launch data, runtime cloning
+    flipbook-storage/      # Plugin settings persistence, DataModel path helpers, and safe service lookup
+    flipbook-storyteller/  # Storyteller adapters: controls store, root watching, error parsing, discovery reconciler
+    flipbook-telemetry/    # Consent-gated telemetry client and event protocol types
     flipbook-journeys/     # Studio specs that drive the whole app with real input
     test-runner/           # Jest runner
     example/               # Dogfood Stories and components
@@ -91,7 +96,7 @@ This command validates the change entry, runs formatting and static analysis, an
 The strict workflow builds the test place from pull-request code on a secretless runner. A protected runner then executes that artifact against Roblox after environment approval.
 
 > [!TIP]
-> The CI `analyze` job runs luau-lsp type checking (`lute run analyze`) and selene linting (`lute run lint`) on every PR. Run them locally before opening a PR to catch type errors early.
+> The CI `analyze` job runs luau-lsp type checking (`lute run analyze`) and CodeQuality linting (`lute run lint`) on every PR. Run them locally before opening a PR to catch type errors early.
 
 ## CI
 
