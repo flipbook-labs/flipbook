@@ -6,10 +6,10 @@ local AppMode = require("@root/Enums/AppMode")
 local ContextProviders = require("@root/Common/ContextProviders")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
-local createUiTestHost = require("@root/Testing/createUiTestHost")
+local createUITestHost = require("@root/Testing/createUITestHost")
 
 type AppMode = AppMode.AppMode
-type UiTestHost = createUiTestHost.UiTestHost
+type UITestHost = createUITestHost.UITestHost
 
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
@@ -23,7 +23,7 @@ local openedScripts: { Instance } = {}
 -- Required in beforeEach, after PluginStore is mocked.
 local Screen: typeof(require("./Screen"))
 
-local host: UiTestHost
+local host: UITestHost
 local fakePlugin: typeof(MockPlugin.new())
 local moduleFolder: Folder
 
@@ -49,7 +49,7 @@ beforeEach(function()
 
 	Screen = require("./Screen")
 
-	host = createUiTestHost()
+	host = createUITestHost()
 	moduleFolder = Instance.new("Folder")
 	moduleFolder.Parent = host.container
 end)

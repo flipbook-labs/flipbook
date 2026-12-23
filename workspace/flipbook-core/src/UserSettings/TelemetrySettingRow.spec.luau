@@ -5,7 +5,7 @@ local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
 local AppMode = require("@root/Enums/AppMode")
 local CommonTypes = require("@root/Common/types")
-local createUiTestHost = require("@root/Testing/createUiTestHost")
+local createUITestHost = require("@root/Testing/createUITestHost")
 
 local ConsentState = Telemetry.ConsentState
 local act = ReactRoblox.act
@@ -17,7 +17,7 @@ local test = JestGlobals.test
 
 type AppMode = AppMode.AppMode
 type Pluginlike = CommonTypes.Pluginlike
-type UiTestHost = createUiTestHost.UiTestHost
+type UITestHost = createUITestHost.UITestHost
 
 -- Required in beforeEach, after requestAsync is mocked.
 local ContextProviders: typeof(require("@root/Common/ContextProviders"))
@@ -27,7 +27,7 @@ local createFlipbookStore: typeof(require("@root/FlipbookStore/createFlipbookSto
 local settings: { [string]: unknown }
 local canSave: boolean
 local plugin: Pluginlike
-local host: UiTestHost
+local host: UITestHost
 local mockSentEvents: { string }
 
 beforeEach(function()
@@ -64,7 +64,7 @@ beforeEach(function()
 		end,
 	} :: Pluginlike
 
-	host = createUiTestHost()
+	host = createUITestHost()
 end)
 
 afterEach(function()

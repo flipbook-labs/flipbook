@@ -4,9 +4,9 @@ local ReactRoblox = require("@pkg/ReactRoblox")
 
 local ContextProviders = require("@root/Common/ContextProviders")
 local MockPlugin = require("@root/Testing/MockPlugin")
-local createUiTestHost = require("@root/Testing/createUiTestHost")
+local createUITestHost = require("@root/Testing/createUITestHost")
 
-type UiTestHost = createUiTestHost.UiTestHost
+type UITestHost = createUITestHost.UITestHost
 
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
@@ -29,7 +29,7 @@ end
 local StorybookError: typeof(require("./StorybookError"))
 
 local currentPlugin: typeof(fakePlugin)?
-local host: UiTestHost
+local host: UITestHost
 local moduleFolder: Folder
 
 beforeEach(function()
@@ -50,7 +50,7 @@ beforeEach(function()
 
 	StorybookError = require("./StorybookError")
 
-	host = createUiTestHost()
+	host = createUITestHost()
 	moduleFolder = Instance.new("Folder")
 	moduleFolder.Parent = host.container
 end)

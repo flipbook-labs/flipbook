@@ -7,7 +7,7 @@ local act = ReactRoblox.act
 
 local LAYOUT_TIMEOUT_SECONDS = 2
 
-export type UiTestHost = {
+export type UITestHost = {
 	screenGui: GuiBase2d,
 	container: Frame,
 	root: ReactRoblox.RootType,
@@ -55,9 +55,9 @@ end
 	inspect laid-out text and buttons, and click them through
 	`UserInputService:CreateVirtualInput`.
 ]]
-local function createUiTestHost(): UiTestHost
+local function createUITestHost(): UITestHost
 	local localPlayer =
-		assert(Players.LocalPlayer, "UiTestHost requires a local player (run with `lute run test --local`)")
+		assert(Players.LocalPlayer, "UITestHost requires a local player (run with `lute run test --local`)")
 	local playerGui = localPlayer:WaitForChild("PlayerGui")
 
 	local screenGui = Instance.new("ScreenGui")
@@ -143,4 +143,4 @@ local function createUiTestHost(): UiTestHost
 	}
 end
 
-return createUiTestHost
+return createUITestHost

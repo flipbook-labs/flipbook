@@ -2,7 +2,7 @@ local JestGlobals = require("@pkg/JestGlobals")
 local ReactRoblox = require("@pkg/ReactRoblox")
 
 local CommonTypes = require("@root/Common/types")
-local createUiTestHost = require("@root/Testing/createUiTestHost")
+local createUITestHost = require("@root/Testing/createUITestHost")
 
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
@@ -12,12 +12,12 @@ local jest = JestGlobals.jest
 local test = JestGlobals.test
 
 type Pluginlike = CommonTypes.Pluginlike
-type UiTestHost = createUiTestHost.UiTestHost
+type UITestHost = createUITestHost.UITestHost
 
 -- Required in beforeEach, after it mocks the modules the app depends on.
 local createFlipbookApp: typeof(require("./createFlipbookApp"))
 
-local host: UiTestHost
+local host: UITestHost
 local shouldAppThrow: boolean
 
 beforeEach(function()
@@ -45,7 +45,7 @@ beforeEach(function()
 
 	createFlipbookApp = require("./createFlipbookApp")
 
-	host = createUiTestHost()
+	host = createUITestHost()
 end)
 
 afterEach(function()

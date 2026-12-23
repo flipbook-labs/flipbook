@@ -12,11 +12,11 @@ local StoryPreview = require("./StoryPreview")
 local StoryView = require("./StoryView")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
 local createLoadedStorybook = require("@root/Storybook/createLoadedStorybook")
-local createUiTestHost = require("@root/Testing/createUiTestHost")
+local createUITestHost = require("@root/Testing/createUITestHost")
 
 type AppMode = AppMode.AppMode
 type LoadedStory = Storyteller.LoadedStory<unknown>
-type UiTestHost = createUiTestHost.UiTestHost
+type UITestHost = createUITestHost.UITestHost
 
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
@@ -26,11 +26,11 @@ local test = JestGlobals.test
 
 local e = React.createElement
 
-local host: UiTestHost
+local host: UITestHost
 local moduleFolder: Folder
 
 beforeEach(function()
-	host = createUiTestHost()
+	host = createUITestHost()
 	moduleFolder = Instance.new("Folder")
 	moduleFolder.Parent = host.container
 end)
