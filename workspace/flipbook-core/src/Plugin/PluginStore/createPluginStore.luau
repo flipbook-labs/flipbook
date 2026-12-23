@@ -1,9 +1,9 @@
 local Charm = require("@pkg/Charm")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 
 local CharmTypes = require("@root/Common/CharmTypes")
-local CommonTypes = require("@root/Common/types")
 
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 
 export type PluginStore = {
 	getPlugin: CharmTypes.Getter<Pluginlike?>,

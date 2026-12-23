@@ -37,8 +37,12 @@ return {
 		dependencies = {
 			["flipbook-agents"] = { sourceKind = "path", source = "./workspace/flipbook-agents" },
 			["flipbook-core"] = { sourceKind = "path", source = "./workspace/flipbook-core" },
+			["flipbook-http"] = { sourceKind = "path", source = "./workspace/flipbook-http" },
 			["flipbook-journeys"] = { sourceKind = "path", source = "./workspace/flipbook-journeys" },
 			["flipbook-next"] = { sourceKind = "path", source = "./workspace/flipbook-next" },
+			["flipbook-runtime"] = { sourceKind = "path", source = "./workspace/flipbook-runtime" },
+			["flipbook-storage"] = { sourceKind = "path", source = "./workspace/flipbook-storage" },
+			["flipbook-storyteller"] = { sourceKind = "path", source = "./workspace/flipbook-storyteller" },
 			["flipbook-telemetry"] = { sourceKind = "path", source = "./workspace/flipbook-telemetry" },
 
 			batteries = {

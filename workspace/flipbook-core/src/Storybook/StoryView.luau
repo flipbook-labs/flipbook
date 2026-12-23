@@ -1,10 +1,11 @@
 local FlipbookJourneys = require("@workspace/flipbook-journeys/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 local Storyteller = require("@pkg/Storyteller")
 
-local AppMode = require("@root/Enums/AppMode")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local PluginStore = require("@root/Plugin/PluginStore")
 local StoryBottomPanel = require("@root/Storybook/StoryBottomPanel")
@@ -12,7 +13,6 @@ local StoryControlsContext = require("@root/StoryControls/StoryControlsContext")
 local StoryError = require("@root/Storybook/StoryError")
 local StoryPreview = require("@root/Storybook/StoryPreview")
 local StoryProblemNotice = require("@root/Storybook/StoryProblemNotice")
-local createStoryControlsStore = require("@root/StoryControls/createStoryControlsStore")
 local types = require("@root/Storybook/types")
 local useAgentStoryRegistration = require("@root/Agent/useAgentStoryRegistration")
 local useExtraStoryProps = require("@root/Storybook/useExtraStoryProps")
@@ -20,6 +20,9 @@ local useExtraStoryProps = require("@root/Storybook/useExtraStoryProps")
 local Divider = Foundation.Divider
 local Text = Foundation.Text
 local View = Foundation.View
+
+local AppMode = FlipbookRuntime.AppMode
+local createStoryControlsStore = FlipbookStoryteller.createStoryControlsStore
 
 local e = React.createElement
 local useCallback = React.useCallback
