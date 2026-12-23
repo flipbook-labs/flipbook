@@ -7,8 +7,18 @@ local expect = JestGlobals.expect
 local test = JestGlobals.test
 
 describe("parseStoryError", function()
-	test("strips [string ...]:line prefixes from single-line errors", function()
-		local parsed = parseStoryError('[string "ReplicatedStorage.Foo.story"]:5: Invalid Slider control')
+	test("preserves user file and line prefixes on single-line errors", function()
+		local message = '[string "ReplicatedStorage.Foo.story"]:5: Invalid Slider control'
+		local parsed = parseStoryError(message)
+
+		expect(parsed.summary).toBe(message)
+		expect(parsed.stackTrace).toBeNil()
+	end)
+
+	test("strips internal Storyteller prefixes from single-line errors", function()
+		local parsed = parseStoryError(
+			'[string "PluginDebugService.Flipbook.Packages.Storyteller.createSliderControl"]:15: Invalid Slider control'
+		)
 
 		expect(parsed.summary).toBe("Invalid Slider control")
 		expect(parsed.stackTrace).toBeNil()

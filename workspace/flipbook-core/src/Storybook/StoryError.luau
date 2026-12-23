@@ -72,13 +72,13 @@ local function StoryError(props: Props)
 							LayoutOrder = 1,
 							name = IconName.TriangleExclamation,
 							style = tokens.Color.ActionAlert.Foreground,
-							size = IconSize.Medium,
+							size = IconSize.Small,
 						}),
 
 						Title = e(Foundation.Text, {
 							LayoutOrder = 2,
 							Text = heading,
-							tag = "size-full-0 auto-y shrink content-emphasis text-heading-medium text-align-x-left text-wrap",
+							tag = "size-full-0 auto-y shrink content-emphasis text-heading-small text-align-x-left text-wrap",
 						}),
 					}),
 
@@ -94,7 +94,7 @@ local function StoryError(props: Props)
 					text = "Open in Script Editor",
 					icon = IconName.Code,
 					variant = ButtonVariant.Emphasis,
-					size = InputSize.Medium,
+					size = InputSize.Small,
 					testId = "open-story-script",
 					onActivated = function()
 						if props.onOpenScript then

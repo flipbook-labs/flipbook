@@ -11,15 +11,26 @@ local function isStackFrameLine(line: string): boolean
 		or line:match("^%s*Script '") ~= nil
 end
 
-local function stripLocationPrefix(line: string): string
-	local stripped = line:match('^%[string "[^"]+"%]:%d+:%s*(.+)$')
-	if stripped then
-		return stripped
+local function isInternalLocation(location: string): boolean
+	if location:match("%.story$") or location:match("%.storybook$") then
+		return false
 	end
 
-	local pathStripped = line:match("^[^%s:]+:%d+:%s*(.+)$")
-	if pathStripped then
-		return pathStripped
+	return location:find("PluginDebugService", 1, true) ~= nil
+		or location:find("Packages._Index", 1, true) ~= nil
+		or location:find("Packages.Storyteller", 1, true) ~= nil
+		or location:find("Packages.ModuleLoader", 1, true) ~= nil
+end
+
+local function stripInternalLocationPrefix(line: string): string
+	local location, stripped = line:match('^%[string "([^"]+)"%]:%d+:%s*(.+)$')
+	if location and stripped then
+		return if isInternalLocation(location) then stripped else line
+	end
+
+	local pathLocation, pathStripped = line:match("^([^%s:]+):%d+:%s*(.+)$")
+	if pathLocation and pathStripped then
+		return if isInternalLocation(pathLocation) then pathStripped else line
 	end
 
 	return line
@@ -29,7 +40,7 @@ local function parseStoryError(errorMessage: string): ParsedStoryError
 	local lines = errorMessage:split("\n")
 	if #lines <= 1 then
 		return {
-			summary = stripLocationPrefix(errorMessage),
+			summary = stripInternalLocationPrefix(errorMessage),
 			stackTrace = nil,
 		}
 	end
@@ -40,7 +51,7 @@ local function parseStoryError(errorMessage: string): ParsedStoryError
 			for removeIndex = #summaryLines, index, -1 do
 				table.remove(summaryLines, removeIndex)
 			end
-			summaryLines[1] = stripLocationPrefix(summaryLines[1])
+			summaryLines[1] = stripInternalLocationPrefix(summaryLines[1])
 
 			local stackLines: { string } = {}
 			for stackIndex = index, #lines do
@@ -56,7 +67,7 @@ local function parseStoryError(errorMessage: string): ParsedStoryError
 		end
 	end
 
-	lines[1] = stripLocationPrefix(lines[1])
+	lines[1] = stripInternalLocationPrefix(lines[1])
 	return {
 		summary = table.concat(lines, "\n"),
 		stackTrace = nil,
