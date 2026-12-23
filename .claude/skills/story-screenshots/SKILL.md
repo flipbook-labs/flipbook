@@ -83,26 +83,34 @@ If no browser is available, don't skip the evidence silently. Say in Testing whi
 
 ## Video
 
-Flipbook ships `lute run screenshot` for single images only, with no video recorder. When a change needs video instead of a screenshot, record the Studio window with a host screen recorder, or ask the person you're working with to record the interaction in Studio if no recorder is available. On macOS, `screencapture` records a screen region without the physical cursor as long as you omit `-C`:
+Flipbook ships `lute run screenshot` for single images only, with no video recorder. When a change needs video instead of a screenshot, record the target Studio window with a host screen recorder, or ask the person you're working with to record the interaction in Studio if no recorder is available.
+
+On macOS, prefer window-targeted capture (`-l<windowid>` with `-o` to omit the window shadow), using the target window's `kCGWindowNumber` from `CGWindowListCopyWindowInfo`. This uses the same per-window capture as the Cmd+Shift+5 "Record Selected Window" menu, isolating the recording to that window alone so overlapping or underlying desktop windows never appear. Omit `-C` to keep the physical cursor out:
 
 ```sh
-screencapture -v -x -V 8 -R<x,y,w,h> build/screenshots/<story>.mov
+screencapture -v -x -o -V 8 -l<windowid> build/screenshots/<story>.mov
 ```
 
-Drive the interaction with Studio MCP input or gateway actions, and do not move the user's real pointer unless they ask for it. Before recording the full clip, take a short probe and inspect a few frames to confirm the UI repaints while the recorder watches it, because background or window-targeted capture can freeze accelerated surfaces.
+Drive the interaction with Studio MCP input, gateway actions, or a `.studio.spec` journey, and do not move the user's real pointer unless they ask for it. Before recording the full clip, take a short probe and inspect a few frames to confirm the UI repaints while the recorder watches it. Fall back to region capture (`-R<x,y,w,h>`) only if `-l<windowid>` freezes accelerated surfaces on a given host.
+
+Stop the recording well before closing the widget or quitting the Studio instance. Wait for the interaction to finish, stop `screencapture` (let `-V` elapse or send `SIGINT`) and wait for it to flush and exit, and only then close the widget or Studio. Waiting for the window to vanish before stopping leaks whatever desktop or personal windows sit behind Studio during macOS's close fade under `-R<x,y,w,h>`, and appends black tail frames under `-l<windowid>`. When recording a self-closing run such as `lute run test --studio`, end the recording before teardown or trim the tail well before the window begins closing.
 
 Keep matched before and after clips on the same Story, controls, viewport dimensions, crop, theme, input sequence, and timing, so the revision is the only variable. Confirm the widget's `Flipbook [<sha>]` name before each clip to be sure Studio loaded the build you expect, and rebuild your branch's plugin when you finish.
 
-Before attaching a clip, verify the encoded file rather than uploading the first output. With `ffmpeg` and `ffprobe`, check metadata, run a full decode, and sample frames to inspect:
+Before attaching a clip, verify the encoded file rather than uploading the first output. With `ffmpeg` and `ffprobe`, check metadata, run a full decode, sample mid-clip frames, and extract the very first and very last frames to inspect:
 
 ```sh
 ffprobe -v error -show_entries format=duration -show_entries stream=width,height,r_frame_rate <clip>
 ffmpeg -v error -i <clip> -f null -
-rm -rf build/screenshots/frames/<name> && mkdir -p build/screenshots/frames/<name> && ffmpeg -v error -i <clip> -vf fps=2 build/screenshots/frames/<name>/frame-%03d.png
+rm -rf build/screenshots/frames/<name> && mkdir -p build/screenshots/frames/<name>
+ffmpeg -v error -i <clip> -vf fps=2 build/screenshots/frames/<name>/frame-%03d.png
+ffmpeg -v error -i <clip> -frames:v 1 build/screenshots/frames/<name>/first.png
+ffmpeg -v error -sseof -0.05 -i <clip> -frames:v 1 build/screenshots/frames/<name>/last.png
 ```
 
 - The full decode prints nothing and exits zero on a healthy file, catching truncated or broken encodes that a header probe misses.
 - Inspect frames from before, during, and after the interaction to confirm the target UI changes. A pointer moving over unchanged pixels is not evidence of application behavior.
+- Inspect `first.png` and `last.png` on every clip to verify no unrelated desktop windows, close-fade transparency, or trailing black frames leaked at the boundaries.
 - Watch the final encode at normal speed for framing, readability, timing, and unrelated content.
 
 Upload verified clips through the same comment-box flow as screenshots. GitHub inserts a bare `user-attachments` URL for video instead of an `<img>` tag. Label each clip Before, After, or Illustrative with one line naming the visible difference.
