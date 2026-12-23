@@ -142,8 +142,10 @@ local function runStoryJourney(story: unknown, journeyName: string, options: Run
 		})
 	end)
 
+	local unmountOk = true
+	local unmountErr: unknown = nil
 	if unmountStory then
-		pcall(unmountStory)
+		unmountOk, unmountErr = pcall(unmountStory)
 	end
 	container:Destroy()
 	if cleanupModules then
@@ -152,6 +154,10 @@ local function runStoryJourney(story: unknown, journeyName: string, options: Run
 
 	if not ok then
 		error(resultOrErr, 0)
+	end
+
+	if not unmountOk then
+		error(unmountErr, 0)
 	end
 
 	return resultOrErr

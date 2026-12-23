@@ -178,6 +178,35 @@ describe("runStoryJourney", function()
 		host:Destroy()
 	end)
 
+	test("reports cleanup errors after destroying the container", function()
+		local host = Instance.new("Frame")
+		local brokenCleanupStory = {
+			name = "BrokenCleanup",
+			story = function(props: { container: Instance })
+				local frame = Instance.new("Frame")
+				frame.Name = "CleanupStoryFrame"
+				frame.Parent = props.container
+				return function()
+					error("boom during cleanup")
+				end
+			end,
+			journeys = {
+				smoke = function() end,
+			},
+		}
+
+		expect(function()
+			runStoryJourney(brokenCleanupStory, "smoke", {
+				widget = (host :: unknown) :: DockWidgetPluginGui,
+			})
+		end).toThrow("boom during cleanup")
+
+		expect(host:FindFirstChild("StoryJourney_smoke")).toBeNil()
+		expect(host:FindFirstChild("CleanupStoryFrame", true)).toBeNil()
+
+		host:Destroy()
+	end)
+
 	test("migrates legacy array controls so their defaults are preserved", function()
 		local host = Instance.new("Frame")
 		local observedFonts: { unknown } = {}
