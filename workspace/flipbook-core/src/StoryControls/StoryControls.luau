@@ -29,6 +29,7 @@ end
 
 export type StoryControlsProps = {
 	controlsSchema: Storyteller.StoryControlsSchema,
+	hideTabs: boolean?,
 } & Foundation.CommonProps
 
 --[[
@@ -92,7 +93,7 @@ local function StoryControls(props: StoryControlsProps)
 			spacing, but ideally Foundation can handle this for us. When it can:
 			remove this wrapper.
 		]]
-		TabsWrapper = e(Foundation.View, {
+		TabsWrapper = not props.hideTabs and e(Foundation.View, {
 			tag = "size-full-0 auto-y padding-x-medium gap-y-small",
 		}, {
 			Tabs = e(Foundation.Tabs, {

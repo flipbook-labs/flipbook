@@ -1,0 +1,164 @@
+local CoreGui = game:GetService("CoreGui")
+
+local FlipbookJourneys = require("@workspace/flipbook-journeys/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+local JestGlobals = require("@pkg/JestGlobals")
+local React = require("@pkg/React")
+local ReactRoblox = require("@pkg/ReactRoblox")
+
+local MockPlugin = require("@root/Testing/MockPlugin")
+local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
+local createFoundationStub = require("@root/Testing/createFoundationStub")
+
+local AppMode = FlipbookRuntime.AppMode
+
+type StoryJourneys = FlipbookJourneys.StoryJourneys
+
+local act = ReactRoblox.act
+local afterEach = JestGlobals.afterEach
+local beforeEach = JestGlobals.beforeEach
+local expect = JestGlobals.expect
+local jest = JestGlobals.jest
+local test = JestGlobals.test
+
+local e = React.createElement
+
+-- Required in beforeEach, after Foundation is mocked.
+local ContextProviders: typeof(require("@root/Common/ContextProviders"))
+local StoryJourneysPanel: typeof(require("./StoryJourneysPanel"))
+
+local foundation = createFoundationStub()
+local container: Folder
+local root: ReactRoblox.RootType
+
+local fakeWidget = {
+	IsA = function(_self: unknown, className: string): boolean
+		return className == "DockWidgetPluginGui"
+	end,
+	GetChildren = function(_self: unknown): { Instance }
+		return {}
+	end,
+}
+
+beforeEach(function()
+	local components = table.clone(foundation.components)
+	local hooks = table.clone(foundation.components.Hooks :: { [string]: unknown })
+	hooks.useOverlay = function()
+		return fakeWidget
+	end
+	components.Hooks = hooks
+
+	jest.mock(script.Parent.Parent.Parent.Parent.RobloxPackages.Foundation, function()
+		return components
+	end)
+
+	ContextProviders = require("@root/Common/ContextProviders")
+	StoryJourneysPanel = require("./StoryJourneysPanel")
+
+	container = Instance.new("Folder")
+	container.Parent = CoreGui
+	root = ReactRoblox.createRoot(container)
+end)
+
+afterEach(function()
+	act(function()
+		root:unmount()
+	end)
+	container:Destroy()
+end)
+
+local function countMountedText(pattern: string): number
+	local matches = 0
+	for _, textProps in foundation.getMountedProps("Text") do
+		if typeof(textProps.Text) == "string" and textProps.Text:find(pattern, 1, true) then
+			matches += 1
+		end
+	end
+	return matches
+end
+
+local function findButton(text: string): typeof(foundation.getMountedProps("Button")[1])?
+	for _, buttonProps in foundation.getMountedProps("Button") do
+		if buttonProps.text == text then
+			return buttonProps
+		end
+	end
+	return nil
+end
+
+local function waitUntil(predicate: () -> boolean)
+	local elapsed = 0
+	while not predicate() and elapsed < 3 do
+		act(function()
+			task.wait(0.05)
+		end)
+		elapsed += 0.05
+	end
+end
+
+local function renderPanel(journeys: StoryJourneys)
+	local plugin = MockPlugin.new()
+	local store = createFlipbookStore({
+		mode = AppMode.PluginWidget,
+		plugin = plugin,
+	})
+
+	act(function()
+		root:render(e(ContextProviders, {
+			plugin = plugin,
+			mode = AppMode.PluginWidget,
+			store = store,
+		}, {
+			Panel = e(StoryJourneysPanel, {
+				journeys = journeys,
+				storyKey = "StoryUnderTest",
+				onResetStory = function() end,
+			}),
+		}))
+	end)
+end
+
+test("shows errors raised outside a recorded step after earlier steps passed", function()
+	renderPanel({
+		failsBetweenSteps = function(j)
+			j.step("First step", function() end)
+			error("boom between steps", 0)
+		end,
+	})
+
+	local playButton = findButton("Play")
+	assert(playButton, "expected Play button")
+	act(function()
+		playButton.onActivated()
+	end)
+
+	waitUntil(function()
+		return countMountedText("Failed") > 0
+	end)
+
+	expect(countMountedText("1. First step")).toBe(1)
+	expect(countMountedText("boom between steps")).toBe(1)
+end)
+
+test("does not duplicate the failure message when a recorded step already displays it", function()
+	renderPanel({
+		failsInStep = function(j)
+			j.step("Broken step", function()
+				error("boom inside step", 0)
+			end)
+		end,
+	})
+
+	local playButton = findButton("Play")
+	assert(playButton, "expected Play button")
+	act(function()
+		playButton.onActivated()
+	end)
+
+	waitUntil(function()
+		return countMountedText("Failed") > 0
+	end)
+
+	expect(countMountedText("1. Broken step")).toBe(1)
+	expect(countMountedText("boom inside step")).toBe(1)
+end)

@@ -1,25 +1,25 @@
+local FlipbookAgents = require("@workspace/flipbook-agents/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local Storyteller = require("@pkg/Storyteller")
 
 local AgentContext = require("@root/Agent/AgentContext")
-local AppMode = require("@root/Enums/AppMode")
-local CommonTypes = require("@root/Common/types")
 local ContextStack = require("@root/Common/ContextStack")
-local FlipbookAgents = require("@workspace/flipbook-agents/src")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local PluginStore = require("@root/Plugin/PluginStore")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
 local useColorMode = require("@root/Common/useColorMode")
 local useThemeName = require("@root/Common/useThemeName")
 
+local AppMode = FlipbookRuntime.AppMode
 local useEffect = React.useEffect
 local useMemo = React.useMemo
 
-type AppMode = AppMode.AppMode
+type AppMode = FlipbookRuntime.AppMode
 type AgentController = FlipbookAgents.AgentController
 type FlipbookStore = createFlipbookStore.FlipbookStore
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 
 export type Props = {
 	plugin: Pluginlike,

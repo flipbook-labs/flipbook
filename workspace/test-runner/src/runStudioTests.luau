@@ -12,9 +12,9 @@ export type RunStudioTestsOptions = {
 }
 
 --[[
-	Runs the `.studio.spec` modules with Jest and returns a summary of the
+	Runs the `.journey` modules with Jest and returns a summary of the
 	results. Unlike the Open Cloud run, this happens inside Flipbook's dev
-	plugin in a real Studio, so specs can send real input to a plugin widget.
+	plugin in a real Studio, so journeys can send real input to a plugin widget.
 
 	The specs get the same globals and Charm flags as in the Open Cloud run
 	(see `init.luau`). The plugin keeps running after the specs finish, so these
@@ -29,7 +29,9 @@ local function runStudioTests(options: RunStudioTestsOptions): TestSummary
 	local previousFrozen = Charm.flags.frozen
 
 	_G.__DEV__ = true
-	_G.__ROACT_17_MOCK_SCHEDULER__ = true
+	-- Studio journeys drive real UI in a live Roblox Studio widget, so React
+	-- should run on its real Heartbeat scheduler rather than the mock scheduler.
+	_G.__ROACT_17_MOCK_SCHEDULER__ = false
 	Charm.flags.strict = true
 	Charm.flags.frozen = true
 

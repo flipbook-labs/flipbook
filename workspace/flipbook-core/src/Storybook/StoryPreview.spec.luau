@@ -1,26 +1,31 @@
 local CoreGui = game:GetService("CoreGui")
 
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Storyteller = require("@pkg/Storyteller")
 
-local CommonTypes = require("@root/Common/types")
-local ContextProviders = require("@root/Common/ContextProviders")
-local StoryControlsContext = require("@root/StoryControls/StoryControlsContext")
-local StoryPreview = require("./StoryPreview")
+local createFoundationStub = require("@root/Testing/createFoundationStub")
 
 type LoadedStory = Storyteller.LoadedStory<unknown>
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
+local jest = JestGlobals.jest
 local test = JestGlobals.test
 
 local act = ReactRoblox.act
 local e = React.createElement
 
+-- Required in beforeEach, after Foundation is mocked.
+local ContextProviders: typeof(require("@root/Common/ContextProviders"))
+local StoryControlsContext: typeof(require("@root/StoryControls/StoryControlsContext"))
+local StoryPreview: typeof(require("./StoryPreview"))
+
+local foundation = createFoundationStub()
 local container: Folder
 local root: ReactRoblox.RootType
 
@@ -32,6 +37,14 @@ local mockPlugin: Pluginlike = {
 } :: Pluginlike
 
 beforeEach(function()
+	jest.mock(script.Parent.Parent.Parent.Parent.RobloxPackages.Foundation, function()
+		return foundation.components
+	end)
+
+	ContextProviders = require("@root/Common/ContextProviders")
+	StoryControlsContext = require("@root/StoryControls/StoryControlsContext")
+	StoryPreview = require("./StoryPreview")
+
 	container = Instance.new("Folder")
 	container.Parent = CoreGui
 	root = ReactRoblox.createRoot(container)
@@ -58,7 +71,7 @@ local function createManualStory(name: string, story: (container: Instance, prop
 	} :: LoadedStory
 end
 
-local function renderPreview(story: LoadedStory)
+local function renderPreview(story: LoadedStory, resetVersion: number?)
 	act(function()
 		root:render(e(ContextProviders, {
 			plugin = mockPlugin,
@@ -68,6 +81,7 @@ local function renderPreview(story: LoadedStory)
 				Controls = e(StoryControlsContext.StoryControlsProvider, {}, {
 					StoryPreview = e(StoryPreview, {
 						story = story,
+						resetVersion = resetVersion,
 					}),
 				}),
 			}),
@@ -101,4 +115,26 @@ test("keeps the rest of Flipbook mounted when a Story's teardown throws", functi
 	end).never.toThrow()
 
 	expect(container:FindFirstChild("Sibling", true)).toBeDefined()
+end)
+
+test("clears a Story error and retries rendering when resetVersion increments", function()
+	local attempts = 0
+	local flakyStory = createManualStory("Flaky", function(storyContainer, _props)
+		attempts += 1
+		if attempts == 1 then
+			error("transient mount failure")
+		end
+		local frame = Instance.new("Frame")
+		frame.Name = "RecoveredStoryFrame"
+		frame.Parent = storyContainer
+		return nil
+	end)
+
+	renderPreview(flakyStory, 0)
+	expect(attempts).toBe(1)
+	expect(container:FindFirstChild("RecoveredStoryFrame", true)).toBeNil()
+
+	renderPreview(flakyStory, 1)
+	expect(attempts).toBe(2)
+	expect(container:FindFirstChild("RecoveredStoryFrame", true)).toBeDefined()
 end)
