@@ -51,8 +51,8 @@ afterEach(function()
 	Selection:Set(previousSelection)
 end)
 
-local function PickerHarness()
-	local value, setValue = React.useState<<Instance?>>(nil)
+local function PickerHarness(props: { maxWidth: number?, initialValue: Instance? })
+	local value, setValue = React.useState<<Instance?>>(props.initialValue)
 
 	return React.createElement(Foundation.View, {
 		tag = "size-full bg-surface-100 col align-x-center align-y-center padding-large",
@@ -60,7 +60,7 @@ local function PickerHarness()
 		Wrapper = React.createElement(Foundation.View, {
 			tag = "size-full-0 auto-y",
 			sizeConstraint = {
-				MaxSize = Vector2.new(360, math.huge),
+				MaxSize = Vector2.new(props.maxWidth or 360, math.huge),
 			},
 		}, {
 			Picker = React.createElement(InstancePicker, {
@@ -166,3 +166,61 @@ test("displays native Studio Explorer class icons as different instances are pic
 	end
 	expect(distinctCount).toBe(3)
 end)
+
+test(
+	"truncates long instance names and nested paths in a narrow picker while leaving room for the clear button",
+	function()
+		local nestedFolder = Instance.new("Folder")
+		nestedFolder.Name = "VeryLongWorkspaceNamespaceFolderForTruncation"
+		nestedFolder.Parent = fixtureRoot
+
+		local deepFolder = Instance.new("Folder")
+		deepFolder.Name = "DeeplyNestedComponentsDirectoryForTesting"
+		deepFolder.Parent = nestedFolder
+
+		local longModule: Instance = Instance.new("ModuleScript")
+		longModule.Name = "ExtremelyLongComponentStoryNameThatMustTruncateInsidePicker"
+		longModule.Parent = deepFolder
+
+		act(function()
+			root:render(React.createElement(ContextProviders, {
+				plugin = MockPlugin.new(),
+			}, {
+				Harness = React.createElement(PickerHarness, {
+					maxWidth = 200,
+					initialValue = longModule,
+				}),
+			}))
+		end)
+		task.wait(0.35)
+
+		local picker = findPicker()
+		local clearButton = findClearButton()
+
+		local labels = picker:FindFirstChild("Labels", true)
+		assert(labels and labels:IsA("GuiObject"), "expected Labels GuiObject to render")
+
+		local displayName = picker:FindFirstChild("DisplayName", true)
+		assert(displayName and displayName:IsA("TextLabel"), "expected DisplayName TextLabel to render")
+
+		local fullName = picker:FindFirstChild("FullName", true)
+		assert(fullName and fullName:IsA("TextLabel"), "expected FullName TextLabel to render")
+
+		expect(displayName.Visible).toBe(true)
+		expect(fullName.Visible).toBe(true)
+		expect(displayName:HasTag("text-truncate-end")).toBe(true)
+		expect(fullName:HasTag("text-truncate-end")).toBe(true)
+		expect(displayName.TextFits).toBe(false)
+		expect(fullName.TextFits).toBe(false)
+
+		expect(labels.AbsoluteSize.X).toBeGreaterThan(0)
+		expect(displayName.AbsoluteSize.X).toBeGreaterThan(0)
+		expect(displayName.AbsoluteSize.X).toBeLessThanOrEqual(labels.AbsoluteSize.X)
+		expect(fullName.AbsoluteSize.X).toBeGreaterThan(0)
+		expect(fullName.AbsoluteSize.X).toBeLessThanOrEqual(labels.AbsoluteSize.X)
+		expect(clearButton.AbsolutePosition.X).toBeGreaterThanOrEqual(labels.AbsolutePosition.X + labels.AbsoluteSize.X)
+		expect(clearButton.AbsolutePosition.X + clearButton.AbsoluteSize.X).toBeLessThanOrEqual(
+			picker.AbsolutePosition.X + picker.AbsoluteSize.X
+		)
+	end
+)

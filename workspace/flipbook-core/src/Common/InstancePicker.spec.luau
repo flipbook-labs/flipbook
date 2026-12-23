@@ -44,6 +44,14 @@ local function findClassIcon(): ImageLabel?
 	return nil
 end
 
+local function findFullName(): TextLabel?
+	local label = container:FindFirstChild("FullName", true)
+	if label and label:IsA("TextLabel") then
+		return label
+	end
+	return nil
+end
+
 local function findDisplayName(): TextLabel?
 	local label = container:FindFirstChild("DisplayName", true)
 	if label and label:IsA("TextLabel") then
@@ -136,4 +144,69 @@ test("does not throw when StudioService lacks plugin permissions", function()
 	expect(displayName.Text).toBe("HeadlessTarget")
 
 	target:Destroy()
+end)
+
+test("applies filling, clipping, and end-truncation tags for long names and nested paths", function()
+	local nestedRoot = Instance.new("Folder")
+	nestedRoot.Name = "VeryLongWorkspaceNamespaceFolderForTruncation"
+	nestedRoot.Parent = CoreGui
+
+	local nestedChild = Instance.new("Folder")
+	nestedChild.Name = "DeeplyNestedComponentsDirectoryForTesting"
+	nestedChild.Parent = nestedRoot
+
+	local target: Instance = Instance.new("ModuleScript")
+	target.Name = "ExtremelyLongComponentStoryNameThatMustTruncateInsidePicker"
+	target.Parent = nestedChild
+
+	act(function()
+		root:render(React.createElement(ContextProviders, {
+			plugin = MockPlugin.new(),
+		}, {
+			Picker = React.createElement(InstancePicker, {
+				value = target,
+				onChanged = function() end,
+				getClassIcon = function()
+					return MOCK_CLASS_ICON
+				end,
+			}),
+		}))
+	end)
+
+	local picker = container:FindFirstChild("Picker", true)
+	assert(picker and picker:IsA("GuiObject"), "expected Picker GuiObject to render")
+
+	local selection = picker:FindFirstChild("Selection", true)
+	assert(selection and selection:IsA("GuiObject"), "expected Selection GuiObject to render")
+
+	local labels = picker:FindFirstChild("Labels", true)
+	assert(labels and labels:IsA("GuiObject"), "expected Labels GuiObject to render")
+
+	local displayName = findDisplayName()
+	assert(displayName ~= nil, "expected DisplayName TextLabel to render")
+
+	local fullName = findFullName()
+	assert(fullName ~= nil, "expected FullName TextLabel to render")
+
+	local clearButton = picker:FindFirstChild("PrimaryAction", true)
+	assert(clearButton and clearButton:IsA("GuiObject"), "expected PrimaryAction button to render")
+
+	expect(selection:HasTag("size-full")).toBe(true)
+	expect(selection:HasTag("shrink")).toBe(true)
+	expect(selection:HasTag("clip")).toBe(true)
+	expect(labels:HasTag("size-full")).toBe(true)
+	expect(labels:HasTag("shrink")).toBe(true)
+	expect(labels:HasTag("clip")).toBe(true)
+
+	expect(displayName.Visible).toBe(true)
+	expect(fullName.Visible).toBe(true)
+	expect(displayName:HasTag("size-full-0")).toBe(true)
+	expect(displayName:HasTag("text-truncate-end")).toBe(true)
+	expect(fullName:HasTag("size-full-0")).toBe(true)
+	expect(fullName:HasTag("text-truncate-end")).toBe(true)
+	expect(displayName.Text).toBe(target.Name)
+	expect(fullName.Text).toBe(target:GetFullName())
+	expect(clearButton.Visible).toBe(true)
+
+	nestedRoot:Destroy()
 end)
