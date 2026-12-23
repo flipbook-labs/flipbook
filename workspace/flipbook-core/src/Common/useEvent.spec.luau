@@ -39,6 +39,7 @@ test("listen to the given event", function()
 	expect(wasFired).toBe(false)
 
 	bindable:Fire()
+	task.wait()
 
 	expect(wasFired).toBe(true)
 end)
@@ -57,6 +58,7 @@ test("never fire when unmounted", function()
 	end)
 
 	bindable:Fire()
+	task.wait()
 
 	expect(wasFired).toBe(false)
 end)

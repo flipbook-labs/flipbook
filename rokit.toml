@@ -7,7 +7,6 @@
 changewrite = "flipbook-labs/changewrite@0.17.1"
 luau-lsp = "JohnnyMorganz/luau-lsp@1.71.0"
 lute = "luau-lang/lute@1.0.1-nightly.20261219"
-r-engine = "Anime-Vanguards/r-engine@0.36.0"
 r-interface = "Anime-Vanguards/r-interface@0.32.0"
 roblox-packages = "flipbook-labs/roblox-packages@0.6.0"
 rocale = "Roblox/rocale-cli@0.1.3"
