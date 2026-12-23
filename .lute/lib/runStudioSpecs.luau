@@ -151,7 +151,7 @@ local function withRunLock<T>(callback: () -> T): T
 end
 
 --[[
-	Runs the `.studio.spec` modules in a new Roblox Studio and prints the
+	Runs the `.journey` modules in a new Roblox Studio and prints the
 	results. Returns whether every spec passed.
 
 	The specs run inside Flipbook's dev plugin, whose test gateway gives them a
@@ -226,7 +226,7 @@ local function runStudioSpecs(options: RunStudioSpecsOptions): boolean
 	end
 
 	if response.result.numTotalTestSuites == 0 then
-		print("No .studio.spec modules matched, so nothing ran")
+		print("No .journey modules matched, so nothing ran")
 		return false
 	end
 

@@ -124,7 +124,7 @@ lute run lint
 lute run analyze
 lute run test
 
-# Run the .studio.spec modules in a local Roblox Studio, with real input
+# Run the .journey modules in a local Roblox Studio, with real input
 lute run test --studio
 
 # Build every channel and target, and report how big each one is
@@ -144,7 +144,7 @@ Use `--clean` after dependency changes or when build output appears stale. `--ch
 - **Luau formatter:** StyLua with `sort_requires = true`. Run `stylua <file>` or `lute run lint` will check.
 - **Luau linter:** `lute lint` with the CodeQuality rules, run by `lute run lint`. `global_usage` is off in `.config.luau`.
 - **Markdown, YAML, JSON, and docs-site formatter:** Prettier, with one config at the repo root (`.prettierrc.json`, `.prettierignore`). Run `lute run check-docs` to check every file; run `npm --prefix docs/site run format` to auto-fix.
-- **Test files:** `*.spec.luau` colocated with source files. Jest config uses `testMatch = { "**/*.spec" }`. Specs that need real input end in `.studio.spec.luau`; the cloud run skips them and `lute run test --studio` runs them.
+- **Test files:** `*.spec.luau` colocated with source files. Jest config uses `testMatch = { "**/*.spec" }`. Studio journey tests that need real input end in `.journey.luau`; the cloud run skips them and `lute run test --studio` runs them.
 - **Imports:** In source, use Luau-style path aliases (`@pkg/Charm`, `@workspace/flipbook-core/src`, etc.); the build converts these to Roblox `require()` calls.
 
 ### Comments explain the present, not the history
