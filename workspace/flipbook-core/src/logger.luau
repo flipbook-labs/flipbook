@@ -1,4 +1,4 @@
-local FlipbookBackend = require("@workspace/flipbook-backend/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Log = require("@pkg/Log")
 
 local LogsStore = require("@root/Logs/LogsStore")
@@ -16,7 +16,7 @@ local function stringToLogLevel(logLevel: string?)
 	return Log.LogLevel.Warning
 end
 
-local logConfig = FlipbookBackend.getLogConfig()
+local logConfig = FlipbookRuntime.getLogConfig()
 
 local sinks = {
 	Log.LogSink.new(function(event)

@@ -2,11 +2,27 @@ local FlipbookAgents = require("@workspace/flipbook-agents/src")
 local Telemetry = require("@workspace/flipbook-telemetry/src")
 
 local AppMode = require("@root/AppMode")
+local BuildChannel = require("@root/BuildChannel")
+local BuildTarget = require("@root/BuildTarget")
 
 type AgentController = FlipbookAgents.AgentController
 type TelemetryClient = Telemetry.TelemetryClient
 
 export type AppMode = AppMode.AppMode
+export type BuildChannel = BuildChannel.BuildChannel
+export type BuildTarget = BuildTarget.BuildTarget
+
+export type BuildInfo = {
+	version: string,
+	channel: string,
+	hash: string,
+	target: string,
+}
+
+export type LogConfig = {
+	logLevel: string?,
+	isOutputLoggingEnabled: boolean,
+}
 
 --[[
 	Mimics the Studio Plugin interface enough for Flipbook to run both as a

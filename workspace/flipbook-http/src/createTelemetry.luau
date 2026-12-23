@@ -3,7 +3,6 @@ local HttpService = game:GetService("HttpService")
 local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Telemetry = require("@workspace/flipbook-telemetry/src")
 
-local getBuildInfo = require("@root/getBuildInfo")
 local requestAsync = require("@root/requestAsync")
 local types = require("@root/types")
 
@@ -16,6 +15,7 @@ type TelemetryClient = Telemetry.TelemetryClient
 type TelemetryEnvelope = Telemetry.TelemetryEnvelope
 
 local AppMode = FlipbookRuntime.AppMode
+local getBuildInfo = FlipbookRuntime.getBuildInfo
 local STORAGE_KEY = "FlipbookTelemetry"
 local LEGACY_SETTINGS_KEY = "FlipbookUserSettings"
 

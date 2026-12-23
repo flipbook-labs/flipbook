@@ -1,7 +1,10 @@
-local getBuildInfo = require("@root/getBuildInfo")
-local getLocalUserId = require("@root/getLocalUserId")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+
 local requestAsync = require("@root/requestAsync")
 local types = require("@root/types")
+
+local getBuildInfo = FlipbookRuntime.getBuildInfo
+local getLocalUserId = FlipbookRuntime.getLocalUserId
 
 type PostFeedbackOptions = types.PostFeedbackOptions
 type RequestFn = types.RequestFn

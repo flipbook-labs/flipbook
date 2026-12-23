@@ -33,7 +33,7 @@ local mockSentEvents: { string }
 beforeEach(function()
 	mockSentEvents = {}
 
-	jest.mock(script.Parent.Parent.Parent["flipbook-backend"].requestAsync, function()
+	jest.mock(script.Parent.Parent.Parent["flipbook-http"].requestAsync, function()
 		return function(_url: string, options: { body: { eventName: string } })
 			table.insert(mockSentEvents, options.body.eventName)
 			return nil

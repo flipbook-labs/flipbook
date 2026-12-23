@@ -11,11 +11,11 @@
     "flipbook-agents": {
       "$path": "flipbook-agents"
     },
-    "flipbook-backend": {
-      "$path": "flipbook-backend"
-    },
     "flipbook-core": {
       "$path": "flipbook-core"
+    },
+    "flipbook-http": {
+      "$path": "flipbook-http"
     },
     "flipbook-journeys": {
       "$path": "flipbook-journeys"

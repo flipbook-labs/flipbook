@@ -1,4 +1,4 @@
-local FlipbookBackend = require("@workspace/flipbook-backend/src")
+local FlipbookHttp = require("@workspace/flipbook-http/src")
 local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 
 local createFlipbookApp = require("@root/createFlipbookApp")
@@ -10,7 +10,7 @@ local function createFlipbookPlugin(plugin: Pluginlike, widget: DockWidgetPlugin
 	-- Each telemetry client keeps its own consent in memory. The app uses this one
 	-- too, so a choice made in its consent dialog or Settings also covers the
 	-- AppOpened and AppClosed events sent here.
-	local telemetry = FlipbookBackend.createTelemetry(FlipbookRuntime.AppMode.PluginWidget, plugin, {
+	local telemetry = FlipbookHttp.createTelemetry(FlipbookRuntime.AppMode.PluginWidget, plugin, {
 		log = logCallbacks,
 	})
 

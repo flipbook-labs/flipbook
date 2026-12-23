@@ -1,4 +1,4 @@
-local FlipbookBackend = require("@workspace/flipbook-backend/src")
+local FlipbookHttp = require("@workspace/flipbook-http/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
@@ -37,7 +37,7 @@ local function FeedbackDialog(props: Props)
 
 	local sendFeedbackAsync = props.postFeedbackAsync
 		or function(feedbackTitle: string, feedbackBody: string): boolean
-			return FlipbookBackend.postFeedbackAsync(feedbackTitle, feedbackBody, {
+			return FlipbookHttp.postFeedbackAsync(feedbackTitle, feedbackBody, {
 				log = logCallbacks,
 			})
 		end

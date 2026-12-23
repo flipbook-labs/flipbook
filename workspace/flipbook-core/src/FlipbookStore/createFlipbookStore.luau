@@ -1,4 +1,4 @@
-local FlipbookBackend = require("@workspace/flipbook-backend/src")
+local FlipbookHttp = require("@workspace/flipbook-http/src")
 local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Storyteller = require("@pkg/Storyteller")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
@@ -35,7 +35,7 @@ export type FlipbookStore = {
 
 local function createFlipbookStore(options: Options): FlipbookStore
 	local telemetry = options.telemetry
-		or FlipbookBackend.createTelemetry(options.mode, options.plugin, {
+		or FlipbookHttp.createTelemetry(options.mode, options.plugin, {
 			log = logCallbacks,
 		})
 	local navigation = createNavigationStore(telemetry)

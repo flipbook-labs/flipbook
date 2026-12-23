@@ -15,8 +15,8 @@ flipbook/
   workspace/
     flipbook-core/         # React app, story browser, navigation, and settings views
     flipbook-agents/       # AgentGateway actions, controller, and protocol types
-    flipbook-backend/      # HTTP transport, feedback, telemetry wiring, and build metadata
-    flipbook-runtime/      # Plugin and embedded host bootstraps, Pluginlike, launch data, runtime cloning
+    flipbook-http/         # HTTP transport, feedback, and telemetry transport wiring
+    flipbook-runtime/      # Host bootstraps, Pluginlike, build metadata, launch data, runtime cloning
     flipbook-storage/      # Plugin settings persistence, DataModel path helpers, and safe service lookup
     flipbook-storyteller/  # Storyteller adapters: controls store, root watching, error parsing, discovery reconciler
     flipbook-telemetry/    # Consent-gated telemetry client and event protocol types

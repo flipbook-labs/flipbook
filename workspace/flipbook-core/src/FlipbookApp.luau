@@ -1,4 +1,3 @@
-local FlipbookBackend = require("@workspace/flipbook-backend/src")
 local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
@@ -19,8 +18,8 @@ local useAgentRegistration = require("@root/Agent/useAgentRegistration")
 local useTopbarInset = require("@root/Embedding/useTopbarInset")
 
 local AppMode = FlipbookRuntime.AppMode
-local BuildChannel = FlipbookBackend.BuildChannel
-local BuildTarget = FlipbookBackend.BuildTarget
+local BuildChannel = FlipbookRuntime.BuildChannel
+local BuildTarget = FlipbookRuntime.BuildTarget
 local useEffect = React.useEffect
 local useSignalState = ReactCharm.useSignalState
 
@@ -30,7 +29,7 @@ local function FlipbookApp()
 	local userSettings = useSignalState(userSettingsStore.getStorage)
 	local storybooks = Storyteller.useStorybooks()
 
-	local buildInfo = FlipbookBackend.getBuildInfo()
+	local buildInfo = FlipbookRuntime.getBuildInfo()
 	local appRef = React.useRef<<GuiObject?>>(nil)
 	local topbarInset = useTopbarInset(appRef)
 

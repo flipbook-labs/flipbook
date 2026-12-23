@@ -1,10 +1,10 @@
-local FlipbookBackend = require("@workspace/flipbook-backend/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
 local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
 
-local buildInfo = FlipbookBackend.getBuildInfo()
+local buildInfo = FlipbookRuntime.getBuildInfo()
 
 local BUILD_INFO = {
 	{ label = "Version", value = buildInfo.version },

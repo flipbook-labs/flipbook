@@ -26,7 +26,7 @@ beforeEach(function()
 	fallbackProblem = nil
 	reloadApp = nil
 
-	jest.mock(script.Parent.Parent["flipbook-backend"].requestAsync, function()
+	jest.mock(script.Parent.Parent["flipbook-http"].requestAsync, function()
 		return function()
 			return nil
 		end

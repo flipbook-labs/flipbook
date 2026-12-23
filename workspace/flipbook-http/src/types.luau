@@ -1,21 +1,3 @@
-local BuildChannel = require("@root/BuildChannel")
-local BuildTarget = require("@root/BuildTarget")
-
-export type BuildChannel = BuildChannel.BuildChannel
-export type BuildTarget = BuildTarget.BuildTarget
-
-export type BuildInfo = {
-	version: string,
-	channel: string,
-	hash: string,
-	target: string,
-}
-
-export type LogConfig = {
-	logLevel: string?,
-	isOutputLoggingEnabled: boolean,
-}
-
 export type LogCallbacks = {
 	debug: ((message: string) -> ())?,
 	info: ((message: string, detail: unknown?) -> ())?,
