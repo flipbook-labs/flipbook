@@ -1,6 +1,7 @@
 local createLoadedStorybook = require("@root/createLoadedStorybook")
 local createStoryControlsStore = require("@root/createStoryControlsStore")
 local createStorybookDiscoveryReconciler = require("@root/createStorybookDiscoveryReconciler")
+local parseControlValues = require("@root/parseControlValues")
 local parseStoryError = require("@root/parseStoryError")
 local types = require("@root/types")
 local watchStoryRoots = require("@root/watchStoryRoots")
@@ -16,6 +17,7 @@ return table.freeze({
 	createLoadedStorybook = createLoadedStorybook,
 	createStoryControlsStore = createStoryControlsStore,
 	createStorybookDiscoveryReconciler = createStorybookDiscoveryReconciler,
+	parseControlValues = parseControlValues,
 	parseStoryError = parseStoryError,
 	watchStoryRoots = watchStoryRoots,
 })

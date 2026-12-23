@@ -4,9 +4,9 @@ local React = require("@pkg/React")
 local Storyteller = require("@pkg/Storyteller")
 
 local AgentContext = require("@root/Agent/AgentContext")
-local parseControlValues = require("@root/Agent/parseControlValues")
 
 local getInstancePath = FlipbookStorage.getInstancePath
+local parseControlValues = FlipbookStoryteller.parseControlValues
 local useEffect = React.useEffect
 
 type StoryControlsSchema = Storyteller.StoryControlsSchema
