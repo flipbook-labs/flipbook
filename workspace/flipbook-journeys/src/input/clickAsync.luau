@@ -1,6 +1,7 @@
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local inputFeed = require("@root/input/inputFeed")
 local inputTiming = require("@root/input/inputTiming")
 local virtualCursor = require("@root/input/virtualCursor")
 
@@ -49,7 +50,7 @@ end
 	input so Studio performs hit-testing, hover transitions, and clipping just
 	as it would for a person's mouse.
 ]]
-local function clickAsync(widget: DockWidgetPluginGui, target: GuiObject, options: ClickOptions?)
+local function clickAsync(widget: LayerCollector, target: GuiObject, options: ClickOptions?)
 	local isCancelled = if options then options.isCancelled else nil
 	if isCancelled and isCancelled() then
 		return
@@ -74,7 +75,9 @@ local function clickAsync(widget: DockWidgetPluginGui, target: GuiObject, option
 		return
 	end
 
+	virtualCursor.highlightTarget(widget, target, options)
 	virtualCursor.press(widget, position)
+	inputFeed.pushClick(widget, options)
 	virtualInput:SendMouseButton(position, Enum.UserInputType.MouseButton1, true)
 	local completedPress = inputTiming.waitAsync(timing.press, isCancelled)
 	virtualCursor.release(widget, position)

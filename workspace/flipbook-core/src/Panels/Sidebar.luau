@@ -14,6 +14,8 @@ local e = React.createElement
 local useCallback = React.useCallback
 local useState = React.useState
 
+local SIDEBAR_OVERSCROLL_HEIGHT = 160
+
 type SidebarProps = {
 	topbarInset: Rect?,
 } & Foundation.CommonProps
@@ -64,7 +66,18 @@ local function Sidebar(props: SidebarProps)
 				tag = "shrink size-full",
 			}, {
 				StorybookTreeView = e(StorybookTreeView, {
+					layoutOrder = 1,
 					searchTerm = searchTerm,
+				}),
+
+				Overscroll = e("Frame", {
+					LayoutOrder = 2,
+					Size = UDim2.new(1, 0, 0, SIDEBAR_OVERSCROLL_HEIGHT),
+					BackgroundTransparency = 1,
+					BorderSizePixel = 0,
+					Active = false,
+					Interactable = false,
+					Selectable = false,
 				}),
 			}),
 		}

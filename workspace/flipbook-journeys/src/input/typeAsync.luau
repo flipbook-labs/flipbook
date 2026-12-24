@@ -1,6 +1,7 @@
 local UserInputService = game:GetService("UserInputService")
 
 local clickAsync = require("@root/input/clickAsync")
+local inputFeed = require("@root/input/inputFeed")
 local inputTiming = require("@root/input/inputTiming")
 local pressKeyAsync = require("@root/input/pressKeyAsync")
 
@@ -15,7 +16,7 @@ export type TypeOptions = {
 	input: clicks to focus, moves to the end, deletes existing characters with
 	Backspace, then sends `text`.
 ]]
-local function typeAsync(widget: DockWidgetPluginGui, target: TextBox, text: string, options: TypeOptions?)
+local function typeAsync(widget: LayerCollector, target: TextBox, text: string, options: TypeOptions?)
 	local isCancelled = if options then options.isCancelled else nil
 	if isCancelled and isCancelled() then
 		return
@@ -44,6 +45,7 @@ local function typeAsync(widget: DockWidgetPluginGui, target: TextBox, text: str
 	if isCancelled and isCancelled() then
 		return
 	end
+	inputFeed.pushText(widget, text, options)
 	virtualInput:SendTextInput(text)
 	inputTiming.waitAsync(timing.key, isCancelled)
 end
