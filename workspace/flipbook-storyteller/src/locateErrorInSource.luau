@@ -3,6 +3,16 @@ export type LocatedError = {
 	firstLine: number?,
 }
 
+type FrameLocation = {
+	location: string,
+	lineNumber: number,
+}
+
+type LineRange = {
+	startLine: number,
+	endLine: number,
+}
+
 local function escapePattern(str: string): string
 	local escaped = str:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
 	return escaped
@@ -20,6 +30,59 @@ local function isInternalLocation(location: string): boolean
 		or location:find("Packages._Index", 1, true) ~= nil
 		or location:find("Packages.Storyteller", 1, true) ~= nil
 		or location:find("Packages.ModuleLoader", 1, true) ~= nil
+end
+
+local function locationMatchesModuleName(location: string, moduleName: string): boolean
+	if location == moduleName then
+		return true
+	end
+
+	local suffixLength = #moduleName
+	if #location <= suffixLength or location:sub(-suffixLength) ~= moduleName then
+		return false
+	end
+
+	local boundary = location:sub(-suffixLength - 1, -suffixLength - 1)
+	return boundary == "." or boundary == "/"
+end
+
+local function extractFrameLocations(errorMessage: string): { FrameLocation }
+	local frames: { FrameLocation } = {}
+
+	for location, lineStr in errorMessage:gmatch('%[string "([^"]+)"%]:(%d+)') do
+		local lineNumber = tonumber(lineStr)
+		if lineNumber then
+			table.insert(frames, {
+				location = location,
+				lineNumber = lineNumber,
+			})
+		end
+	end
+
+	for location, lineStr in errorMessage:gmatch("Script '([^']+)', Line (%d+)") do
+		local lineNumber = tonumber(lineStr)
+		if lineNumber then
+			table.insert(frames, {
+				location = location,
+				lineNumber = lineNumber,
+			})
+		end
+	end
+
+	-- Remove already-parsed bracketed and Script frames before scanning for bare
+	-- `path:line` tokens so partial segments inside them are not matched again.
+	local remainder = errorMessage:gsub('%[string "[^"]+"%]:%d+', " "):gsub("Script '[^']+', Line %d+", " ")
+	for location, lineStr in remainder:gmatch("([^%s:\"']+):(%d+)") do
+		local lineNumber = tonumber(lineStr)
+		if lineNumber and location:match("%a") ~= nil then
+			table.insert(frames, {
+				location = location,
+				lineNumber = lineNumber,
+			})
+		end
+	end
+
+	return frames
 end
 
 local function addLine(lines: { [number]: boolean }, lineNumber: number?, totalLines: number)
@@ -45,30 +108,21 @@ local function findExplicitLines(
 	moduleFullName: string?
 ): { [number]: boolean }
 	local lines: { [number]: boolean } = {}
+	local frames = extractFrameLocations(errorMessage)
 
 	if moduleFullName and moduleFullName ~= "" then
-		local escaped = escapePattern(moduleFullName)
-		for lineStr in errorMessage:gmatch(`%[string "{escaped}"%]:(%d+)`) do
-			addLine(lines, tonumber(lineStr), totalLines)
-		end
-		for lineStr in errorMessage:gmatch(`Script '{escaped}', Line (%d+)`) do
-			addLine(lines, tonumber(lineStr), totalLines)
-		end
-		for lineStr in errorMessage:gmatch(`{escaped}:(%d+)`) do
-			addLine(lines, tonumber(lineStr), totalLines)
+		for _, frame in frames do
+			if frame.location == moduleFullName then
+				addLine(lines, frame.lineNumber, totalLines)
+			end
 		end
 	end
 
 	if next(lines) == nil and moduleName and moduleName ~= "" then
-		local escaped = escapePattern(moduleName)
-		for lineStr in errorMessage:gmatch(`%[string "[^"]*{escaped}"%]:(%d+)`) do
-			addLine(lines, tonumber(lineStr), totalLines)
-		end
-		for lineStr in errorMessage:gmatch(`Script '[^']*{escaped}', Line (%d+)`) do
-			addLine(lines, tonumber(lineStr), totalLines)
-		end
-		for lineStr in errorMessage:gmatch(`{escaped}:(%d+)`) do
-			addLine(lines, tonumber(lineStr), totalLines)
+		for _, frame in frames do
+			if locationMatchesModuleName(frame.location, moduleName) then
+				addLine(lines, frame.lineNumber, totalLines)
+			end
 		end
 	end
 
@@ -76,17 +130,9 @@ local function findExplicitLines(
 		or (moduleName ~= nil and moduleName ~= "")
 
 	if next(lines) == nil and not hasModuleIdentity then
-		for location, lineStr in errorMessage:gmatch('%[string "([^"]+)"%]:(%d+)') do
-			if not isInternalLocation(location) then
-				addLine(lines, tonumber(lineStr), totalLines)
-			end
-		end
-	end
-
-	if next(lines) == nil and not hasModuleIdentity then
-		for prefix, lineStr in errorMessage:gmatch("([^\n:]+):(%d+):") do
-			if not isInternalLocation(prefix) then
-				addLine(lines, tonumber(lineStr), totalLines)
+		for _, frame in frames do
+			if not isInternalLocation(frame.location) then
+				addLine(lines, frame.lineNumber, totalLines)
 			end
 		end
 	end
@@ -272,21 +318,102 @@ local function narrowToIndexedItem(
 	return fieldLine
 end
 
+local function findControlBlockRanges(sourceLines: { string }): { LineRange }
+	local totalLines = #sourceLines
+	local ranges: { LineRange } = {}
+	local index = 1
+
+	while index <= totalLines do
+		if lineDefinesKey(sourceLines[index], "controls") and sourceLines[index]:match("=%s*{") then
+			local startLine, endLine = findBlockRange(sourceLines, index, totalLines)
+			table.insert(ranges, {
+				startLine = startLine,
+				endLine = endLine,
+			})
+			index = endLine + 1
+		else
+			index += 1
+		end
+	end
+
+	return ranges
+end
+
+local function findTopLevelKeyLinesInBlock(
+	sourceLines: { string },
+	key: string,
+	blockStart: number,
+	blockEnd: number
+): { number }
+	local matches: { number } = {}
+	local depth = 0
+
+	for char in sourceLines[blockStart]:gmatch("[{}]") do
+		if char == "{" then
+			depth += 1
+		elseif char == "}" then
+			depth -= 1
+		end
+	end
+
+	for index = blockStart + 1, blockEnd do
+		local line = sourceLines[index]
+		if depth == 1 and lineDefinesKey(line, key) then
+			table.insert(matches, index)
+		end
+		for char in line:gmatch("[{}]") do
+			if char == "{" then
+				depth += 1
+			elseif char == "}" then
+				depth -= 1
+			end
+		end
+	end
+
+	return matches
+end
+
+local function findControlKeyLines(
+	sourceLines: { string },
+	controlBlocks: { LineRange },
+	controlName: string
+): { number }
+	local matches: { number } = {}
+
+	if #controlBlocks > 0 then
+		for _, block in controlBlocks do
+			for _, lineNumber in findTopLevelKeyLinesInBlock(sourceLines, controlName, block.startLine, block.endLine) do
+				table.insert(matches, lineNumber)
+			end
+		end
+	end
+
+	if #matches == 0 then
+		for index = 1, #sourceLines do
+			if lineDefinesKey(sourceLines[index], controlName) then
+				table.insert(matches, index)
+			end
+		end
+	end
+
+	return matches
+end
+
 local function locateControlErrors(sourceLines: { string }, errorMessage: string, lines: { [number]: boolean })
 	local totalLines = #sourceLines
-	local controlsStart = 1
-	local controlsEnd = totalLines
-
-	local controlsLine = findKeyLine(sourceLines, "controls", 1, totalLines)
-	if controlsLine then
-		controlsStart, controlsEnd = findBlockRange(sourceLines, controlsLine, totalLines)
-	end
+	local controlBlocks = findControlBlockRanges(sourceLines)
 
 	for messageLine in errorMessage:gmatch("[^\n]+") do
 		local controlName = messageLine:match('control "([^"]+)"')
 		if controlName then
-			local keyLine = findKeyLine(sourceLines, controlName, controlsStart, controlsEnd)
-				or findKeyLine(sourceLines, controlName, 1, totalLines)
+			--[[
+				Storyteller control errors do not name which story in a story
+				group failed. When several `controls` blocks define the same
+				control name, skip highlighting rather than guessing the wrong
+				definition.
+			]]
+			local matches = findControlKeyLines(sourceLines, controlBlocks, controlName)
+			local keyLine = if #matches == 1 then matches[1] else nil
 			if keyLine then
 				local fieldHint, indexHint = extractFieldHint(messageLine)
 				local targetLine = keyLine
@@ -380,11 +507,12 @@ local function locateErrorInSource(
 
 	local lines = findExplicitLines(errorMessage, totalLines, moduleName, moduleFullName)
 
-	if next(lines) == nil and errorMessage:find('control "', 1, true) then
+	local isControlError = errorMessage:find('control "', 1, true) ~= nil
+	if next(lines) == nil and isControlError then
 		locateControlErrors(sourceLines, errorMessage, lines)
 	end
 
-	if next(lines) == nil then
+	if next(lines) == nil and not isControlError then
 		local storyLabel = errorMessage:match('Story "([^"]+)" is malformed')
 		local storyIndexStr = errorMessage:match("Story at index (%d+) is malformed")
 		local entryStart: number? = nil

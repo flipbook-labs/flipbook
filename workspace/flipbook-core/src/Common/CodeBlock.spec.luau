@@ -99,3 +99,42 @@ test("makes each line a button only when lines can be activated", function()
 	expect(getRow(1).ClassName).toBe("TextButton")
 	expect(getRow(4).ClassName).toBe("TextButton")
 end)
+
+test("keeps a selectable text box directly when no lines are highlighted and no click handler is provided", function()
+	renderCodeBlock({}, nil)
+
+	expect(container:FindFirstChild("Line_1", true)).toBeNil()
+	local textBox = container:FindFirstChildWhichIsA("TextBox", true)
+	assert(textBox, "expected a selectable TextBox")
+	expect(textBox.TextEditable).toBe(false)
+end)
+
+test("lets users switch between highlighted lines and selectable source text", function()
+	renderCodeBlock({ [2] = true }, function() end)
+
+	expect(getRow(2).BackgroundTransparency).toBeCloseTo(0.86)
+	expect(container:FindFirstChildWhichIsA("TextBox", true)).toBeNil()
+
+	local selectButton = foundation.getMountedProps("Button")[1]
+	assert(selectButton, 'no "Select text" button')
+	expect(selectButton.text).toBe("Select text")
+
+	act(function()
+		selectButton.onActivated()
+	end)
+
+	expect(container:FindFirstChild("Line_2", true)).toBeNil()
+	local textBox = container:FindFirstChildWhichIsA("TextBox", true)
+	assert(textBox, "expected a selectable TextBox after toggling")
+	expect(textBox.TextEditable).toBe(false)
+
+	local showLinesButton = foundation.getMountedProps("Button")[1]
+	assert(showLinesButton, 'no "Show lines" button')
+	expect(showLinesButton.text).toBe("Show lines")
+
+	act(function()
+		showLinesButton.onActivated()
+	end)
+
+	expect(getRow(2).BackgroundTransparency).toBeCloseTo(0.86)
+end)

@@ -220,7 +220,7 @@ local function StoryError(props: Props)
 				SourceCode = e(CodeBlock, {
 					layoutOrder = 2,
 					source = storySource,
-					highlightedLines = located.lines,
+					highlightedLines = if located.firstLine then located.lines else nil,
 					onLineActivated = props.onOpenScript,
 				}),
 			}),

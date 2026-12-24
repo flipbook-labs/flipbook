@@ -76,6 +76,15 @@ local function hasMountedText(pattern: string): boolean
 	return false
 end
 
+local function findButton(text: string): typeof(foundation.getMountedProps("Button")[1])?
+	for _, buttonProps in foundation.getMountedProps("Button") do
+		if buttonProps.text == text then
+			return buttonProps
+		end
+	end
+	return nil
+end
+
 local function getRow(lineNumber: number): GuiObject
 	local row = container:FindFirstChild(`Line_{lineNumber}`, true)
 	assert(row and row:IsA("GuiObject"), `no row for line {lineNumber}`)
@@ -120,9 +129,8 @@ test("shows the failing module, wrapped error, highlighted source, and opens the
 	expect(getRow(5).BackgroundTransparency).toBeCloseTo(0.86)
 	expect(getRow(4).BackgroundTransparency).toBe(1)
 
-	local openButton = foundation.getMountedProps("Button")[1]
-	expect(openButton).toBeDefined()
-	expect(openButton.text).toBe("Open at Line 5")
+	local openButton = findButton("Open at Line 5")
+	assert(openButton, 'no "Open at Line 5" button')
 
 	act(function()
 		openButton.onActivated()
@@ -199,9 +207,8 @@ test("strips internal location prefixes from the summary and collapses stack tra
 	expect(hasMountedText("Line 3 highlighted.")).toBe(true)
 	expect(hasMountedText("ModuleLoader:113")).toBe(false)
 
-	local stackToggle = foundation.getMountedProps("Button")[1]
-	expect(stackToggle).toBeDefined()
-	expect(stackToggle.text).toBe("View stack trace")
+	local stackToggle = findButton("View stack trace")
+	assert(stackToggle, 'no "View stack trace" button')
 
 	act(function()
 		stackToggle.onActivated()
@@ -250,9 +257,8 @@ test("refreshes the source preview and highlighted line when module Source chang
 	expect(getRow(7).BackgroundTransparency).toBeCloseTo(0.86)
 	expect(getRow(5).BackgroundTransparency).toBe(1)
 
-	local openButton = foundation.getMountedProps("Button")[1]
-	expect(openButton).toBeDefined()
-	expect(openButton.text).toBe("Open at Line 7")
+	local openButton = findButton("Open at Line 7")
+	assert(openButton, 'no "Open at Line 7" button')
 
 	act(function()
 		openButton.onActivated()
@@ -260,15 +266,6 @@ test("refreshes the source preview and highlighted line when module Source chang
 
 	expect(openedLine).toBe(7)
 end)
-
-local function findButton(text: string): typeof(foundation.getMountedProps("Button")[1])?
-	for _, buttonProps in foundation.getMountedProps("Button") do
-		if buttonProps.text == text then
-			return buttonProps
-		end
-	end
-	return nil
-end
 
 local function waitUntil(predicate: () -> boolean)
 	local elapsed = 0

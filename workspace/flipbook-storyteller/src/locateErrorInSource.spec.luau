@@ -332,6 +332,100 @@ describe("locateErrorInSource", function()
 		})
 	end)
 
+	test("does not match another module whose name merely ends with the current module name", function()
+		local source = table.concat({
+			"return {",
+			"\tname = 'Demo',",
+			"\tstory = function()",
+			"\t\treturn Instance.new('Frame')",
+			"\tend,",
+			"}",
+		}, "\n")
+
+		for _, errorMessage in
+			{
+				'[string "ReplicatedStorage.OtherDemo.story"]:3: attempt to index nil',
+				"Script 'ReplicatedStorage.OtherDemo.story', Line 3",
+				"ReplicatedStorage.OtherDemo.story:3: attempt to index nil",
+			}
+		do
+			expect(locateErrorInSource(source, errorMessage, "Demo.story", "ReplicatedStorage.Demo.story")).toEqual({
+				lines = {},
+				firstLine = nil,
+			})
+		end
+	end)
+
+	test("skips highlighting an ambiguous control defined in both group defaults and a story entry", function()
+		local source = table.concat({
+			"return {",
+			"\tcontrols = {",
+			"\t\tcount = {",
+			'\t\t\ttype = "Number",',
+			"\t\t\tdefault = 5,",
+			"\t\t\trange = NumberRange.new(0, 100),",
+			"\t\t},",
+			"\t},",
+			"\tstories = {",
+			"\t\t{",
+			'\t\t\tname = "Override",',
+			"\t\t\tcontrols = {",
+			"\t\t\t\tcount = {",
+			'\t\t\t\t\ttype = "Number",',
+			"\t\t\t\t\tdefault = -10,",
+			"\t\t\t\t\trange = NumberRange.new(0, 100),",
+			"\t\t\t\t},",
+			"\t\t\t},",
+			"\t\t\tstory = function() end,",
+			"\t\t},",
+			"\t},",
+			"}",
+		}, "\n")
+
+		local result = locateErrorInSource(
+			source,
+			'Invalid controls schema: control "count" (Number): default value "-10" must be a number within the range [0, 100]',
+			"Group.story"
+		)
+
+		expect(result).toEqual({
+			lines = {},
+			firstLine = nil,
+		})
+	end)
+
+	test("highlights an entry-only control when group defaults define a different control", function()
+		local source = table.concat({
+			"return {",
+			"\tcontrols = {",
+			'\t\ttheme = "Dark",',
+			"\t},",
+			"\tstories = {",
+			"\t\t{",
+			'\t\t\tname = "EntryOnly",',
+			"\t\t\tcontrols = {",
+			"\t\t\t\tcount = {",
+			'\t\t\t\t\ttype = "Number",',
+			"\t\t\t\t\tdefault = -10,",
+			"\t\t\t\t\trange = NumberRange.new(0, 100),",
+			"\t\t\t\t},",
+			"\t\t\t},",
+			"\t\t\tstory = function() end,",
+			"\t\t},",
+			"\t},",
+			"}",
+		}, "\n")
+
+		local result = locateErrorInSource(
+			source,
+			'Invalid controls schema: control "count" (Number): default value "-10" must be a number within the range [0, 100]',
+			"Group.story"
+		)
+
+		expect(result.firstLine).toBe(11)
+		expect(result.lines[11]).toBe(true)
+	end)
+
 	test("returns no highlighted lines for empty inputs or unrecognized errors", function()
 		expect(locateErrorInSource("", "something broke")).toEqual({
 			lines = {},
