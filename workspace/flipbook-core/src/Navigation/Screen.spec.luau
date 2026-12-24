@@ -115,6 +115,11 @@ local function hasMountedTextMatching(pattern: string): boolean
 			return true
 		end
 	end
+	for _, descendant in container:GetDescendants() do
+		if descendant:IsA("TextBox") and descendant.Text:find(pattern, 1, true) ~= nil then
+			return true
+		end
+	end
 	return false
 end
 
