@@ -30,6 +30,7 @@ local StoryJourneysPanel: typeof(require("./StoryJourneysPanel"))
 local foundation = createFoundationStub()
 local container: Folder
 local root: ReactRoblox.RootType
+local currentOverlay: unknown
 
 local fakeWidget = {
 	IsA = function(_self: unknown, className: string): boolean
@@ -41,10 +42,12 @@ local fakeWidget = {
 }
 
 beforeEach(function()
+	currentOverlay = fakeWidget
+
 	local components = table.clone(foundation.components)
 	local hooks = table.clone(foundation.components.Hooks :: { [string]: unknown })
 	hooks.useOverlay = function()
-		return fakeWidget
+		return currentOverlay
 	end
 	components.Hooks = hooks
 
@@ -161,4 +164,54 @@ test("does not duplicate the failure message when a recorded step already displa
 
 	expect(countMountedText("1. Broken step")).toBe(1)
 	expect(countMountedText("boom inside step")).toBe(1)
+end)
+
+test("enables Play when the overlay container moves from the viewport back to the widget", function()
+	local ancestryChanged = Instance.new("BindableEvent")
+	local hostWidget: unknown = nil
+	local movableOverlay = {
+		AncestryChanged = ancestryChanged.Event,
+		IsA = function(_self: unknown, _className: string): boolean
+			return false
+		end,
+		FindFirstAncestorWhichIsA = function(_self: unknown, className: string): unknown
+			if className == "DockWidgetPluginGui" then
+				return hostWidget
+			end
+			return nil
+		end,
+	}
+	currentOverlay = movableOverlay
+
+	renderPanel({
+		sampleJourney = function(j)
+			j.step("Sample step", function() end)
+		end,
+	})
+
+	local playButton = findButton("Play")
+	assert(playButton, "expected Play button")
+	expect(playButton.isDisabled).toBe(true)
+
+	act(function()
+		hostWidget = fakeWidget
+		ancestryChanged:Fire()
+		task.wait()
+	end)
+
+	playButton = findButton("Play")
+	assert(playButton, "expected Play button")
+	expect(playButton.isDisabled).toBe(false)
+
+	act(function()
+		hostWidget = nil
+		ancestryChanged:Fire()
+		task.wait()
+	end)
+
+	playButton = findButton("Play")
+	assert(playButton, "expected Play button")
+	expect(playButton.isDisabled).toBe(true)
+
+	ancestryChanged:Destroy()
 end)
