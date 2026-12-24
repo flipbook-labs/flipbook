@@ -92,6 +92,11 @@ local function findCheckboxLabel(): GuiObject?
 	return host.findText("Help improve Flipbook by sending anonymous usage data")
 end
 
+local function findCheckboxControl(): GuiObject?
+	local option = host.screenGui:FindFirstChild("Option", true)
+	return if option and option:IsA("GuiObject") then option else nil
+end
+
 local function toggleCheckbox()
 	local label = assert(findCheckboxLabel(), "TelemetrySettingRow checkbox not rendered")
 	host.click(label)
@@ -99,8 +104,10 @@ end
 
 test("starts unchecked when no choice is saved", function()
 	local telemetry = renderRow()
+	local control = assert(findCheckboxControl(), "expected checkbox control to render")
 
 	expect(findCheckboxLabel()).never.toBeNil()
+	expect(control.Active).toBe(true)
 	expect(telemetry.getConsent()).toBe(ConsentState.Unknown)
 end)
 
@@ -111,8 +118,10 @@ test("can't be changed while consent is loading", function()
 
 	local telemetry = renderRow()
 
-	local label = findCheckboxLabel()
-	assert(label, "expected checkbox to render")
+	local control = assert(findCheckboxControl(), "expected checkbox control to render")
+	local label = assert(findCheckboxLabel(), "expected checkbox to render")
+
+	expect(control.Active).toBe(false)
 
 	host.click(label)
 	expect(telemetry.getConsent()).toBe(ConsentState.Unknown)
