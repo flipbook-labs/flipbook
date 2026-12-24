@@ -1,4 +1,5 @@
 local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
 
 local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Telemetry = require("@workspace/flipbook-telemetry/src")
@@ -42,6 +43,13 @@ local function getLegacyConsent(plugin: Pluginlike): ConsentState?
 	return nil
 end
 
+local function getTelemetrySource(mode: AppMode): Telemetry.TelemetrySource
+	if mode == AppMode.EmbeddedClient then
+		return Telemetry.TelemetrySource.EmbeddedClient
+	end
+	return Telemetry.TelemetrySource.PluginWidget
+end
+
 local function createTelemetry(mode: AppMode, plugin: Pluginlike, options: CreateTelemetryOptions?): TelemetryClient
 	local isEmbedded = mode == AppMode.EmbeddedClient
 	local buildInfo = getBuildInfo()
@@ -53,6 +61,8 @@ local function createTelemetry(mode: AppMode, plugin: Pluginlike, options: Creat
 			buildChannel = buildInfo.channel,
 			buildHash = buildInfo.hash,
 			buildVersion = buildInfo.version,
+			source = getTelemetrySource(mode),
+			isStudio = RunService:IsStudio(),
 		},
 		disabled = isEmbedded,
 		readLegacyConsent = function()

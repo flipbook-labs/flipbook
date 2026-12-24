@@ -1,4 +1,5 @@
 local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
 
 local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
@@ -113,14 +114,13 @@ end)
 test("posts captured events to the telemetry endpoint when consent is granted", function()
 	local plugin = createStubPlugin()
 	local sentUrls: { string } = {}
-	local sentEvents: { string } = {}
+	local sentEnvelopes: { Telemetry.TelemetryEnvelope } = {}
 
 	local telemetry = createTelemetry(AppMode.PluginWidget, plugin, {
 		request = function(url, options)
 			table.insert(sentUrls, url)
 			if options and options.body then
-				local envelope = options.body :: { eventName: string }
-				table.insert(sentEvents, envelope.eventName)
+				table.insert(sentEnvelopes, options.body :: Telemetry.TelemetryEnvelope)
 			end
 			return nil
 		end,
@@ -128,9 +128,13 @@ test("posts captured events to the telemetry endpoint when consent is granted", 
 	telemetry.waitForLoaded()
 	telemetry.setConsent(Telemetry.ConsentState.Granted)
 	telemetry.capture({ eventName = "AppOpened" })
+	task.wait()
 
 	expect(sentUrls[1]).toMatch("/telemetry$")
-	expect(sentEvents).toEqual({ "AppOpened" })
+	expect(#sentEnvelopes).toBe(1)
+	expect(sentEnvelopes[1].eventName).toBe("AppOpened")
+	expect(sentEnvelopes[1].source).toBe(Telemetry.TelemetrySource.PluginWidget)
+	expect(sentEnvelopes[1].isStudio).toBe(RunService:IsStudio())
 end)
 
 test("disables collection in embedded mode", function()
