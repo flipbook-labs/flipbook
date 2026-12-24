@@ -7,13 +7,14 @@ local Storyteller = require("@pkg/Storyteller")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
 local StorySelectionKind = require("@root/Storybook/StorySelectionKind")
+local logger = require("@root/logger")
+local openScriptDocument = require("@root/Storybook/openScriptDocument")
 local types = require("@root/Storybook/types")
 
 local createLoadedStorybook = FlipbookStoryteller.createLoadedStorybook
 
 type AppMode = FlipbookRuntime.AppMode
 type LoadedStorybook = Storyteller.LoadedStorybook
-type Pluginlike = FlipbookRuntime.Pluginlike
 type SelectedStory = types.SelectedStory
 type StoryControlsStore = FlipbookStoryteller.StoryControlsStore
 type StorySelection = types.StorySelection
@@ -25,8 +26,8 @@ local ZOOM_INCREMENT = 0.25
 
 export type Options = {
 	mode: AppMode,
-	plugin: Pluginlike,
 	telemetry: TelemetryClient?,
+	openScriptDocument: ((storyModule: ModuleScript) -> (boolean, string?))?,
 }
 
 export type StoryStore = {
@@ -130,14 +131,26 @@ local function createStoryStore(options: Options): StoryStore
 		end)
 	end
 
+	local function openStoryScript(storyModule: ModuleScript)
+		if options.openScriptDocument then
+			local didOpen, problem = options.openScriptDocument(storyModule)
+			if not didOpen then
+				logger:Warn(`Failed to open {storyModule:GetFullName()}: {problem}`)
+			end
+			return
+		end
+
+		openScriptDocument(storyModule)
+	end
+
 	local function viewCode()
 		local selectedStory = getSelectedStory()
 		if selectedStory == nil then
 			return
 		end
 
-		Selection:Set({ selectedStory.storyModule })
-		options.plugin:OpenScript(selectedStory.storyModule)
+		pcall(Selection.Set, Selection, { selectedStory.storyModule })
+		openStoryScript(selectedStory.storyModule)
 	end
 
 	local function viewExplorer()

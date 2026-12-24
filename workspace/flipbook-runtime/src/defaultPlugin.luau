@@ -14,7 +14,6 @@ local defaultPlugin: Pluginlike = {
 	GetSetting = function()
 		return nil
 	end,
-	OpenScript = function() end,
 	SetSetting = function() end,
 }
 

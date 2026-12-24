@@ -28,7 +28,6 @@ local function createStubPlugin(): Pluginlike
 				Icon = "",
 			} :: any
 		end,
-		OpenScript = function() end,
 	}
 end
 

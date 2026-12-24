@@ -43,7 +43,6 @@ local function createStubPlugin(): Pluginlike
 				Icon = "rbxassetid://-1",
 			} :: any
 		end,
-		OpenScript = function() end,
 	}
 
 	return stub
