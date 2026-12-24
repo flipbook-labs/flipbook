@@ -13,6 +13,7 @@ local expect = JestGlobals.expect
 local test = JestGlobals.test
 
 type LoadedStorybook = Storyteller.LoadedStorybook
+type StoryModuleRecords = Storyteller.StoryModuleRecords
 type TreeNodeStore = TreeView.TreeNodeStore
 
 local storyRoot: Folder
@@ -24,6 +25,43 @@ local function addModule(parent: Instance, name: string): ModuleScript
 	module.Name = name
 	module.Parent = parent
 	return module
+end
+
+local function emptyStory()
+	return nil
+end
+
+local function addMultiStoryModule(
+	parent: Instance,
+	moduleName: string,
+	groupName: string
+): (ModuleScript, StoryModuleRecords)
+	local storyModule = addModule(parent, moduleName)
+	local records: StoryModuleRecords = {
+		[storybook.source] = {
+			[storyModule] = {
+				status = "Loaded",
+				name = groupName,
+				stories = {
+					{
+						id = "primary",
+						name = "Primary",
+						story = emptyStory,
+						source = storyModule,
+						storybook = storybook,
+					},
+					{
+						id = "secondary",
+						name = "Secondary",
+						story = emptyStory,
+						source = storyModule,
+						storybook = storybook,
+					},
+				},
+			},
+		},
+	}
+	return storyModule, records
 end
 
 local function getPaths(): { string }
@@ -154,4 +192,69 @@ test("does not duplicate rows when overlapping storyRoots return the same Story 
 	syncStoryNodes(storybookNode, storybook)
 
 	expect(getPaths()).toEqual({ "Storybook/Input" })
+end)
+
+test("preserves a multi-story group and its selected Story when syncing other Stories", function()
+	local _, records = addMultiStoryModule(storyRoot, "Button.story", "Buttons")
+	syncStoryNodes(storybookNode, storybook, records)
+
+	local groupRow = storybookNode.getChildren()[1]
+	local primaryRow = groupRow.getChildren()[1]
+	primaryRow.setIsSelected(true)
+
+	addModule(storyRoot, "Later.story")
+	syncStoryNodes(storybookNode, storybook, records)
+
+	expect(getPaths()).toEqual({
+		"Storybook/Buttons",
+		"Storybook/Buttons/Primary",
+		"Storybook/Buttons/Secondary",
+		"Storybook/Later",
+	})
+	expect(primaryRow.getIsSelected()).toBe(true)
+	expect(primaryRow.getName()).toBe("Primary")
+end)
+
+test("removes a multi-story module along with its Story rows and empty folders", function()
+	local folder = Instance.new("Folder")
+	folder.Name = "Forms"
+	folder.Parent = storyRoot
+	local button, records = addMultiStoryModule(folder, "Button.story", "Buttons")
+	syncStoryNodes(storybookNode, storybook, records)
+
+	button:Destroy()
+	syncStoryNodes(storybookNode, storybook, records)
+
+	expect(getPaths()).toEqual({})
+end)
+
+test("keeps a child Story when its multi-story parent is renamed to a non-Story and back", function()
+	local parentStory, records = addMultiStoryModule(storyRoot, "Parent.story", "Parents")
+	local childStory = addModule(parentStory, "Child.story")
+	syncStoryNodes(storybookNode, storybook, records)
+
+	local parentRow = storybookNode.getChildren()[1]
+	local childRow = parentRow.findFirstDescendant(function(descendant)
+		return descendant.getInstance() == childStory
+	end)
+	assert(childRow, "expected nested Child Story row")
+	childRow.setIsSelected(true)
+
+	parentStory.Name = "Parent"
+	syncStoryNodes(storybookNode, storybook, records)
+
+	expect(getPaths()).toEqual({ "Storybook/Parent", "Storybook/Parent/Child" })
+	expect(parentRow.getIcon()).toBe(TreeView.TreeNodeIcon.Folder)
+	expect(childRow.getIsSelected()).toBe(true)
+
+	parentStory.Name = "Parent.story"
+	syncStoryNodes(storybookNode, storybook, records)
+
+	expect(getPaths()).toEqual({
+		"Storybook/Parents",
+		"Storybook/Parents/Child",
+		"Storybook/Parents/Primary",
+		"Storybook/Parents/Secondary",
+	})
+	expect(childRow.getIsSelected()).toBe(true)
 end)

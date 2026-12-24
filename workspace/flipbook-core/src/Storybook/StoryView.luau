@@ -42,7 +42,8 @@ type SelectedStoryViewProps = {
 
 local function SelectedStoryView(props: SelectedStoryViewProps)
 	local flipbookStore = FlipbookStoreContext.use()
-	local story, storyError = useStory(props.selectedStory.storyModule, props.selectedStory.storybook)
+	local story, storyError =
+		useStory(props.selectedStory.storyModule, props.selectedStory.storybook, props.selectedStory.storyId)
 	--[[
 		When an edit to a Story module fails to load, Storyteller keeps the
 		module's record `Loaded` with the last version that loaded, and puts the
