@@ -317,7 +317,7 @@ local function Topbar(props: TopbarProps)
 					EmbedIntoExperience = storyMode ~= AppMode.EmbeddedClient and e(Tooltip, {
 						LayoutOrder = 1,
 						align = PopoverAlign.Center,
-						side = PopoverSide.Bottom,
+						side = PopoverSide.Left,
 						title = "Embed into Experience",
 					}, {
 						Trigger = e(IconButton, {
@@ -332,7 +332,7 @@ local function Topbar(props: TopbarProps)
 					Help = e(Tooltip, {
 						LayoutOrder = 2,
 						align = PopoverAlign.Center,
-						side = PopoverSide.Bottom,
+						side = PopoverSide.Left,
 						title = "Help",
 					}, {
 						Trigger = e(IconButton, {
@@ -404,9 +404,12 @@ local function Topbar(props: TopbarProps)
 				else nil,
 
 			HelpMenu = e(Menu, {
+				align = PopoverAlign.End,
 				anchorRef = helpButtonRef,
 				isOpen = isHelpMenuOpen,
+				side = PopoverSide.Bottom,
 				size = InputSize.XSmall,
+				width = UDim.new(0, 140),
 				items = {
 					{
 						id = "About",
