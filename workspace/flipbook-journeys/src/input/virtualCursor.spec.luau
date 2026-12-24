@@ -1,6 +1,5 @@
 local JestGlobals = require("@pkg/JestGlobals")
 
-local inputFeed = require("@root/input/inputFeed")
 local queryShown = require("@root/selectors/queryShown")
 local runStoryJourney = require("@root/runner/runStoryJourney")
 local virtualCursor = require("@root/input/virtualCursor")
@@ -93,34 +92,9 @@ test("scales glide duration by travel distance and playback speed", function()
 	expect(virtualCursor.getGlideDuration(300, 0.5)).toBeGreaterThan(virtualCursor.getGlideDuration(300, 1))
 end)
 
-test("highlights a target element unless fast-forwarding and cleans up after fading", function()
-	local target = Instance.new("TextButton")
-	target.Size = UDim2.fromOffset(120, 36)
-	target.Position = UDim2.fromOffset(50, 80)
-	target.Parent = host
-
-	-- Fast-forward suppresses the target highlight.
-	virtualCursor.highlightTarget(host, target, { isFastForward = true })
-	expect(host:FindFirstChild("TargetHighlight", true)).toBeNil()
-
-	-- Without fast-forward, highlight renders around the target when laid out.
-	-- In headless tests without a LayerCollector layout engine, AbsoluteSize may be 0;
-	-- verify behavior whenever layout bounds are non-zero.
-	virtualCursor.highlightTarget(host, target, { isFastForward = false })
-	if target.AbsoluteSize.X > 0 and target.AbsoluteSize.Y > 0 then
-		expect(host:FindFirstChild("TargetHighlight", true)).never.toBeNil()
-		for _ = 1, 25 do
-			virtualCursor.stepForTest(host, 0.03)
-		end
-		expect(host:FindFirstChild("TargetHighlight", true)).toBeNil()
-	end
-end)
-
-test("reset removes the cursor overlay and input feed cleanly", function()
+test("reset removes the cursor overlay cleanly", function()
 	virtualCursor.moveTo(host, Vector2.new(50, 50))
-	inputFeed.pushClick(host)
 	expect(host:FindFirstChild(virtualCursor.OVERLAY_NAME)).never.toBeNil()
-	expect(host:FindFirstChild(inputFeed.FEED_NAME, true)).never.toBeNil()
 
 	virtualCursor.reset(host)
 	expect(host:FindFirstChild(virtualCursor.OVERLAY_NAME)).toBeNil()
@@ -135,16 +109,14 @@ test("glideToAsync snaps immediately in fast-forward mode", function()
 	expect(pointer.Position).toEqual(UDim2.fromOffset(400, 300))
 end)
 
-test("excludes cursor overlay, effects, and input feed from queryShown and runStoryJourney searches", function()
+test("excludes cursor overlay and effects from queryShown and runStoryJourney searches", function()
 	local storyLabel = Instance.new("TextLabel")
 	storyLabel.Name = "StoryLabel"
-	storyLabel.Text = "Click"
+	storyLabel.Text = "Visible"
 	storyLabel.Parent = host
 
 	virtualCursor.press(host, Vector2.new(100, 100))
 	virtualCursor.moveTo(host, Vector2.new(180, 100))
-	inputFeed.pushClick(host)
-	inputFeed.pushText(host, "Click")
 	for _ = 1, 5 do
 		virtualCursor.stepForTest(host, 0.03)
 	end
@@ -154,12 +126,6 @@ test("excludes cursor overlay, effects, and input feed from queryShown and runSt
 	}, "GuiObject")
 	expect(#matches).toBe(1)
 	expect(matches[1]).toBe(storyLabel)
-
-	local textMatches = queryShown.queryShownByText({
-		host,
-	}, "Click")
-	expect(#textMatches).toBe(1)
-	expect(textMatches[1]).toBe(storyLabel)
 
 	local observedNames: { string } = {}
 	local story = {
@@ -174,7 +140,6 @@ test("excludes cursor overlay, effects, and input feed from queryShown and runSt
 		journeys = {
 			inspect = function(j)
 				virtualCursor.press(host, Vector2.new(120, 120))
-				inputFeed.pushKey(host, Enum.KeyCode.Return)
 				for _, guiObject in j.query("GuiObject") do
 					table.insert(observedNames, guiObject.Name)
 				end
@@ -193,6 +158,4 @@ test("excludes cursor overlay, effects, and input feed from queryShown and runSt
 	expect(observedNames).never.toContain("ClickRipple")
 	expect(observedNames).never.toContain("GlideTrail")
 	expect(observedNames).never.toContain("DragTrail")
-	expect(observedNames).never.toContain(inputFeed.FEED_NAME)
-	expect(observedNames).never.toContain("InputPill")
 end)

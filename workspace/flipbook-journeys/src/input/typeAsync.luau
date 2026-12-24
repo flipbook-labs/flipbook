@@ -1,7 +1,6 @@
 local UserInputService = game:GetService("UserInputService")
 
 local clickAsync = require("@root/input/clickAsync")
-local inputFeed = require("@root/input/inputFeed")
 local inputTiming = require("@root/input/inputTiming")
 local pressKeyAsync = require("@root/input/pressKeyAsync")
 
@@ -45,7 +44,6 @@ local function typeAsync(widget: LayerCollector, target: TextBox, text: string, 
 	if isCancelled and isCancelled() then
 		return
 	end
-	inputFeed.pushText(widget, text, options)
 	virtualInput:SendTextInput(text)
 	inputTiming.waitAsync(timing.key, isCancelled)
 end

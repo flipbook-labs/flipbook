@@ -1,7 +1,6 @@
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
-local inputFeed = require("@root/input/inputFeed")
 local inputTiming = require("@root/input/inputTiming")
 local virtualCursor = require("@root/input/virtualCursor")
 
@@ -89,13 +88,7 @@ local function dragAsync(widget: LayerCollector, target: GuiObject, delta: Vecto
 		return
 	end
 
-	virtualCursor.highlightTarget(widget, target, {
-		isFastForward = isFastForward,
-	})
 	virtualCursor.press(widget, startPos)
-	inputFeed.pushDrag(widget, endPos - startPos, {
-		isFastForward = isFastForward,
-	})
 	virtualInput:SendMouseButton(startPos, Enum.UserInputType.MouseButton1, true)
 	local lastPos = startPos
 	if not inputTiming.waitAsync(timing.press, isCancelled) then

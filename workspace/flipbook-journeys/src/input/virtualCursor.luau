@@ -1,8 +1,7 @@
 local RunService = game:GetService("RunService")
 
-local journeyOverlay = require("@root/input/journeyOverlay")
-
-local OVERLAY_NAME = journeyOverlay.OVERLAY_NAME
+local OVERLAY_NAME = "__FlipbookVirtualCursor"
+local OVERLAY_ZINDEX = 10000
 
 local SPRING_STIFFNESS = 850
 local SPRING_DAMPING = 2 * math.sqrt(SPRING_STIFFNESS)
@@ -33,9 +32,6 @@ local DRAG_TRAIL_START_SIZE = 9
 local DRAG_TRAIL_END_SIZE = 3
 local DRAG_TRAIL_DURATION = 0.42
 local DRAG_TRAIL_START_TRANSPARENCY = 0.25
-
-local HIGHLIGHT_PADDING = 3
-local HIGHLIGHT_DURATION = 0.55
 
 local IDLE_FADE_DELAY = 2.0
 local IDLE_FADE_DURATION = 0.35
@@ -132,12 +128,6 @@ type TrailDot = {
 	startTransparency: number,
 }
 
-type TargetHighlight = {
-	frame: Frame,
-	stroke: UIStroke,
-	age: number,
-}
-
 type CursorState = {
 	widget: GuiBase2d,
 	overlay: Frame,
@@ -160,8 +150,8 @@ type CursorState = {
 	lastTrailPos: Vector2?,
 	ripples: { RippleEffect },
 	trails: { TrailDot },
-	highlights: { TargetHighlight },
 	heartbeatConnection: RBXScriptConnection?,
+	destroyingConnection: RBXScriptConnection?,
 }
 
 local cursorsByWidget: { [GuiBase2d]: CursorState } = {}
@@ -229,11 +219,6 @@ local function clearEffects(state: CursorState)
 		dot.frame:Destroy()
 	end
 	table.clear(state.trails)
-
-	for _, highlight in state.highlights do
-		highlight.frame:Destroy()
-	end
-	table.clear(state.highlights)
 
 	state.lastTrailPos = nil
 end
@@ -383,28 +368,12 @@ local function stepState(state: CursorState, rawDt: number)
 		end
 	end
 
-	local highlightIndex = 1
-	while highlightIndex <= #state.highlights do
-		local highlight = state.highlights[highlightIndex]
-		highlight.age += dt
-		local t = math.clamp(highlight.age / HIGHLIGHT_DURATION, 0, 1)
-		if t >= 1 then
-			highlight.frame:Destroy()
-			table.remove(state.highlights, highlightIndex)
-		else
-			local eased = t * t
-			highlight.frame.BackgroundTransparency = 0.88 + 0.12 * eased
-			highlight.stroke.Transparency = 0.1 + 0.9 * eased
-			highlightIndex += 1
-		end
-	end
-
 	local idleFor = os.clock() - state.lastActivityAt
 	if not state.isPressed and not state.isGliding and idleFor > IDLE_FADE_DELAY then
 		local fadeT = math.clamp((idleFor - IDLE_FADE_DELAY) / IDLE_FADE_DURATION, 0, 1)
 		state.opacity = 1 - fadeT
-		if fadeT >= 1 and #state.ripples == 0 and #state.trails == 0 and #state.highlights == 0 then
-			state.pointer.Visible = false
+		if fadeT >= 1 and #state.ripples == 0 and #state.trails == 0 then
+			state.overlay.Visible = false
 			state.isInitialized = false
 			stopHeartbeat(state)
 			return
@@ -429,28 +398,42 @@ local function ensureHeartbeat(state: CursorState)
 	end)
 end
 
-local function destroyCursorState(widget: GuiBase2d)
+local function destroyState(widget: GuiBase2d)
 	local state = cursorsByWidget[widget]
 	if state == nil then
 		return
 	end
 	cursorsByWidget[widget] = nil
 	stopHeartbeat(state)
+	if state.destroyingConnection then
+		state.destroyingConnection:Disconnect()
+		state.destroyingConnection = nil
+	end
 	clearEffects(state)
-	state.pointer:Destroy()
+	state.overlay:Destroy()
 end
 
-journeyOverlay.registerResetHandler(destroyCursorState)
-
 local function getOrCreateState(widget: GuiBase2d): CursorState
-	local overlay = journeyOverlay.getOrCreateOverlay(widget)
 	local existing = cursorsByWidget[widget]
-	if existing and existing.overlay == overlay and existing.pointer.Parent == overlay then
+	if existing and existing.overlay.Parent == widget then
 		return existing
 	end
 	if existing then
-		destroyCursorState(widget)
+		destroyState(widget)
 	end
+
+	local overlay = Instance.new("Frame")
+	overlay.Name = OVERLAY_NAME
+	overlay.Size = UDim2.fromScale(1, 1)
+	overlay.BackgroundTransparency = 1
+	overlay.BorderSizePixel = 0
+	overlay.ClipsDescendants = false
+	overlay.Active = false
+	overlay.Interactable = false
+	overlay.Selectable = false
+	overlay.ZIndex = OVERLAY_ZINDEX
+	overlay.Visible = false
+	overlay.Parent = widget
 
 	local pointer = Instance.new("Frame")
 	pointer.Name = "Pointer"
@@ -462,7 +445,6 @@ local function getOrCreateState(widget: GuiBase2d): CursorState
 	pointer.Interactable = false
 	pointer.Selectable = false
 	pointer.ZIndex = 4
-	pointer.Visible = false
 	pointer.Parent = overlay
 
 	local halo = Instance.new("Frame")
@@ -535,9 +517,13 @@ local function getOrCreateState(widget: GuiBase2d): CursorState
 		lastTrailPos = nil,
 		ripples = {},
 		trails = {},
-		highlights = {},
 		heartbeatConnection = nil,
+		destroyingConnection = nil,
 	}
+
+	state.destroyingConnection = widget.Destroying:Connect(function()
+		destroyState(widget)
+	end)
 
 	cursorsByWidget[widget] = state
 	return state
@@ -566,7 +552,7 @@ local function moveTo(widget: GuiBase2d, position: Vector2)
 		state.opacity = 1
 	end
 
-	state.pointer.Visible = true
+	state.overlay.Visible = true
 	applyPointerVisuals(state)
 	ensureHeartbeat(state)
 end
@@ -575,10 +561,6 @@ export type GlideOptions = {
 	speed: number?,
 	isFastForward: boolean?,
 	isCancelled: (() -> boolean)?,
-}
-
-export type HighlightOptions = {
-	isFastForward: boolean?,
 }
 
 local function glideToAsync(widget: GuiBase2d, position: Vector2, options: GlideOptions?)
@@ -639,56 +621,6 @@ local function glideToAsync(widget: GuiBase2d, position: Vector2, options: Glide
 	applyPointerVisuals(state)
 end
 
-local function highlightTarget(widget: GuiBase2d, target: GuiObject, options: HighlightOptions?)
-	if options and options.isFastForward then
-		return
-	end
-
-	if target.AbsoluteSize.X <= 0 or target.AbsoluteSize.Y <= 0 then
-		return
-	end
-
-	local state = getOrCreateState(widget)
-	state.lastActivityAt = os.clock()
-
-	local relPos = target.AbsolutePosition - widget.AbsolutePosition
-	local frame = Instance.new("Frame")
-	frame.Name = "TargetHighlight"
-	frame.AnchorPoint = Vector2.new(0, 0)
-	frame.Position =
-		UDim2.fromOffset(math.round(relPos.X - HIGHLIGHT_PADDING), math.round(relPos.Y - HIGHLIGHT_PADDING))
-	frame.Size = UDim2.fromOffset(
-		math.round(target.AbsoluteSize.X + HIGHLIGHT_PADDING * 2),
-		math.round(target.AbsoluteSize.Y + HIGHLIGHT_PADDING * 2)
-	)
-	frame.BackgroundColor3 = EFFECT_COLOR
-	frame.BackgroundTransparency = 0.88
-	frame.BorderSizePixel = 0
-	frame.Active = false
-	frame.Interactable = false
-	frame.Selectable = false
-	frame.ZIndex = 1
-
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 6)
-	corner.Parent = frame
-
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = EFFECT_COLOR
-	stroke.Thickness = 2
-	stroke.Transparency = 0.1
-	stroke.Parent = frame
-
-	frame.Parent = state.overlay
-	table.insert(state.highlights, {
-		frame = frame,
-		stroke = stroke,
-		age = 0,
-	})
-
-	ensureHeartbeat(state)
-end
-
 local function press(widget: GuiBase2d, position: Vector2)
 	moveTo(widget, position)
 	local state = getOrCreateState(widget)
@@ -707,7 +639,7 @@ local function release(widget: GuiBase2d, position: Vector2)
 end
 
 local function reset(widget: GuiBase2d)
-	journeyOverlay.destroyOverlay(widget)
+	destroyState(widget)
 end
 
 local function stepForTest(widget: GuiBase2d, dt: number)
@@ -721,7 +653,6 @@ return {
 	OVERLAY_NAME = OVERLAY_NAME,
 	getGlideDuration = getGlideDuration,
 	glideToAsync = glideToAsync,
-	highlightTarget = highlightTarget,
 	moveTo = moveTo,
 	press = press,
 	release = release,

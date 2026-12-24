@@ -6,7 +6,6 @@ local createJourneyContext = require("@root/runner/createJourneyContext")
 local createJourneyPlayer = require("@root/runner/createJourneyPlayer")
 local createRunController = require("@root/runner/createRunController")
 local dragAsync = require("@root/input/dragAsync")
-local inputFeed = require("@root/input/inputFeed")
 local inputTiming = require("@root/input/inputTiming")
 local normalizeJourney = require("@root/runner/normalizeJourney")
 local pressKeyAsync = require("@root/input/pressKeyAsync")
@@ -55,7 +54,6 @@ return {
 	describeMatches = queryShown.describeMatches,
 	describeScreen = queryShown.describeScreen,
 	dragAsync = dragAsync,
-	inputFeed = inputFeed,
 	inputTiming = inputTiming,
 	isShown = queryShown.isShown,
 	journey = journey,

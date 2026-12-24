@@ -1,6 +1,5 @@
 local UserInputService = game:GetService("UserInputService")
 
-local inputFeed = require("@root/input/inputFeed")
 local inputTiming = require("@root/input/inputTiming")
 
 export type PressKeyOptions = {
@@ -19,7 +18,6 @@ local function pressKeyAsync(widget: LayerCollector, keyCode: Enum.KeyCode, opti
 	local timing =
 		inputTiming.forSpeed(if options then options.speed else nil, if options then options.isFastForward else nil)
 
-	inputFeed.pushKey(widget, keyCode, options)
 	virtualInput:SendKey(true, keyCode, false)
 	local completedPress = inputTiming.waitAsync(timing.key, isCancelled)
 	virtualInput:SendKey(false, keyCode, false)

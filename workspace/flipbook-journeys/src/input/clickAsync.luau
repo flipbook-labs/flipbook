@@ -1,7 +1,6 @@
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
-local inputFeed = require("@root/input/inputFeed")
 local inputTiming = require("@root/input/inputTiming")
 local virtualCursor = require("@root/input/virtualCursor")
 
@@ -75,9 +74,7 @@ local function clickAsync(widget: LayerCollector, target: GuiObject, options: Cl
 		return
 	end
 
-	virtualCursor.highlightTarget(widget, target, options)
 	virtualCursor.press(widget, position)
-	inputFeed.pushClick(widget, options)
 	virtualInput:SendMouseButton(position, Enum.UserInputType.MouseButton1, true)
 	local completedPress = inputTiming.waitAsync(timing.press, isCancelled)
 	virtualCursor.release(widget, position)
