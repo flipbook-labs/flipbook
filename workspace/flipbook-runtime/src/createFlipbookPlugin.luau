@@ -1,7 +1,11 @@
+local Charm = require("@pkg/Charm")
 local FlipbookAgents = require("@workspace/flipbook-agents/src")
+local Telemetry = require("@workspace/flipbook-telemetry/src")
 
 local AppMode = require("@root/AppMode")
 local types = require("@root/types")
+
+local ConsentState = Telemetry.ConsentState
 
 type AppHandle = types.AppHandle
 type PluginHostOptions = types.PluginHostOptions
@@ -27,15 +31,12 @@ local function createFlipbookPlugin(
 	})
 	local isMounted = false
 	local isVisible = widget.Enabled
+	local hasReportedOpen = false
 
-	local function fireLifecycleEvent(eventName: "AppOpened" | "AppClosed")
-		if eventName == "AppOpened" then
-			options.telemetry.capture({
+	local function reportOpenIfNeeded()
+		if isVisible and not hasReportedOpen then
+			hasReportedOpen = options.telemetry.capture({
 				eventName = "AppOpened",
-			})
-		else
-			options.telemetry.capture({
-				eventName = "AppClosed",
 			})
 		end
 	end
@@ -52,10 +53,26 @@ local function createFlipbookPlugin(
 		widget:GetPropertyChangedSignal("Enabled"):Connect(function()
 			if widget.Enabled ~= isVisible then
 				isVisible = widget.Enabled
-				fireLifecycleEvent(if isVisible then "AppOpened" else "AppClosed")
+				if isVisible then
+					hasReportedOpen = false
+					reportOpenIfNeeded()
+				else
+					hasReportedOpen = false
+					options.telemetry.capture({
+						eventName = "AppClosed",
+					})
+				end
 			end
 		end)
 	)
+
+	-- Consent can load or be granted while the widget is already open, so
+	-- report the open session as soon as collection turns on.
+	local stopWatchingConsent = Charm.subscribe(options.telemetry.getConsent, function(consent)
+		if consent == ConsentState.Granted then
+			reportOpenIfNeeded()
+		end
+	end)
 
 	local function unmount()
 		if isMounted then
@@ -83,15 +100,19 @@ local function createFlipbookPlugin(
 	-- Agent discovery must remain available while the widget is hidden.
 	mount()
 	if isVisible then
-		fireLifecycleEvent("AppOpened")
+		reportOpenIfNeeded()
 	end
 
 	local function destroy()
+		stopWatchingConsent()
 		cleanupAgentGateway()
 		unmount()
 		if isVisible then
 			isVisible = false
-			fireLifecycleEvent("AppClosed")
+			hasReportedOpen = false
+			options.telemetry.capture({
+				eventName = "AppClosed",
+			})
 		end
 
 		for _, connection in connections do

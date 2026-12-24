@@ -1,3 +1,5 @@
+local HttpService = game:GetService("HttpService")
+
 local JestGlobals = require("@pkg/JestGlobals")
 local Telemetry = require("@workspace/flipbook-telemetry/src")
 
@@ -77,7 +79,7 @@ local function createStubApp(_container: GuiBase2d, options: AppMountOptions?): 
 	}
 end
 
-local function createTelemetryClient()
+local function createTelemetryClient(isGranted: boolean?)
 	local sentEvents: { string } = {}
 	local client = Telemetry.create({
 		context = {
@@ -89,7 +91,9 @@ local function createTelemetryClient()
 			table.insert(sentEvents, envelope.eventName)
 		end,
 	})
-	client.setConsent(ConsentState.Granted)
+	if isGranted ~= false then
+		client.setConsent(ConsentState.Granted)
+	end
 	return client, sentEvents
 end
 
@@ -146,4 +150,131 @@ test("fires AppOpened immediately when the widget starts enabled and AppClosed o
 	expect(sentEvents).toEqual({ "AppOpened", "AppClosed" })
 	expect(unmountCount).toBe(1)
 	expect(gatewayCleanupCount).toBe(1)
+end)
+
+test("fires AppOpened once consent is granted while the widget is already visible", function()
+	widget.Enabled = true
+	local telemetry, sentEvents = createTelemetryClient(false)
+
+	host = createFlipbookPlugin(defaultPlugin, widget, {
+		createApp = createStubApp,
+		telemetry = telemetry,
+	})
+
+	expect(sentEvents).toEqual({})
+
+	telemetry.setConsent(ConsentState.Granted)
+	task.wait()
+
+	expect(sentEvents).toEqual({ "AppOpened" })
+
+	widget.Enabled = false
+	task.wait()
+
+	expect(sentEvents).toEqual({ "AppOpened", "AppClosed" })
+end)
+
+test("fires AppOpened when persisted consent finishes loading while the widget is visible", function()
+	widget.Enabled = true
+	local sentEvents: { string } = {}
+	local pendingRead: thread? = nil
+	local persistedConsent = HttpService:JSONEncode({
+		version = 2,
+		consent = ConsentState.Granted,
+		anonymousId = "persisted-id",
+	})
+	local telemetry = Telemetry.create({
+		context = {
+			buildChannel = "test",
+			buildHash = "test",
+			buildVersion = "0.0.0",
+		},
+		storage = {
+			read = function()
+				pendingRead = coroutine.running()
+				return coroutine.yield()
+			end,
+			write = function() end,
+		},
+		transport = function(envelope)
+			table.insert(sentEvents, envelope.eventName)
+		end,
+	})
+
+	host = createFlipbookPlugin(defaultPlugin, widget, {
+		createApp = createStubApp,
+		telemetry = telemetry,
+	})
+
+	expect(telemetry.getIsLoading()).toBe(true)
+	expect(sentEvents).toEqual({})
+
+	assert(pendingRead, "expected consent storage read to start")
+	task.spawn(pendingRead, persistedConsent)
+	telemetry.waitForLoaded()
+	task.wait()
+
+	expect(telemetry.getConsent()).toBe(ConsentState.Granted)
+	expect(sentEvents).toEqual({ "AppOpened" })
+end)
+
+test("does not fire AppOpened when consent is granted while the widget is hidden", function()
+	widget.Enabled = false
+	local telemetry, sentEvents = createTelemetryClient(false)
+
+	host = createFlipbookPlugin(defaultPlugin, widget, {
+		createApp = createStubApp,
+		telemetry = telemetry,
+	})
+
+	telemetry.setConsent(ConsentState.Granted)
+	task.wait()
+
+	expect(telemetry.getConsent()).toBe(ConsentState.Granted)
+	expect(sentEvents).toEqual({})
+
+	widget.Enabled = true
+	task.wait()
+
+	expect(sentEvents).toEqual({ "AppOpened" })
+end)
+
+test("does not double-fire AppOpened when consent is revoked and granted again in one open session", function()
+	widget.Enabled = true
+	local telemetry, sentEvents = createTelemetryClient(true)
+
+	host = createFlipbookPlugin(defaultPlugin, widget, {
+		createApp = createStubApp,
+		telemetry = telemetry,
+	})
+	task.wait()
+
+	expect(sentEvents).toEqual({ "AppOpened" })
+
+	telemetry.setConsent(ConsentState.Denied)
+	telemetry.setConsent(ConsentState.Granted)
+	task.wait()
+
+	expect(telemetry.getConsent()).toBe(ConsentState.Granted)
+	expect(sentEvents).toEqual({ "AppOpened" })
+end)
+
+test("stops watching consent changes after destroy", function()
+	widget.Enabled = true
+	local telemetry, sentEvents = createTelemetryClient(false)
+
+	host = createFlipbookPlugin(defaultPlugin, widget, {
+		createApp = createStubApp,
+		telemetry = telemetry,
+	})
+
+	assert(host, "expected host")
+	host.destroy()
+	host = nil
+
+	telemetry.setConsent(ConsentState.Granted)
+	task.wait()
+
+	expect(telemetry.getConsent()).toBe(ConsentState.Granted)
+	expect(sentEvents).toEqual({})
 end)
