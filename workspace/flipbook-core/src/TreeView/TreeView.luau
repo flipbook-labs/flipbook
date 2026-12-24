@@ -18,26 +18,36 @@ export type Props = {
 	layoutOrder: number?,
 }
 
+local function compareTreeNodes(a: TreeNodeStore, b: TreeNodeStore): boolean
+	local aOrder = a.getOrder()
+	local bOrder = b.getOrder()
+
+	if aOrder ~= nil or bOrder ~= nil then
+		if aOrder == nil then
+			return false
+		elseif bOrder == nil then
+			return true
+		elseif aOrder ~= bOrder then
+			return aOrder < bOrder
+		end
+	end
+
+	local aIcon = a.getIcon() or ""
+	local bIcon = b.getIcon() or ""
+	if aIcon ~= bIcon then
+		return aIcon < bIcon
+	end
+
+	return a.getName():lower() < b.getName():lower()
+end
+
 local function TreeView(props: Props)
 	local rootNodeChildren = useSignalState(props.root.getChildren)
 
 	useTreeNodeFilter(props.root, props.filter)
 
 	useEffect(function()
-		props.root.setSortOrder(function(a: TreeNodeStore, b: TreeNodeStore)
-			local aOrder = a.getOrder()
-			local bOrder = b.getOrder()
-
-			if aOrder ~= nil and bOrder ~= nil then
-				return aOrder < bOrder
-			elseif a.getIcon() ~= b.getIcon() then
-				-- Sort by type
-				return a.getIcon() < b.getIcon()
-			else
-				-- Sort alphabetically
-				return a.getName():lower() < b.getName():lower()
-			end
-		end)
+		props.root.setSortOrder(compareTreeNodes)
 	end, { props.root })
 
 	local children: { [string]: React.Node } = {}

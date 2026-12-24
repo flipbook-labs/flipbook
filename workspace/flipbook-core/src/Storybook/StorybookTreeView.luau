@@ -75,17 +75,22 @@ local function getSelectedStoryNodeForModule(node: TreeNodeStore, storyModule: M
 	return nil
 end
 
-local function findStoryNode(node: TreeNodeStore, storyId: string?): TreeNodeStore?
+local function findStoryNode(node: TreeNodeStore, storyId: string?, record: StoryModuleRecord?): TreeNodeStore?
 	if node.getIcon() == TreeView.TreeNodeIcon.Story then
-		if storyId ~= nil and node.getStoryId() == nil then
+		if storyId ~= nil and node.getStoryId() == nil and (record == nil or record.status ~= "Unavailable") then
 			return nil
 		end
 		return node
 	end
 
+	local storyModule = node.getInstance()
+	if not storyModule then
+		return nil
+	end
+
 	local firstStoryNode: TreeNodeStore?
 	for _, child in node.getChildren() do
-		if child.getIcon() == TreeView.TreeNodeIcon.Story then
+		if child.getInstance() == storyModule and child.getIcon() == TreeView.TreeNodeIcon.Story then
 			firstStoryNode = firstStoryNode or child
 			if storyId ~= nil and child.getStoryId() == storyId then
 				return child
@@ -435,8 +440,10 @@ local function StorybookTreeView(props: Props)
 					local storyId = previousSelection.getStoryId()
 					if storyModule and storyModule:IsA("ModuleScript") then
 						local nextStoryModuleNode = storyModuleNodes[storyModule]
+						local recordsForStorybook = storyModuleRecords[storybook.source]
+						local record = if recordsForStorybook then recordsForStorybook[storyModule] else nil
 						local nextSelection = if nextStoryModuleNode
-							then findStoryNode(nextStoryModuleNode, storyId)
+							then findStoryNode(nextStoryModuleNode, storyId, record)
 							else nil
 						if nextSelection then
 							nextSelection.setIsSelected(true)
@@ -561,7 +568,7 @@ local function StorybookTreeView(props: Props)
 			local storyId = if previousSelection then previousSelection.getStoryId() else nil
 			local nextNode = createTreeNodeForStoryModule(request.storyModule, record)
 			nextNode.setIsExpanded(previousNode.getIsExpanded())
-			local nextSelection = if previousSelection then findStoryNode(nextNode, storyId) else nil
+			local nextSelection = if previousSelection then findStoryNode(nextNode, storyId, record) else nil
 
 			Charm.batch(function()
 				for _, child in previousNode.getChildren() do
@@ -660,14 +667,26 @@ local function StorybookTreeView(props: Props)
 				node = if pathNode then findStoryNode(pathNode, nil) else nil
 			elseif lastOpenedStory then
 				local storyModuleNode: TreeNodeStore?
-				if lastOpenedStory.storybookSource then
-					local nodesForStorybook = storyModuleNodesByStorybookSource.current[lastOpenedStory.storybookSource]
+				local storybookSource: ModuleScript? = lastOpenedStory.storybookSource
+				if storybookSource then
+					local nodesForStorybook = storyModuleNodesByStorybookSource.current[storybookSource]
 					storyModuleNode = if nodesForStorybook then nodesForStorybook[lastOpenedStory.storyModule] else nil
 				else
 					storyModuleNode = nodesByInstance.current[lastOpenedStory.storyModule]
 						or findStoryModuleNode(rootNode, lastOpenedStory.storyModule)
+					if storyModuleNode then
+						local storybookNode = storyModuleNode.findFirstAncestor(function(ancestor)
+							return ancestor.getIcon() == TreeView.TreeNodeIcon.Storybook
+						end)
+						local storybookInstance = if storybookNode then storybookNode.getInstance() else nil
+						storybookSource = if storybookInstance and storybookInstance:IsA("ModuleScript")
+							then storybookInstance
+							else orphanedStorybook.source
+					end
 				end
-				node = if storyModuleNode then findStoryNode(storyModuleNode, lastOpenedStory.storyId) else nil
+				local recordsForStorybook = if storybookSource then storyModuleRecords[storybookSource] else nil
+				local record = if recordsForStorybook then recordsForStorybook[lastOpenedStory.storyModule] else nil
+				node = if storyModuleNode then findStoryNode(storyModuleNode, lastOpenedStory.storyId, record) else nil
 			end
 
 			if node and node.getIcon() == TreeView.TreeNodeIcon.Story then
@@ -681,6 +700,7 @@ local function StorybookTreeView(props: Props)
 		{
 			flipbookStore,
 			lastOpenedStory,
+			orphanedStorybook,
 			rootNode,
 			storyModuleRecords,
 			-- This value isn't used in the effect body but is necessary so that
