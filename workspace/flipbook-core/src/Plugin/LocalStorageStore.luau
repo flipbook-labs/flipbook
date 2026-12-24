@@ -1,27 +1,33 @@
 local Charm = require("@pkg/Charm")
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
 local t = require("@pkg/t")
 
-local createPluginSettingsStore = require("@root/Plugin/createPluginSettingsStore")
+local PluginStore = require("@root/Plugin/PluginStore")
+local logCallbacks = require("@root/Common/logCallbacks")
 
 export type LocalStorageStore = {
 	lastOpenedStoryPath: string?,
 	pinnedInstancePaths: { string }?,
-	wasUserPromptedForTelemetry: boolean,
 }
 
-local defaultValue: LocalStorageStore = {
-	wasUserPromptedForTelemetry = false,
-}
+local defaultValue: LocalStorageStore = {}
 
 local validate = t.interface({
 	lastOpenedStoryPath = t.optional(t.string),
 	pinnedInstancePaths = t.optional(t.array(t.string)),
-	wasUserPromptedForTelemetry = t.boolean,
 })
 
 -- Initialize the store eagerly at module level so createPluginSettingsStore's
 -- internal Charm.effect is a top-level effect, not one nested inside a computed.
-local get = Charm.signal(createPluginSettingsStore("FlipbookLocalStorage", defaultValue, validate))
+local get = Charm.signal(FlipbookStorage.createPluginSettingsStore({
+	storageKey = "FlipbookLocalStorage",
+	defaultValue = defaultValue,
+	validate = validate,
+	getPlugin = function()
+		return PluginStore.get().getPlugin()
+	end,
+	log = logCallbacks,
+}))
 
 return {
 	get = get,

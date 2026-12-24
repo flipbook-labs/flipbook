@@ -1,20 +1,23 @@
+local Foundation = require("@rbxpkg/Foundation")
+
 local constants = require("@root/constants")
+
+local ThemeName = Foundation.Enums.ThemeName
 
 export type SettingType = "checkbox" | "dropdown" | "number"
 
-local SettingType = {
+local SettingType = table.freeze({
 	Checkbox = "checkbox" :: "checkbox",
 	Dropdown = "dropdown" :: "dropdown",
 	Number = "number" :: "number",
-}
+})
 
-export type SettingGroup = "UI" | "Stories" | "Telemetry"
+export type SettingGroup = "UI" | "Stories"
 
-local SettingGroup = {
+local SettingGroup = table.freeze({
 	UI = "UI" :: "UI",
 	Stories = "Stories" :: "Stories",
-	Telemetry = "Telemetry" :: "Telemetry",
-}
+})
 
 export type SettingChoice = {
 	description: string,
@@ -48,26 +51,28 @@ type NumberSetting = BaseSetting & {
 
 export type Setting = CheckboxSetting | DropdownSetting | NumberSetting
 
--- local expandNodesOnStart: Setting = {
--- 	name = "expandNodesOnStart",
--- 	displayName = "Expand nodes on start",
--- 	description = "Re-open the storybooks and folders from before",
--- 	settingType = SettingType.Dropdown,
--- 	choices = {
--- 		{
--- 			name = "off",
--- 			description = "Keep all explorer nodes closed on startup",
--- 		},
--- 		{
--- 			name = "all",
--- 			description = "All explorer nodes are opened on startup",
--- 		},
--- 		{
--- 			name = "lastOpened",
--- 			description = "Reopen the nodes that were opened from previous sessions on startup",
--- 		},
--- 	},
--- }
+--[[
+	local expandNodesOnStart: Setting = {
+		name = "expandNodesOnStart",
+		displayName = "Expand nodes on start",
+		description = "Re-open the storybooks and folders from before",
+		settingType = SettingType.Dropdown,
+		choices = {
+			{
+				name = "off",
+				description = "Keep all explorer nodes closed on startup",
+			},
+			{
+				name = "all",
+				description = "All explorer nodes are opened on startup",
+			},
+			{
+				name = "lastOpened",
+				description = "Reopen the nodes that were opened from previous sessions on startup",
+			},
+		},
+	}
+]]
 
 local rememberLastOpenedStory: CheckboxSetting = {
 	name = "rememberLastOpenedStory",
@@ -78,29 +83,66 @@ local rememberLastOpenedStory: CheckboxSetting = {
 	value = true,
 }
 
-local theme: DropdownSetting = {
-	name = "theme",
+local colorMode: DropdownSetting = {
+	name = "colorMode",
 	group = SettingGroup.UI,
-	displayName = "UI theme",
-	description = "Select the UI theme to use. By default, Flipbook will use the same theme as Studio",
+	displayName = "Color mode",
+	description = "Select light or dark mode. By default, Flipbook will use the same color mode as Studio",
 	settingType = SettingType.Dropdown,
 	choices = {
 		{
 			name = "system",
 			displayName = "System",
-			description = "Match the theme selected for Studio",
+			description = "Match the color mode selected for Studio",
 		},
 		{
 			name = "dark",
 			displayName = "Dark",
-			description = "Force the theme to use dark mode",
+			description = "Always use dark mode",
 		},
 		{
 			name = "light",
 			displayName = "Light",
-			description = "Force the theme to use light mode",
+			description = "Always use light mode",
 		},
 	},
+}
+
+local THEME_NAMES: { Foundation.ThemeName } = {
+	ThemeName.Default,
+	ThemeName.CircuitRush,
+	ThemeName.CosmicDust,
+	ThemeName.ElectricLime,
+	ThemeName.HyperPlum,
+	ThemeName.InfernoBlast,
+	ThemeName.Kids,
+	ThemeName.KineticEnergy,
+	ThemeName.LavaGlow,
+	ThemeName.NebulaDrift,
+	ThemeName.NitroFrost,
+	ThemeName.PixelPop,
+	ThemeName.PolarFreeze,
+	ThemeName.QuantumPulse,
+	ThemeName.StarBurst,
+	ThemeName.SuperCharge,
+}
+
+local themeNameChoices: { SettingChoice } = {}
+for _, name in THEME_NAMES do
+	table.insert(themeNameChoices, {
+		name = name,
+		displayName = name,
+		description = `Use the {name} theme`,
+	})
+end
+
+local themeName: DropdownSetting = {
+	name = "themeName",
+	group = SettingGroup.UI,
+	displayName = "Theme",
+	description = "Select the app theme that Flipbook and stories render with",
+	settingType = SettingType.Dropdown,
+	choices = themeNameChoices,
 }
 
 local sidebarWidth: NumberSetting = {
@@ -123,22 +165,13 @@ local controlsHeight: NumberSetting = {
 	value = constants.CONTROLS_INITIAL_HEIGHT,
 }
 
-local collectAnonymousUsageData: CheckboxSetting = {
-	name = "collectAnonymousUsageData",
-	group = SettingGroup.Telemetry,
-	displayName = "Help improve Flipbook by sending anonymous usage data",
-	description = "Allow Flipbook to collect anonymous usage data to help improve the product. No personal data or story content is collected",
-	settingType = SettingType.Checkbox,
-	value = true,
-}
-
 local settings = {
 	-- expandNodesOnStart = expandNodesOnStart,
 	rememberLastOpenedStory = rememberLastOpenedStory,
-	theme = theme,
+	colorMode = colorMode,
+	themeName = themeName,
 	sidebarWidth = sidebarWidth,
 	controlsHeight = controlsHeight,
-	collectAnonymousUsageData = collectAnonymousUsageData,
 }
 
 export type Settings = typeof(settings)
