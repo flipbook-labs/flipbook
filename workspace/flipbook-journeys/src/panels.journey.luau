@@ -12,7 +12,7 @@ local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
 local test = JestGlobals.test
 
-local COLLAPSED_CONTROLS_HEIGHT = 48
+local COLLAPSED_CONTROLS_HEIGHT = constants.CONTROLS_COLLAPSED_HEIGHT
 
 local currentJourney: mountJourney.Journey?
 local journey: mountJourney.Journey

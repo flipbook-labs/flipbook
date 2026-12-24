@@ -26,8 +26,6 @@ local useMemo = React.useMemo
 local useSignalState = ReactCharm.useSignalState
 local useState = React.useState
 
-local COLLAPSED_HEADER_HEIGHT = 34
-
 type StoryJourneys = FlipbookJourneys.StoryJourneys
 
 export type StoryBottomPanelProps = {
@@ -129,7 +127,7 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 		minRemainingSize = Vector2.new(0, Constants.CONTROLS_MIN_REMAINING_HEIGHT),
 		collapsible = true,
 		isCollapsed = isCollapsed,
-		collapsedSize = Vector2.new(0, COLLAPSED_HEADER_HEIGHT),
+		collapsedSize = Vector2.new(0, Constants.CONTROLS_COLLAPSED_HEIGHT),
 		onCollapsedChange = setIsCollapsed,
 		onResizeEnd = onResizeEnd,
 	}, {
