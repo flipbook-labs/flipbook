@@ -66,6 +66,13 @@ beforeEach(function()
 			})
 		end
 	end)
+	jest.mock(script.Parent.Parent.UserSettings.SettingsView, function()
+		return function()
+			return React.createElement("Frame", {
+				Name = "MockSettingsView",
+			})
+		end
+	end)
 	jest.mock(script.Parent.Parent.Storybook.StoryView, function()
 		return function()
 			if shouldStoryViewThrow then
@@ -199,12 +206,12 @@ test("catches a screen error without unmounting siblings and recovers on screen 
 	expect(hasMountedTextMatching("about screen crashed")).toBe(true)
 
 	act(function()
-		store.navigation.navigateTo("Home")
+		store.navigation.navigateTo("Settings")
 	end)
 
 	expect(container:FindFirstChild("MockSidebar")).toBeDefined()
 	expect(hasMountedTextMatching("about screen crashed")).toBe(false)
-	expect(hasMountedText("Select a story to preview it")).toBe(true)
+	expect(container:FindFirstChild("MockSettingsView", true)).toBeDefined()
 end)
 
 test("recovers from a failing story screen when selecting another story", function()
