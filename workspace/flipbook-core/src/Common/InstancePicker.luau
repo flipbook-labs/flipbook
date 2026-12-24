@@ -117,7 +117,7 @@ local function InstancePicker(props: Props)
 
 	return e(Foundation.View, {
 		tag = {
-			["size-full-1200 row align-y-center gap-small bg-shift-100 radius-medium padding-x-small flex-between stroke-position-inner"] = true,
+			["size-full-1000 row align-y-center gap-small bg-shift-100 radius-medium padding-x-small flex-between stroke-position-inner"] = true,
 			["stroke-standard"] = not isActive,
 			["stroke-thick"] = isActive or isSelecting,
 			["stroke-default"] = not isSelecting,

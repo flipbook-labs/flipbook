@@ -77,11 +77,11 @@ local function EmbedIntoExperienceDialog(props: Props)
 
 	if step == EmbedStep.SelectDestination then
 		content = e(Foundation.View, {
-			tag = "auto-xy col gap-large",
+			tag = "auto-xy col gap-medium",
 		}, {
 			Description = e(Foundation.Dialog.Text, {
 				LayoutOrder = nextLayoutOrder(),
-				tag = "auto-xy text-wrap text-body-medium",
+				tag = "auto-xy text-wrap text-body-small",
 				Text = "Flipbook will clone its runtime into the experience. Select a destination from the Explorer to control where it gets parented.",
 			}),
 
@@ -110,10 +110,10 @@ local function EmbedIntoExperienceDialog(props: Props)
 	elseif step == EmbedStep.ConfirmOverwrite then
 		local existingRuntime = getExistingRuntime()
 		content = e(Foundation.View, {
-			tag = "auto-xy col gap-large",
+			tag = "auto-xy col gap-medium",
 		}, {
 			Description = e(Foundation.Dialog.Text, {
-				tag = "auto-xy text-wrap text-body-medium",
+				tag = "auto-xy text-wrap text-body-small",
 				LayoutOrder = nextLayoutOrder(),
 				Text = `The Flipbook runtime already exists at <b>{if existingRuntime
 					then existingRuntime:GetFullName()
@@ -134,10 +134,10 @@ local function EmbedIntoExperienceDialog(props: Props)
 		}
 	elseif step == EmbedStep.Success then
 		content = e(Foundation.View, {
-			tag = "auto-xy col gap-large",
+			tag = "auto-xy col gap-medium",
 		}, {
 			Description = e(Foundation.Dialog.Text, {
-				tag = "auto-xy text-wrap text-body-medium",
+				tag = "auto-xy text-wrap text-body-small",
 				LayoutOrder = nextLayoutOrder(),
 				Text = "Flipbook has been successfully embedded. Play the experience to try it out!",
 			}),

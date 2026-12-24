@@ -76,7 +76,7 @@ local function RobloxProfile(props: Props)
 	end, { username } :: { unknown })
 
 	return React.createElement(Foundation.View, {
-		tag = "auto-xy row align-y-center gap-small",
+		tag = "auto-xy row align-y-center gap-xsmall",
 		LayoutOrder = props.LayoutOrder,
 	}, {
 		Avatar = React.createElement(Foundation.Avatar, {

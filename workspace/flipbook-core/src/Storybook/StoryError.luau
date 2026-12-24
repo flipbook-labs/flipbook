@@ -56,15 +56,15 @@ local function StoryError(props: Props)
 		tag = "size-full",
 	}, {
 		Content = e(Foundation.View, {
-			tag = "size-full-0 auto-y col gap-xlarge padding-xlarge",
+			tag = "size-full-0 auto-y col gap-medium padding-small",
 		}, {
 			Header = e(Foundation.View, {
 				LayoutOrder = nextLayoutOrder(),
-				tag = "size-full-0 auto-y row gap-large align-y-center",
+				tag = "size-full-0 auto-y row gap-medium align-y-center",
 			}, {
 				HeadingGroup = e(Foundation.View, {
 					LayoutOrder = 1,
-					tag = "size-full-0 auto-y shrink col gap-small",
+					tag = "size-full-0 auto-y shrink col gap-xsmall",
 				}, {
 					TitleRow = e(Foundation.View, {
 						LayoutOrder = 1,
@@ -96,7 +96,7 @@ local function StoryError(props: Props)
 					text = "Open in Script Editor",
 					icon = IconName.Code,
 					variant = ButtonVariant.Emphasis,
-					size = InputSize.Small,
+					size = InputSize.XSmall,
 					testId = "open-story-script",
 					onActivated = function()
 						if props.onOpenScript then
@@ -117,7 +117,7 @@ local function StoryError(props: Props)
 				}),
 
 				Body = e(Foundation.View, {
-					tag = "size-full-0 auto-y padding-y-large padding-right-large",
+					tag = "size-full-0 auto-y padding-y-medium padding-right-medium",
 				}, {
 					LeftInset = e("UIPadding", {
 						PaddingLeft = UDim.new(0, 20),
@@ -128,7 +128,7 @@ local function StoryError(props: Props)
 						AutomaticSize = Enum.AutomaticSize.Y,
 						Text = parsed.summary,
 						TextColor3 = tokens.Color.ActionAlert.Foreground.Color3,
-						TextSize = tokens.Typography.BodyMedium.FontSize,
+						TextSize = tokens.Typography.BodySmall.FontSize,
 						TextWrapped = true,
 						Font = Enum.Font.RobotoMono,
 						LineHeight = 1.35,
@@ -138,7 +138,7 @@ local function StoryError(props: Props)
 
 			SourceSection = storySource ~= nil and e(Foundation.View, {
 				LayoutOrder = nextLayoutOrder(),
-				tag = "size-full-0 auto-y col gap-medium",
+				tag = "size-full-0 auto-y col gap-small",
 			}, {
 				Title = e(Foundation.Text, {
 					LayoutOrder = 1,
@@ -154,14 +154,14 @@ local function StoryError(props: Props)
 
 			StackSection = parsed.stackTrace ~= nil and e(Foundation.View, {
 				LayoutOrder = nextLayoutOrder(),
-				tag = "size-full-0 auto-y col gap-medium",
+				tag = "size-full-0 auto-y col gap-small",
 			}, {
 				Toggle = e(Foundation.Button, {
 					LayoutOrder = 1,
 					text = "View stack trace",
 					icon = if isStackExpanded then IconName.ChevronSmallUp else IconName.ChevronSmallDown,
 					variant = ButtonVariant.Utility,
-					size = InputSize.Small,
+					size = InputSize.XSmall,
 					testId = "toggle-stack-trace",
 					onActivated = function()
 						setIsStackExpanded(function(expanded)
@@ -172,7 +172,7 @@ local function StoryError(props: Props)
 
 				StackCard = isStackExpanded and e(Foundation.View, {
 					LayoutOrder = 2,
-					tag = "size-full-0 auto-y bg-surface-100 radius-medium padding-large",
+					tag = "size-full-0 auto-y bg-surface-100 radius-medium padding-medium",
 				}, {
 					StackText = e(SelectableTextLabel, {
 						Size = UDim2.fromScale(1, 0),

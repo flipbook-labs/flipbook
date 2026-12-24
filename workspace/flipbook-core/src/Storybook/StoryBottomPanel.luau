@@ -26,8 +26,6 @@ local useMemo = React.useMemo
 local useSignalState = ReactCharm.useSignalState
 local useState = React.useState
 
-local COLLAPSED_HEADER_HEIGHT = 48
-
 type StoryJourneys = FlipbookJourneys.StoryJourneys
 
 export type StoryBottomPanelProps = {
@@ -129,7 +127,7 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 		minRemainingSize = Vector2.new(0, Constants.CONTROLS_MIN_REMAINING_HEIGHT),
 		collapsible = true,
 		isCollapsed = isCollapsed,
-		collapsedSize = Vector2.new(0, COLLAPSED_HEADER_HEIGHT),
+		collapsedSize = Vector2.new(0, Constants.CONTROLS_COLLAPSED_HEIGHT),
 		onCollapsedChange = setIsCollapsed,
 		onResizeEnd = onResizeEnd,
 	}, {
@@ -138,13 +136,14 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 		}, {
 			TabsWrapper = e(View, {
 				LayoutOrder = 1,
-				tag = "auto-y padding-x-medium size-full-0",
+				tag = "auto-y padding-x-small size-full-0",
 			}, {
 				Tabs = e(Foundation.Tabs, {
 					tabs = tabs,
 					activeTabId = activeTabId,
 					onActivated = onTabActivated,
 					fillBehavior = Foundation.Enums.FillBehavior.Fit,
+					size = InputSize.XSmall,
 				}),
 
 				CollapseToggle = e(View, {
@@ -154,8 +153,8 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 					tag = "auto-xy",
 				}, {
 					Tooltip = e(Tooltip, {
-						align = PopoverAlign.End,
-						side = PopoverSide.Top,
+						align = PopoverAlign.Center,
+						side = PopoverSide.Left,
 						title = if isCollapsed then "Expand Panel" else "Collapse Panel",
 					}, {
 						Trigger = e(IconButton, {

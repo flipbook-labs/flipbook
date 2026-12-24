@@ -96,14 +96,14 @@ local function Topbar(props: TopbarProps)
 	return e(
 		View,
 		withCommonProps(props, {
-			tag = "align-y-center bg-surface-0 flex-x-between padding-right-medium padding-y-medium row gap-large",
+			tag = "align-y-center bg-surface-0 flex-x-between padding-right-small padding-y-xsmall row gap-small",
 			Size = UDim2.new(
 				1,
 				0,
 				0,
 				if props.topbarInset
-					then math.max(props.topbarInset.Max.Y, tokens.Size.Size_1400)
-					else tokens.Size.Size_1400
+					then math.max(props.topbarInset.Max.Y, tokens.Size.Size_1000)
+					else tokens.Size.Size_1000
 			),
 		}),
 		{
@@ -117,12 +117,13 @@ local function Topbar(props: TopbarProps)
 				},
 				layout = {
 					FillDirection = Enum.FillDirection.Horizontal,
-					Padding = UDim.new(0, tokens.Padding.Medium),
+					Padding = UDim.new(0, tokens.Padding.XSmall),
+					VerticalAlignment = Enum.VerticalAlignment.Center,
 				},
 			}, {
 				SidebarToggle = props.onToggleSidebar ~= nil and e(View, {
 					LayoutOrder = 0,
-					tag = "auto-x row size-0-full gap-medium align-y-center",
+					tag = "auto-x row size-0-full gap-small align-y-center",
 				}, {
 					Button = e(Tooltip, {
 						LayoutOrder = 1,
@@ -139,7 +140,7 @@ local function Topbar(props: TopbarProps)
 								then ButtonVariant.Utility
 								else ButtonVariant.Standard,
 							onActivated = props.onToggleSidebar,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 
@@ -151,7 +152,7 @@ local function Topbar(props: TopbarProps)
 
 				Zoom = e(View, {
 					LayoutOrder = 1,
-					tag = "auto-x row size-0-full",
+					tag = "align-y-center auto-x row size-0-full",
 				}, {
 					ZoomIn = e(Tooltip, {
 						LayoutOrder = 1,
@@ -163,7 +164,7 @@ local function Topbar(props: TopbarProps)
 							icon = IconName.MagnifyingGlassPlus,
 							isDisabled = areStoryActionsDisabled,
 							onActivated = flipbookStore.story.zoomIn,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 
@@ -177,7 +178,7 @@ local function Topbar(props: TopbarProps)
 							icon = IconName.MagnifyingGlassMinus,
 							isDisabled = areStoryActionsDisabled,
 							onActivated = flipbookStore.story.zoomOut,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 				}),
@@ -189,7 +190,7 @@ local function Topbar(props: TopbarProps)
 
 				Views = e(View, {
 					LayoutOrder = 3,
-					tag = "auto-x row size-0-full",
+					tag = "align-y-center auto-x row size-0-full",
 				}, {
 					Source = e(Tooltip, {
 						LayoutOrder = 1,
@@ -201,7 +202,7 @@ local function Topbar(props: TopbarProps)
 							icon = IconName.Code,
 							isDisabled = areStoryActionsDisabled,
 							onActivated = flipbookStore.story.viewCode,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 
@@ -215,7 +216,7 @@ local function Topbar(props: TopbarProps)
 							icon = IconName.Eye,
 							isDisabled = areStoryActionsDisabled,
 							onActivated = flipbookStore.story.viewportPreview,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 
@@ -229,7 +230,7 @@ local function Topbar(props: TopbarProps)
 							icon = IconName.MagnifyingGlass,
 							isDisabled = areStoryActionsDisabled,
 							onActivated = flipbookStore.story.viewExplorer,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 				}),
@@ -249,9 +250,9 @@ local function Topbar(props: TopbarProps)
 					label = "",
 					onItemChanged = onColorModeChanged,
 					placeholder = "Color mode",
-					size = InputSize.Small,
+					size = InputSize.XSmall,
 					value = userSettings.colorMode,
-					width = UDim.new(0, 160),
+					width = UDim.new(0, 110),
 				}),
 
 				ThemeName = e(Dropdown.Root, {
@@ -260,9 +261,9 @@ local function Topbar(props: TopbarProps)
 					label = "",
 					onItemChanged = onThemeNameChanged,
 					placeholder = "Theme",
-					size = InputSize.Small,
+					size = InputSize.XSmall,
 					value = userSettings.themeName,
-					width = UDim.new(0, 160),
+					width = UDim.new(0, 128),
 				}),
 			}),
 
@@ -280,7 +281,7 @@ local function Topbar(props: TopbarProps)
 							text = "Development",
 							icon = IconName.Code,
 							variant = Foundation.Enums.BadgeVariant.Neutral,
-							size = Foundation.Enums.InputSize.Small,
+							size = Foundation.Enums.BadgeSize.Small,
 						})
 						else nil,
 
@@ -294,7 +295,7 @@ local function Topbar(props: TopbarProps)
 								position = IconPosition.Left,
 							},
 							variant = Foundation.Enums.BadgeVariant.Contrast,
-							size = Foundation.Enums.InputSize.Small,
+							size = Foundation.Enums.BadgeSize.Small,
 						})
 						else nil,
 
@@ -304,7 +305,7 @@ local function Topbar(props: TopbarProps)
 							text = "Internal",
 							icon = IconName.Tilt,
 							variant = Foundation.Enums.BadgeVariant.Contrast,
-							size = Foundation.Enums.InputSize.Small,
+							size = Foundation.Enums.BadgeSize.Small,
 						})
 						else nil,
 				}),
@@ -316,7 +317,7 @@ local function Topbar(props: TopbarProps)
 					EmbedIntoExperience = storyMode ~= AppMode.EmbeddedClient and e(Tooltip, {
 						LayoutOrder = 1,
 						align = PopoverAlign.Center,
-						side = PopoverSide.Bottom,
+						side = PopoverSide.Left,
 						title = "Embed into Experience",
 					}, {
 						Trigger = e(IconButton, {
@@ -324,14 +325,14 @@ local function Topbar(props: TopbarProps)
 							onActivated = function()
 								setIsEmbedDialogOpen(true)
 							end,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 
 					Help = e(Tooltip, {
 						LayoutOrder = 2,
 						align = PopoverAlign.Center,
-						side = PopoverSide.Bottom,
+						side = PopoverSide.Left,
 						title = "Help",
 					}, {
 						Trigger = e(IconButton, {
@@ -340,14 +341,14 @@ local function Topbar(props: TopbarProps)
 								setIsHelpMenuOpen(true)
 							end,
 							ref = helpButtonRef,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 
 					Settings = e(Tooltip, {
 						LayoutOrder = 3,
-						align = PopoverAlign.End,
-						side = PopoverSide.Bottom,
+						align = PopoverAlign.Center,
+						side = PopoverSide.Left,
 						title = "Settings",
 					}, {
 						Trigger = e(IconButton, {
@@ -364,7 +365,7 @@ local function Topbar(props: TopbarProps)
 									flipbookStore.navigation.navigateTo("Home")
 								end
 							end,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 				}),
@@ -403,8 +404,12 @@ local function Topbar(props: TopbarProps)
 				else nil,
 
 			HelpMenu = e(Menu, {
+				align = PopoverAlign.End,
 				anchorRef = helpButtonRef,
 				isOpen = isHelpMenuOpen,
+				side = PopoverSide.Bottom,
+				size = InputSize.XSmall,
+				width = UDim.new(0, 140),
 				items = {
 					{
 						id = "About",

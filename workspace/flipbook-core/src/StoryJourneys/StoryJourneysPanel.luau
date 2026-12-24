@@ -291,7 +291,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 		speedButtons[`Speed_{index}`] = e(Button, {
 			LayoutOrder = index,
 			text = label,
-			size = Foundation.Enums.ButtonSize.Small,
+			size = Foundation.Enums.ButtonSize.XSmall,
 			variant = if speed == option
 				then Foundation.Enums.ButtonVariant.Emphasis
 				else Foundation.Enums.ButtonVariant.Subtle,
@@ -314,7 +314,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 		}, {
 			Row = e(View, {
 				LayoutOrder = 1,
-				tag = "auto-y align-y-center gap-medium padding-left-medium padding-right-xlarge padding-y-small row size-full-0",
+				tag = "auto-y align-y-center gap-small padding-left-small padding-right-large padding-y-xsmall row size-full-0",
 			}, {
 				Status = e(Text, {
 					LayoutOrder = 1,
@@ -352,7 +352,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 
 			Problem = step.problem ~= nil and e(View, {
 				LayoutOrder = 2,
-				tag = "auto-y padding-x-medium padding-bottom-small size-full-0",
+				tag = "auto-y padding-x-small padding-bottom-xsmall size-full-0",
 			}, {
 				Message = e(Text, {
 					Text = step.problem,
@@ -371,14 +371,14 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 	}, {
 		Toolbar = e(View, {
 			LayoutOrder = 1,
-			tag = "auto-y align-y-center gap-medium padding-x-medium padding-y-medium row size-full-0",
+			tag = "auto-y align-y-center gap-small padding-x-small padding-y-small row size-full-0",
 		}, {
 			JourneyPicker = if #journeyNames > 1
 				then e(Foundation.Dropdown.Root, {
 					LayoutOrder = 1,
-					size = Foundation.Enums.InputSize.Small,
+					size = Foundation.Enums.InputSize.XSmall,
 					label = "",
-					width = UDim.new(0, 180),
+					width = UDim.new(0, 150),
 					value = selectedName,
 					isDisabled = isLocked,
 					items = dropdownItems,
@@ -393,7 +393,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 			Play = not isActiveRun and e(Button, {
 				LayoutOrder = 2,
 				text = if mode == PlaybackMode.Completed or mode == PlaybackMode.Failed then "Replay" else "Play",
-				size = Foundation.Enums.ButtonSize.Small,
+				size = Foundation.Enums.ButtonSize.XSmall,
 				variant = Foundation.Enums.ButtonVariant.Emphasis,
 				isDisabled = not canPlay or selectedName == nil,
 				onActivated = onPlay,
@@ -402,7 +402,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 			PauseResume = isActiveRun and e(Button, {
 				LayoutOrder = 2,
 				text = if mode == PlaybackMode.Paused then "Resume" else "Pause",
-				size = Foundation.Enums.ButtonSize.Small,
+				size = Foundation.Enums.ButtonSize.XSmall,
 				variant = Foundation.Enums.ButtonVariant.Emphasis,
 				onActivated = onPauseOrResume,
 			}),
@@ -410,7 +410,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 			Stop = isActiveRun and e(Button, {
 				LayoutOrder = 3,
 				text = "Stop",
-				size = Foundation.Enums.ButtonSize.Small,
+				size = Foundation.Enums.ButtonSize.XSmall,
 				variant = Foundation.Enums.ButtonVariant.Standard,
 				onActivated = onStop,
 			}),
@@ -426,7 +426,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 
 			SpeedGroup = e(View, {
 				LayoutOrder = 5,
-				tag = "auto-xy align-y-center gap-small row",
+				tag = "auto-xy align-y-center gap-xsmall row",
 			}, speedButtons),
 
 			Status = e(Text, {
@@ -457,7 +457,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 		}, {
 			UnsupportedNote = not canPlay and e(View, {
 				LayoutOrder = 1,
-				tag = "auto-y padding-medium size-full-0",
+				tag = "auto-y padding-small size-full-0",
 			}, {
 				Label = e(Text, {
 					Text = if isMountedInViewport
@@ -469,7 +469,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 
 			EmptyPrompt = canPlay and #steps == 0 and runProblem == nil and e(View, {
 				LayoutOrder = 1,
-				tag = "auto-y padding-medium size-full-0",
+				tag = "auto-y padding-small size-full-0",
 			}, {
 				Label = e(Text, {
 					Text = if selectedName
@@ -483,7 +483,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 
 			RunProblem = runProblem ~= nil and not hasStepProblem and e(View, {
 				LayoutOrder = #steps + 2,
-				tag = "auto-y padding-medium size-full-0",
+				tag = "auto-y padding-small size-full-0",
 			}, {
 				Label = e(Text, {
 					Text = runProblem,

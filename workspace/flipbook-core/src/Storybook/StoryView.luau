@@ -129,7 +129,7 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 			}, {
 				Info = e(View, {
 					LayoutOrder = 1,
-					tag = "auto-y col gap-small padding-large size-full-0",
+					tag = "auto-y col gap-xxsmall padding-x-medium padding-y-small size-full-0",
 				}, {
 					Title = e(Text, {
 						LayoutOrder = 1,
@@ -139,7 +139,7 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 							-- one line made for some really weird formatting that I
 							-- couldn't accept.
 							["auto-y content-emphasis size-full-0"] = true,
-							["text-align-x-left text-align-y-top text-heading-large text-wrap"] = true,
+							["text-align-x-left text-align-y-top text-heading-small text-wrap"] = true,
 						},
 					}),
 
@@ -147,7 +147,7 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 						LayoutOrder = 2,
 						Text = story.summary,
 						sizeConstraint = { MaxSize = Vector2.new(600, math.huge) },
-						tag = "auto-y size-full-0 text-align-x-left text-align-y-top text-body-medium text-wrap",
+						tag = "auto-y size-full-0 text-align-x-left text-align-y-top text-body-small text-wrap",
 					}),
 				}),
 

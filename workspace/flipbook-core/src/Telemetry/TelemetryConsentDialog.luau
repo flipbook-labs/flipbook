@@ -64,16 +64,16 @@ local function TelemetryConsentDialog(): React.Node?
 			LayoutOrder = nextLayoutOrder(),
 		}, {
 			Wrapper = React.createElement(Foundation.View, {
-				tag = "auto-xy col gap-large",
+				tag = "auto-xy col gap-medium",
 			}, {
 				MainParagraph = React.createElement(Foundation.Dialog.Text, {
-					tag = "auto-xy text-wrap text-body-medium",
+					tag = "auto-xy text-wrap text-body-small",
 					Text = "Flipbook does not send usage data until you choose to share it. Anonymous usage data helps us improve the quality of the plugin.",
 					LayoutOrder = nextLayoutOrder(),
 				}),
 
 				WhatIsExcluded = React.createElement(Foundation.Dialog.Text, {
-					tag = "auto-xy text-wrap text-body-medium",
+					tag = "auto-xy text-wrap text-body-small",
 					Text = "No personal data or story content is collected. You can change this choice at any time in Settings.",
 					LayoutOrder = nextLayoutOrder(),
 				}),
@@ -82,12 +82,13 @@ local function TelemetryConsentDialog(): React.Node?
 					label = "Help improve Flipbook by sending anonymous usage data",
 					isChecked = isOptedIn,
 					onActivated = setIsOptedIn,
+					size = Foundation.Enums.InputSize.XSmall,
 					LayoutOrder = nextLayoutOrder(),
 				}),
 
 				SaveError = if didSaveFail
 					then React.createElement(Foundation.Dialog.Text, {
-						tag = "auto-xy text-wrap text-body-medium content-alert",
+						tag = "auto-xy text-wrap text-body-small content-alert",
 						Text = "Flipbook couldn't save your choice. Try again.",
 						LayoutOrder = nextLayoutOrder(),
 					})

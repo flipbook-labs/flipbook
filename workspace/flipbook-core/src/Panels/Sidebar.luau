@@ -40,12 +40,12 @@ local function Sidebar(props: SidebarProps)
 		{
 			Search = e(View, {
 				LayoutOrder = 1,
-				tag = "auto-y padding-medium size-full-0",
+				tag = "align-y-center padding-x-small row size-full-1000",
 			}, {
 				SearchBar = e(SearchInput, {
 					onChanged = onSearchTermChanged,
 					placeholder = "Search...",
-					size = InputSize.Small,
+					size = InputSize.XSmall,
 					text = searchTerm or "",
 					width = UDim.new(1, 0),
 				}),
