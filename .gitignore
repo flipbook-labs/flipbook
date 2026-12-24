@@ -1,15 +1,17 @@
 # Environment variables
 .env
 
-# Darklua
+# Build output
 build
 
 # Rojo
 /*.rbxl*
 /*.rbxm*
+/temp-*.project.json
 
 # Luau
-sourcemap*.json
+sourcemap.json
+sourcemap-build.json
 globalTypes.d.luau
 
 # Third-party libraries
@@ -21,3 +23,9 @@ __pycache__
 # Other
 /*.log
 __pycache__
+
+# Dependencies vendored by `lute run install`
+/.lpm/
+
+# Claude Code writes per-machine settings here
+.claude/settings.local.json

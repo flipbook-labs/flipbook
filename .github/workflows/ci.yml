@@ -10,25 +10,61 @@ on:
   workflow_dispatch:
 
 permissions:
+  contents: read
   id-token: write
   attestations: write
   artifact-metadata: write
   pull-requests: write
 
+# A new push to a pull request cancels the run for its previous push, since
+# that run's results no longer apply. Every other run, such as a push to main,
+# gets a group of its own, so it always finishes.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Installs the tools once for the run. The other jobs restore them from an
+  # artifact, because installing in each one used up the repository's GitHub
+  # API limit. The share-rokit-tools action explains more.
+  tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            rokit.toml
+            .github/actions
+          sparse-checkout-cone-mode: false
+
+      - uses: ./.github/actions/share-rokit-tools
+
+  changelog:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: flipbook-labs/changewrite@v0.17.1
+        with:
+          require-entry: "true"
+
   build-plugin:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    needs: tools
     strategy:
       matrix:
-        channel: [dev, prod]
+        channel: [dev, beta, prod]
       fail-fast: false
     steps:
       - uses: actions/checkout@v4
 
-      - uses: CompeyDev/setup-rokit@v0.1.2
-        with:
-          version: v1.2.0
+      - uses: ./.github/actions/use-rokit-tools
 
       - name: Install dependencies
         run: lute run install
@@ -51,26 +87,26 @@ jobs:
           path: ${{ env.MODEL_FILE }}
 
       - uses: actions/attest-build-provenance@v3
+        if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
         with:
           subject-path: ${{ env.MODEL_FILE }}
 
   build-package:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    needs: tools
     strategy:
       matrix:
         package: [flipbook-core]
         target: [rotriever]
-        channel: [dev, prod]
+        channel: [dev, beta, prod]
       fail-fast: false
     env:
       ARTIFACT_NAME: ${{ matrix.package }}-${{ matrix.target }}-${{ matrix.channel }}.zip
     steps:
       - uses: actions/checkout@v4
 
-      - uses: CompeyDev/setup-rokit@v0.1.2
-        with:
-          version: v1.2.0
+      - uses: ./.github/actions/use-rokit-tools
 
       - name: Install dependencies
         run: lute run install
@@ -87,6 +123,7 @@ jobs:
           zip -r ../${{ env.ARTIFACT_NAME }} ${{ matrix.package }}-${{ matrix.target }}
 
       - uses: actions/attest-build-provenance@v3
+        if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
         with:
           subject-path: ${{ env.ARTIFACT_NAME }}
 
@@ -95,21 +132,45 @@ jobs:
           path: ${{ env.ARTIFACT_NAME }}
           name: ${{ matrix.package }}-${{ matrix.target }}-${{ matrix.channel }}
 
-  analyze:
+  # Runs every PostHog report without credentials, printing the requests the
+  # release workflow would send, so changes to them are exercised before they
+  # reach main.
+  posthog-dry-run:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    needs: tools
     steps:
       - uses: actions/checkout@v4
 
-      - uses: CompeyDev/setup-rokit@v0.1.2
-        with:
-          version: v1.2.0
+      - uses: ./.github/actions/use-rokit-tools
 
       - name: Install dependencies
         run: lute run install
 
-      - name: Setup Lune typedefs
-        run: lune setup
+      - name: Dry-run PostHog reports
+        run: |
+          set -euo pipefail
+          lute run posthog check --dry-run
+          lute run posthog pending-changes --dry-run
+          lute run posthog beta-published --dry-run
+          lute run posthog prod-released --dry-run
+          lute run posthog rolled-back --channel prod --tag v2.4.0 --dry-run
+          lute run posthog rolled-back --channel beta --dry-run
+
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: tools
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/use-rokit-tools
+
+      - name: Install dependencies
+        run: lute run install
+
+      - name: Create .env
+        run: cp .env.template .env
 
       - name: Setup Lute typedefs
         run: lute setup
@@ -119,3 +180,54 @@ jobs:
 
       - name: Run Luau analysis
         run: lute run analyze
+
+      - name: Test the build scripts
+        run: lute test .lute
+
+  # Builds everything Flipbook publishes or deploys and reports how big each
+  # one is. A pull request from this repository gets the report as a comment,
+  # with each size beside the one from the latest report on main.
+  size-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: tools
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/use-rokit-tools
+
+      - name: Install dependencies
+        run: lute run install
+
+      - name: Create .env
+        run: cp .env.template .env
+
+      # Every run uploads its report as an artifact, and this compares itself
+      # with the newest one from main and takes its history from there.
+      - name: Measure every build
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: lute run size-report --compare-with-main --sha "$HEAD_SHA" --run-url "$RUN_URL"
+
+      - name: Add the report to the run summary
+        run: cat build/size-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: size-report
+          path: build/size-report.json
+
+      # Pull requests from forks and from Dependabot get a read-only token, so
+      # their report stays in the run summary.
+      - name: Comment the report on the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+        env:
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+        run: lute run size-report-comment --pr "$PULL_REQUEST_NUMBER"

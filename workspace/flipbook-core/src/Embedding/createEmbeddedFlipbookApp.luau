@@ -1,39 +1,13 @@
-local CommonTypes = require("@root/Common/Types")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+
 local createFlipbookApp = require("@root/createFlipbookApp")
 
-type Pluginlike = CommonTypes.Pluginlike
+type LaunchData = FlipbookRuntime.LaunchData
 
-export type Options = {
-	initialStoryPath: string?,
-	storyRoot: Instance?,
-}
-
-local dummyPlugin: Pluginlike = {
-	GetMouse = function()
-		return {
-			Icon = "",
-		} :: any
-	end,
-	GetSetting = function()
-		return nil
-	end,
-	OpenScript = function() end,
-	SetSetting = function() end,
-}
-
-local function createEmbeddedFlipbookApp(screenGui: ScreenGui, options: Options?)
-	local app = createFlipbookApp(screenGui, {
-		initialStoryPath = if options then options.initialStoryPath else nil,
-		storyRoot = if options then options.storyRoot else nil,
-		plugin = dummyPlugin,
-		overlayGui = screenGui :: any,
-		viewportGui = screenGui,
-		source = "embedded-client",
+local function createEmbeddedFlipbookApp(screenGui: ScreenGui, launchData: LaunchData?)
+	return FlipbookRuntime.createEmbeddedFlipbookApp(screenGui, launchData, {
+		createApp = createFlipbookApp,
 	})
-
-	app.mount()
-
-	return app
 end
 
 return createEmbeddedFlipbookApp

@@ -1,4 +1,4 @@
-local FlipbookBatteries = require("@luaupkg/flipbook-batteries@v0.9.0")
+local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
 local path = require("@std/path")
 local system = require("@std/system")
 
@@ -18,7 +18,7 @@ run("curl", {
 
 run("rojo", {
 	"sourcemap",
-	project.ROJO_BUILD_PROJECT,
+	project.SOURCEMAP_PROJECT_PATH,
 	"-o",
 	project.SOURCEMAP_PATH,
 })
@@ -39,7 +39,9 @@ do
 end
 
 do
+	-- React 17 and Foundation's types do not check under Luau's new type solver.
 	local args = table.clone(defaultArgs)
+	table.insert(args, "--flag:LuauSolverV2=false")
 	table.insert(args, `--sourcemap={project.SOURCEMAP_PATH}`)
 	table.insert(args, project.SOURCE_PATH)
 	table.insert(args, project.WORKSPACE_PATH)

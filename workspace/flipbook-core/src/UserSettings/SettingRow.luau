@@ -5,7 +5,7 @@ local Sift = require("@pkg/Sift")
 
 local UserSettingsStore = require("@root/UserSettings/UserSettingsStore")
 local defaultSettings = require("@root/UserSettings/defaultSettings")
-local useColors = require("@root/Common/useColors")
+local useBrandAccent = require("@root/Common/useBrandAccent")
 
 local useSignalState = ReactCharm.useSignalState
 local useCallback = React.useCallback
@@ -20,11 +20,11 @@ export type Props = {
 }
 
 local function SettingRow(props: Props)
-	local colors = useColors()
+	local brandAccent = useBrandAccent()
 	local userSettingsStore = useSignalState(UserSettingsStore.get)
 	local userSettings = useSignalState(userSettingsStore.getStorage)
 
-	local setSetting = useCallback(function(newValue: any)
+	local setSetting = useCallback(function(newValue: unknown)
 		userSettingsStore.setStorage(function(prev)
 			return Sift.Dictionary.join(prev, {
 				[props.setting.name] = newValue,
@@ -58,15 +58,13 @@ local function SettingRow(props: Props)
 				onItemChanged = setSetting,
 			})
 		elseif props.setting.settingType == "number" then
-			local range = props.setting.range
-
 			return React.createElement(Foundation.NumberInput, {
 				value = value,
 				label = props.setting.displayName,
 				hint = props.setting.description,
 				step = 10,
-				maximum = if range then range.Max else nil,
-				minimum = if range then range.Min else nil,
+				maximum = if props.setting.range then props.setting.range.Max else nil,
+				minimum = if props.setting.range then props.setting.range.Min else nil,
 				onChanged = setSetting,
 			})
 		end
@@ -82,7 +80,7 @@ local function SettingRow(props: Props)
 		ChangedIndicator = if hasBeenChanged
 			then React.createElement(Foundation.View, {
 				tag = "size-50-full",
-				backgroundStyle = colors.accent,
+				backgroundStyle = brandAccent,
 			})
 			else nil,
 

@@ -1,9 +1,10 @@
-local FlipbookBatteries = require("@luaupkg/flipbook-batteries@v0.9.0")
+local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
 local fs = require("@std/fs")
 local path = require("@std/path")
 
 local project = require("@repo/project")
 local runBuildGroupAsync = require("@scripts/lib/build-system/runBuildGroupAsync")
+local runCodeModsAsync = require("@scripts/lib/build-system/runCodeModsAsync")
 local types = require("@scripts/lib/build-system/types")
 
 local copyInto = FlipbookBatteries.copyInto
@@ -25,31 +26,30 @@ local function compileWorkspaceMemberAsync(memberPath: path.Pathlike, context: B
 			fs.removeDirectory(memberBuildPath, {
 				recursive = true,
 			})
-			fs.createDirectory(memberBuildPath, {
-				makeParents = true,
-			})
 
-			run("darklua", {
-				"process",
-				path.join(relativeMemberPath, "src"),
-				memberBuildPath,
-			}, {
-				env = context.env,
+			local memberSourcePath = path.join(memberPath, "src")
+			copyInto(memberSourcePath, memberBuildPath)
+
+			runCodeModsAsync({
+				sourceFolder = memberSourcePath,
+				buildFolder = memberBuildPath,
+				paths = { memberBuildPath },
+				context = context,
 			})
 		end,
 	})
 
-	if context.channel == "prod" then
-		runBuildGroupAsync({
-			name = `✂️ prune {relativeMemberPath}`,
-			paths = { memberBuildPath },
-			context = context,
-			step = function()
-				for _, pattern in project.PROD_CONFIG.prunedFiles do
-					run("find", { memberBuildPath, "-type", "f", "-name", `"{pattern}"`, "-delete" })
-				end
-			end,
-		})
+	if context.channel == types.Channel.Prod then
+		for _, pattern in project.PROD_CONFIG.prunedFiles do
+			run("find", {
+				memberBuildPath,
+				"-type",
+				"f",
+				"-name",
+				`"{pattern}"`,
+				"-delete",
+			})
+		end
 	end
 
 	local dest = path.join(context.dest, relativeMemberPath)

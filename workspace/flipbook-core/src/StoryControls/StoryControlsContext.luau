@@ -1,12 +1,13 @@
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local React = require("@pkg/React")
 local Storyteller = require("@pkg/Storyteller")
 
-local createStoryControlsStore = require("@root/StoryControls/createStoryControlsStore")
+local createStoryControlsStore = FlipbookStoryteller.createStoryControlsStore
 
-type StoryControlsStore = createStoryControlsStore.StoryControlsStore
+type StoryControlsStore = FlipbookStoryteller.StoryControlsStore
 type StoryControlsSchema = Storyteller.StoryControlsSchema
 
-local StoryControlsContext = React.createContext(nil :: StoryControlsStore?)
+local StoryControlsContext = React.createContext<<StoryControlsStore?>>(nil)
 
 local function useStoryControls(): StoryControlsStore
 	local storyControls = React.useContext(StoryControlsContext)

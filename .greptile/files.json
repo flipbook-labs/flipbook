@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "description": "Repository-wide architecture, workflow, and agent instructions"
+    },
+    {
+      "path": ".github/MERGE_POLICY.md",
+      "description": "Authoritative ownership and merge requirements"
+    }
+  ]
+}

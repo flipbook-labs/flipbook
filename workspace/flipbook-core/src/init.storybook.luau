@@ -17,6 +17,8 @@ return {
 		return function(props)
 			return React.createElement(ContextProviders, {
 				plugin = MockPlugin.new(),
+				colorMode = props.colorMode,
+				themeName = props.themeName,
 				overlayGui = props.container,
 			}, {
 				Story = React.createElement(Story, props),

@@ -1,11 +1,28 @@
-local CommonTypes = require("@root/Common/Types")
-local useThemeName = require("@root/Common/useThemeName")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+local Foundation = require("@rbxpkg/Foundation")
+local Storyteller = require("@pkg/Storyteller")
 
-type Pluginlike = CommonTypes.Pluginlike
-type ThemeName = useThemeName.ThemeName
+local useColorMode = require("@root/Common/useColorMode")
+
+type ColorMode = useColorMode.ColorMode
+type Pluginlike = FlipbookRuntime.Pluginlike
+
+export type SelectedStory = {
+	kind: "Story",
+	storyModule: ModuleScript,
+	storybook: Storyteller.LoadedStorybook,
+}
+
+export type StorySelection = { kind: "None" } | SelectedStory | {
+	kind: "UnavailableStorybook",
+	unavailableStorybook: Storyteller.UnavailableStorybook,
+}
 
 export type ExtraStoryProps = {
-	theme: ThemeName,
+	colorMode: ColorMode,
+	themeName: Foundation.ThemeName,
+	-- Deprecated. Use `colorMode` instead.
+	theme: ColorMode,
 	locale: string,
 
 	-- TODO: Make these reequired in the future. Only reason they're not is

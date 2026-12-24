@@ -2,13 +2,15 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Selection = game:GetService("Selection")
 
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
 local InstancePicker = require("@root/Common/InstancePicker")
-local constants = require("@root/constants")
-local embedFlipbookRuntime = require("@root/Embedding/embedFlipbookRuntime")
 local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
+
+local FLIPBOOK_RUNTIME_TAG = FlipbookRuntime.FLIPBOOK_RUNTIME_TAG
+local embedFlipbookRuntime = FlipbookRuntime.embedFlipbookRuntime
 
 local e = React.createElement
 local useCallback = React.useCallback
@@ -20,6 +22,10 @@ export type Props = {
 	onClose: () -> (),
 }
 
+-- Foundation doesn't export the type of a dialog action, so it's read off
+-- Foundation.DialogActionsProps.
+type DialogActions = typeof(({} :: Foundation.DialogActionsProps).actions)
+
 type EmbedStep = "SelectDestination" | "ConfirmOverwrite" | "Success"
 
 local EmbedStep = {
@@ -29,7 +35,7 @@ local EmbedStep = {
 }
 
 local function getExistingRuntime()
-	local existing = CollectionService:GetTagged(constants.FLIPBOOK_RUNTIME_TAG)
+	local existing = CollectionService:GetTagged(FLIPBOOK_RUNTIME_TAG)
 	if #existing > 0 then
 		return existing[1]
 	end
@@ -59,15 +65,15 @@ local function EmbedIntoExperienceDialog(props: Props)
 	end, { selectedDestination })
 
 	local onOverwrite = useCallback(function()
-		for _, existingRuntime in CollectionService:GetTagged(constants.FLIPBOOK_RUNTIME_TAG) do
+		for _, existingRuntime in CollectionService:GetTagged(FLIPBOOK_RUNTIME_TAG) do
 			existingRuntime:Destroy()
 		end
 
 		onEmbed()
 	end, { onEmbed })
 
-	local content
-	local actions
+	local content: React.Node
+	local actions: DialogActions
 
 	if step == EmbedStep.SelectDestination then
 		content = e(Foundation.View, {
@@ -102,13 +108,16 @@ local function EmbedIntoExperienceDialog(props: Props)
 			},
 		}
 	elseif step == EmbedStep.ConfirmOverwrite then
+		local existingRuntime = getExistingRuntime()
 		content = e(Foundation.View, {
 			tag = "auto-xy col gap-large",
 		}, {
 			Description = e(Foundation.Dialog.Text, {
 				tag = "auto-xy text-wrap text-body-medium",
 				LayoutOrder = nextLayoutOrder(),
-				Text = `The Flipbook runtime already exists at <b>{getExistingRuntime():GetFullName()}</b>. There can only be one at a time. Do you want to overwrite it?`,
+				Text = `The Flipbook runtime already exists at <b>{if existingRuntime
+					then existingRuntime:GetFullName()
+					else "(unknown)"}</b>. There can only be one at a time. Do you want to overwrite it?`,
 			}),
 		})
 

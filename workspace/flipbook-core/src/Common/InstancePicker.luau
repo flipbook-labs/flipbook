@@ -1,21 +1,73 @@
 local Selection = game:GetService("Selection")
 
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
+
+local tryGetService = FlipbookStorage.tryGetService
 
 local e = React.createElement
 local useCallback = React.useCallback
 local useEffect = React.useEffect
+local useMemo = React.useMemo
 local useState = React.useState
+
+local CLASS_ICON_SIZE = 16
+
+export type ClassIcon = {
+	Image: string,
+	ImageRectOffset: Vector2,
+	ImageRectSize: Vector2,
+}
 
 export type Props = {
 	value: Instance?,
-	onChanged: (Instance?) -> (),
+	onChanged: (instance: Instance?) -> (),
+	LayoutOrder: number?,
+	getClassIcon: ((className: string) -> ClassIcon?)?,
 }
+
+local function getStudioClassIcon(className: string): ClassIcon?
+	local studioService = tryGetService("StudioService")
+	if not studioService or not studioService:IsA("StudioService") then
+		return nil
+	end
+
+	local ok, icon = pcall(studioService.GetClassIcon, studioService, className)
+	if not ok or typeof(icon) ~= "table" then
+		return nil
+	end
+
+	if
+		typeof(icon.Image) == "string"
+		and typeof(icon.ImageRectOffset) == "Vector2"
+		and typeof(icon.ImageRectSize) == "Vector2"
+	then
+		return {
+			Image = icon.Image,
+			ImageRectOffset = icon.ImageRectOffset,
+			ImageRectSize = icon.ImageRectSize,
+		}
+	end
+
+	return nil
+end
 
 local function InstancePicker(props: Props)
 	local isSelecting, setIsSelecting = useState(false)
 	local isActive, setIsActive = useState(false)
+
+	local resolveClassIcon: (className: string) -> ClassIcon? = if props.getClassIcon
+		then props.getClassIcon
+		else getStudioClassIcon
+	local selectedClassName = if props.value then props.value.ClassName else nil
+
+	local classIcon = useMemo(function(): ClassIcon?
+		if not selectedClassName then
+			return nil
+		end
+		return resolveClassIcon(selectedClassName)
+	end, { selectedClassName, resolveClassIcon } :: { unknown })
 
 	local onActivated = useCallback(function()
 		if isSelecting then
@@ -76,6 +128,7 @@ local function InstancePicker(props: Props)
 			affordance = Foundation.Enums.StateLayerAffordance.None,
 		},
 		onActivated = onActivated,
+		LayoutOrder = props.LayoutOrder,
 	}, {
 		Placeholder = if not props.value
 			then e(Foundation.Text, {
@@ -87,18 +140,35 @@ local function InstancePicker(props: Props)
 
 		Selection = if props.value
 			then e(Foundation.View, {
-				tag = "auto-x size-0-full align-y-center col gap-xsmall",
+				tag = "size-full shrink clip align-y-center row gap-small",
+				LayoutOrder = 1,
 			}, {
-				DisplayName = e(Foundation.Text, {
-					tag = "auto-xy content-default text-body-small",
-					LayoutOrder = 1,
-					Text = props.value.Name,
-				}),
+				ClassIcon = if classIcon
+					then e("ImageLabel", {
+						LayoutOrder = 1,
+						BackgroundTransparency = 1,
+						Size = UDim2.fromOffset(CLASS_ICON_SIZE, CLASS_ICON_SIZE),
+						Image = classIcon.Image,
+						ImageRectOffset = classIcon.ImageRectOffset,
+						ImageRectSize = classIcon.ImageRectSize,
+					})
+					else nil,
 
-				FullName = e(Foundation.Text, {
-					tag = "auto-xy content-muted text-caption-small",
+				Labels = e(Foundation.View, {
 					LayoutOrder = 2,
-					Text = props.value:GetFullName(),
+					tag = "size-full shrink clip align-y-center col gap-xsmall",
+				}, {
+					DisplayName = e(Foundation.Text, {
+						tag = "size-full-0 auto-y text-align-x-left text-truncate-end content-default text-body-small",
+						LayoutOrder = 1,
+						Text = props.value.Name,
+					}),
+
+					FullName = e(Foundation.Text, {
+						tag = "size-full-0 auto-y text-align-x-left text-truncate-end content-muted text-caption-small",
+						LayoutOrder = 2,
+						Text = props.value:GetFullName(),
+					}),
 				}),
 			})
 			else nil,

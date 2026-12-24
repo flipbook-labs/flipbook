@@ -1,61 +1,24 @@
+local FlipbookHttp = require("@workspace/flipbook-http/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+
 local createFlipbookApp = require("@root/createFlipbookApp")
+local logCallbacks = require("@root/Common/logCallbacks")
 
-local CommonTypes = require("@root/Common/Types")
-
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 
 local function createFlipbookPlugin(plugin: Pluginlike, widget: DockWidgetPluginGui, button: PluginToolbarButton?)
-	local connections: { RBXScriptConnection } = {}
-	local app = createFlipbookApp(widget, {
-		plugin = plugin,
-		overlayGui = widget :: GuiBase2d,
-		source = "plugin-widget",
+	-- Each telemetry client keeps its own consent in memory. The app uses this one
+	-- too, so a choice made in its consent dialog or Settings also covers the
+	-- AppOpened and AppClosed events sent here.
+	local telemetry = FlipbookHttp.createTelemetry(FlipbookRuntime.AppMode.PluginWidget, plugin, {
+		log = logCallbacks,
 	})
 
-	if button ~= nil then
-		table.insert(
-			connections,
-			button.Click:Connect(function()
-				widget.Enabled = not widget.Enabled
-			end)
-		)
-
-		table.insert(
-			connections,
-			widget:GetPropertyChangedSignal("Enabled"):Connect(function()
-				button:SetActive(widget.Enabled)
-			end)
-		)
-	end
-
-	table.insert(
-		connections,
-		widget:GetPropertyChangedSignal("Enabled"):Connect(function()
-			if widget.Enabled then
-				app.mount()
-			else
-				app.unmount()
-			end
-		end)
-	)
-
-	if widget.Enabled then
-		app.mount()
-	end
-
-	local function destroy()
-		app.destroy()
-
-		for _, connection in connections do
-			connection:Disconnect()
-		end
-	end
-
-	return {
-		mount = app.mount,
-		unmount = app.unmount,
-		destroy = destroy,
-	}
+	return FlipbookRuntime.createFlipbookPlugin(plugin, widget, {
+		createApp = createFlipbookApp,
+		telemetry = telemetry,
+		button = button,
+	})
 end
 
 return createFlipbookPlugin

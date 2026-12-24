@@ -1,11 +1,13 @@
-local FlipbookBatteries = require("@luaupkg/flipbook-batteries@v0.9.0")
+local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
 local fs = require("@std/fs")
 local path = require("@std/path")
 
 local compileWorkspaceMemberAsync = require("@scripts/lib/build-system/compileWorkspaceMemberAsync")
 local packToRbxm = require("@scripts/lib/packToRbxm")
 local project = require("@repo/project")
+local prunePackagesAsync = require("@scripts/lib/build-system/prunePackagesAsync")
 local runBuildGroupAsync = require("@scripts/lib/build-system/runBuildGroupAsync")
+local runCodeModsAsync = require("@scripts/lib/build-system/runCodeModsAsync")
 local types = require("@scripts/lib/build-system/types")
 
 local copyInto = FlipbookBatteries.copyInto
@@ -15,6 +17,8 @@ local run = FlipbookBatteries.run
 type BuildContext = types.BuildContext
 
 local function compileAsync(context: BuildContext)
+	local isRelease = context.channel == types.Channel.Prod or context.channel == types.Channel.Beta
+
 	if context.shouldRebuild then
 		fs.removeDirectory(context.dest, {
 			recursive = true,
@@ -24,26 +28,42 @@ local function compileAsync(context: BuildContext)
 		makeParents = true,
 	})
 
+	-- The code mods look up which instance each source file becomes in this
+	-- sourcemap of `sourcemap.project.json`, which lays out `src/`, the
+	-- packages, and the workspace members as the plugin does.
 	run("rojo", {
 		"sourcemap",
-		project.ROJO_BUILD_PROJECT,
+		project.SOURCEMAP_PROJECT_PATH,
 		"-o",
-		project.DARKLUA_SOURCEMAP_PATH,
+		project.BUILD_SOURCEMAP_PATH,
 	})
 
-	-- Darklua is failing to resolve string requires when using absolute paths
-	-- for the input. Probably related to the sourcemap, though we've tried
-	-- using the `--absolute` flag with `rojo sourcemap` and that didn't work
-	-- either. We just massage the source path into a relative path to work
-	-- around the issue.
-	local relativeSourcePath = path.relative(project.REPO_PATH, project.SOURCE_PATH)
-	run("darklua", {
-		"process",
-		relativeSourcePath,
-		context.dest,
-	}, {
-		env = context.env,
+	-- `src/` sits at the root of the output, beside the dependencies and
+	-- workspace members copied in below. The mods run only on the files that
+	-- came from `src/`, since the workspace members run them in their own step.
+	local sourceCopies: { path.Path } = {}
+	for _, entry in fs.listDirectory(project.SOURCE_PATH) do
+		local dest = path.join(context.dest, entry.name)
+		copyInto(path.join(project.SOURCE_PATH, entry.name), dest)
+		table.insert(sourceCopies, dest)
+	end
+
+	runCodeModsAsync({
+		sourceFolder = project.SOURCE_PATH,
+		buildFolder = context.dest,
+		paths = sourceCopies,
+		context = context,
 	})
+
+	--[[
+		A build group normally skips its step when its paths haven't changed
+		since the last build. A prod or beta build removes packages from its
+		copy of the dependencies further down, and code that changed since the
+		last build may now require one of them. So these builds copy the
+		dependencies every time, which `shouldRebuild` forces for this group.
+	]]
+	local dependenciesContext = table.clone(context)
+	dependenciesContext.shouldRebuild = context.shouldRebuild or isRelease
 
 	runBuildGroupAsync({
 		name = "🚚 dependencies",
@@ -51,7 +71,7 @@ local function compileAsync(context: BuildContext)
 			project.PACKAGES_PATH,
 			project.ROBLOX_PACKAGES_PATH,
 		},
-		context = context,
+		context = dependenciesContext,
 		step = function(group)
 			for _, filePath in group.paths do
 				local relativePath = path.relative(project.REPO_PATH, filePath)
@@ -60,15 +80,11 @@ local function compileAsync(context: BuildContext)
 		end,
 	})
 
-	for _, member in fs.listDirectory(project.WORKSPACE_PATH) do
-		local memberPath = path.join(project.WORKSPACE_PATH, member.name)
-
-		if fs.type(memberPath) == "dir" then
-			compileWorkspaceMemberAsync(memberPath, context)
-		end
+	for _, memberPath in project.WORKSPACE_MEMBER_PATHS do
+		compileWorkspaceMemberAsync(memberPath, context)
 	end
 
-	if context.channel == "prod" then
+	if isRelease then
 		for _, dir in project.PROD_CONFIG.prunedDirs do
 			local relativePath = path.relative(project.REPO_PATH, dir)
 
@@ -76,6 +92,15 @@ local function compileAsync(context: BuildContext)
 				recursive = true,
 			})
 		end
+
+		local removedPackages = prunePackagesAsync({
+			buildFolder = context.dest,
+			installFolderNames = {
+				path.basename(project.PACKAGES_PATH) :: string,
+				path.basename(project.ROBLOX_PACKAGES_PATH) :: string,
+			},
+		})
+		print(`removed {#removedPackages} packages that the plugin doesn't require`)
 	end
 
 	if context.target == "rotriever" then
@@ -90,7 +115,8 @@ local function compileAsync(context: BuildContext)
 		copyInto(context.dest, path.join(dest, "src"))
 
 		-- Remove all the runtime code since we're just shipping FlipbookCore
-		fs.remove(path.join(dest, "src/EmbeddedStarterScript.client.luau"))
+		fs.remove(path.join(dest, "src/EmbeddedClientStarterScript.client.luau"))
+		fs.remove(path.join(dest, "src/EmbeddedServerStarterScript.server.luau"))
 		fs.remove(path.join(dest, "src/PluginStarterScript.plugin.luau"))
 
 		fs.copy(path.join(project.WORKSPACE_PATH, "flipbook-core/rotriever.toml"), path.join(dest, "rotriever.toml"))
