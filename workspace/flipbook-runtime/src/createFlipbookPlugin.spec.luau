@@ -22,12 +22,14 @@ local widget: DockWidgetPluginGui
 local host: AppHandle?
 local mountCount: number
 local unmountCount: number
+local reloadCount: number
 local gatewayCleanupCount: number
 local receivedOptions: AppMountOptions?
 
 beforeEach(function()
 	mountCount = 0
 	unmountCount = 0
+	reloadCount = 0
 	gatewayCleanupCount = 0
 	receivedOptions = nil
 	host = nil
@@ -70,6 +72,9 @@ local function createStubApp(_container: GuiBase2d, options: AppMountOptions?): 
 		end,
 		unmount = function()
 			unmountCount += 1
+		end,
+		reload = function()
+			reloadCount += 1
 		end,
 		destroy = function()
 			unmountCount += 1
@@ -146,4 +151,26 @@ test("fires AppOpened immediately when the widget starts enabled and AppClosed o
 	expect(sentEvents).toEqual({ "AppOpened", "AppClosed" })
 	expect(unmountCount).toBe(1)
 	expect(gatewayCleanupCount).toBe(1)
+end)
+
+test("forwards reload to the app without firing lifecycle telemetry", function()
+	local telemetry, sentEvents = createTelemetryClient()
+
+	host = createFlipbookPlugin(defaultPlugin, widget, {
+		createApp = createStubApp,
+		telemetry = telemetry,
+	})
+
+	assert(host, "expected host")
+	host.unmount()
+	expect(unmountCount).toBe(1)
+
+	host.reload()
+	expect(reloadCount).toBe(1)
+	expect(sentEvents).toEqual({})
+
+	host.destroy()
+	host = nil
+
+	expect(unmountCount).toBe(2)
 end)

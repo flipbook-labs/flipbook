@@ -41,6 +41,7 @@ end)
 test("mounts with EmbeddedClient options, publishes the gateway, and cleans up on destroy", function()
 	local receivedOptions: AppMountOptions?
 	local mountCount = 0
+	local reloadCount = 0
 	local destroyCount = 0
 
 	host = createEmbeddedFlipbookApp(screenGui, {
@@ -54,6 +55,9 @@ test("mounts with EmbeddedClient options, publishes the gateway, and cleans up o
 					mountCount += 1
 				end,
 				unmount = function() end,
+				reload = function()
+					reloadCount += 1
+				end,
 				destroy = function()
 					destroyCount += 1
 				end,
@@ -72,6 +76,9 @@ test("mounts with EmbeddedClient options, publishes the gateway, and cleans up o
 	expect(container:FindFirstChild(GATEWAY_NAME)).never.toBeNil()
 
 	assert(host, "expected host")
+	host.reload()
+	expect(reloadCount).toBe(1)
+
 	host.destroy()
 	host = nil
 
@@ -88,6 +95,7 @@ test("throws when the ScreenGui has no parent", function()
 				return {
 					mount = function() end,
 					unmount = function() end,
+					reload = function() end,
 					destroy = function() end,
 				}
 			end,

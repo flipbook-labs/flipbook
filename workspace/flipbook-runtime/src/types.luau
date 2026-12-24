@@ -47,6 +47,7 @@ export type LaunchData = {
 export type AppHandle = {
 	mount: () -> (),
 	unmount: () -> (),
+	reload: () -> (),
 	destroy: () -> (),
 }
 

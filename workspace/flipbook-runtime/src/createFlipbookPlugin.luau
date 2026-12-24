@@ -64,6 +64,11 @@ local function createFlipbookPlugin(
 		end
 	end
 
+	local function reload()
+		isMounted = true
+		app.reload()
+	end
+
 	if options.button ~= nil then
 		table.insert(
 			connections,
@@ -102,6 +107,7 @@ local function createFlipbookPlugin(
 	return {
 		mount = mount,
 		unmount = unmount,
+		reload = reload,
 		destroy = destroy,
 	}
 end

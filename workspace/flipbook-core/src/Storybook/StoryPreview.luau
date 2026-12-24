@@ -78,7 +78,7 @@ local function StoryPreview(props: Props): React.Node
 	}
 
 	local storyContainer = e(ErrorBoundary, {
-		resetKey = `{props.story}_{props.resetVersion or 0}`,
+		resetKeys = { props.story, props.resetVersion or 0 } :: { unknown },
 		fallback = function(problem: string)
 			return e(StoryError, {
 				errorMessage = problem,

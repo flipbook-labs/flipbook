@@ -45,13 +45,13 @@ local function ThrowsInEffect()
 	return e("Frame")
 end
 
-local function render(children: React.Node, resetKey: unknown?)
+local function render(children: React.Node, resetKeys: { unknown }?)
 	act(function()
 		root:render(e("Folder", {}, {
 			Sibling = e("Frame"),
 			Boundary = e(ErrorBoundary, {
 				fallback = Fallback,
-				resetKey = resetKey,
+				resetKeys = resetKeys,
 			}, children),
 		}))
 	end)
@@ -79,20 +79,30 @@ test("shows the fallback when a child throws in an effect", function()
 	expect(container:FindFirstChild("Sibling", true)).toBeDefined()
 end)
 
-test("renders its children again when the reset key changes", function()
-	render(e(ThrowsWhileRendering), "first")
+test("renders its children again when a reset key changes", function()
+	render(e(ThrowsWhileRendering), { "first" })
 	expect(getFallback()).toBeDefined()
 
-	render(e("Frame", { Name = "Recovered" }), "second")
+	render(e("Frame", { Name = "Recovered" }), { "second" })
 
 	expect(getFallback()).toBeUndefined()
 	expect(container:FindFirstChild("Recovered", true)).toBeDefined()
 end)
 
-test("keeps the fallback while the reset key stays the same", function()
-	render(e(ThrowsWhileRendering), "same")
-	render(e("Frame", { Name = "Recovered" }), "same")
+test("keeps the fallback while the reset keys stay the same", function()
+	render(e(ThrowsWhileRendering), { "same" })
+	render(e("Frame", { Name = "Recovered" }), { "same" })
 
 	expect(getFallback()).toBeDefined()
 	expect(container:FindFirstChild("Recovered", true)).toBeUndefined()
+end)
+
+test("renders its children again when a key in the middle becomes nil", function()
+	render(e(ThrowsWhileRendering), { "screen", "story", "storybook" })
+	expect(getFallback()).toBeDefined()
+
+	render(e("Frame", { Name = "Recovered" }), { "screen", nil, "storybook" } :: { unknown })
+
+	expect(getFallback()).toBeUndefined()
+	expect(container:FindFirstChild("Recovered", true)).toBeDefined()
 end)

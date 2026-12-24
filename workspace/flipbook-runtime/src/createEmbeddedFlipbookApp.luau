@@ -33,6 +33,7 @@ local function createEmbeddedFlipbookApp(
 	return {
 		mount = app.mount,
 		unmount = app.unmount,
+		reload = app.reload,
 		destroy = destroy,
 	}
 end
