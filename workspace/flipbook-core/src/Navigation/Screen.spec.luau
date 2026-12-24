@@ -22,6 +22,8 @@ local jest = JestGlobals.jest
 local test = JestGlobals.test
 
 local openedScripts: { Instance } = {}
+local shouldAboutThrow = false
+local shouldStoryViewThrow = false
 
 -- Required in beforeEach, after Foundation and PluginStore are mocked.
 local Screen: typeof(require("./Screen"))
@@ -32,6 +34,8 @@ local root: ReactRoblox.RootType
 
 beforeEach(function()
 	openedScripts = {}
+	shouldAboutThrow = false
+	shouldStoryViewThrow = false
 
 	local fakePlugin = MockPlugin.new()
 	fakePlugin.OpenScript = function(_self, scriptToOpen: LuaSourceContainer)
@@ -51,6 +55,26 @@ beforeEach(function()
 				}
 			end,
 		}
+	end)
+	jest.mock(script.Parent.Parent.About.AboutView, function()
+		return function()
+			if shouldAboutThrow then
+				error("about screen crashed", 0)
+			end
+			return React.createElement("Frame", {
+				Name = "MockAboutView",
+			})
+		end
+	end)
+	jest.mock(script.Parent.Parent.Storybook.StoryView, function()
+		return function()
+			if shouldStoryViewThrow then
+				error("story view crashed", 0)
+			end
+			return React.createElement("Frame", {
+				Name = "MockStoryView",
+			})
+		end
 	end)
 
 	Screen = require("./Screen")
@@ -79,6 +103,15 @@ end
 local function hasMountedText(text: string): boolean
 	for _, textProps in foundation.getMountedProps("Text") do
 		if textProps.Text == text then
+			return true
+		end
+	end
+	return false
+end
+
+local function hasMountedTextMatching(pattern: string): boolean
+	for _, textProps in foundation.getMountedProps("Text") do
+		if typeof(textProps.Text) == "string" and textProps.Text:find(pattern, 1, true) ~= nil then
 			return true
 		end
 	end
@@ -135,4 +168,77 @@ test("hides the script button for unavailable storybooks in embedded mode", func
 
 	expect(hasMountedText("Failed to load Broken")).toBe(true)
 	expect(findButton("Open in Script Editor")).toBeNil()
+end)
+
+test("catches a screen error without unmounting siblings and recovers on screen change", function()
+	shouldAboutThrow = true
+
+	local store = createFlipbookStore({
+		mode = AppMode.PluginWidget,
+		plugin = MockPlugin.new(),
+	})
+	store.navigation.navigateTo("About")
+
+	act(function()
+		root:render(React.createElement(FlipbookStoreContext.Provider, {
+			store = store,
+		}, {
+			Sidebar = React.createElement("Frame", {
+				Name = "MockSidebar",
+			}),
+			Screen = React.createElement(Screen),
+		}))
+	end)
+
+	expect(container:FindFirstChild("MockSidebar")).toBeDefined()
+	expect(hasMountedTextMatching("about screen crashed")).toBe(true)
+
+	act(function()
+		store.navigation.navigateTo("Home")
+	end)
+
+	expect(container:FindFirstChild("MockSidebar")).toBeDefined()
+	expect(hasMountedTextMatching("about screen crashed")).toBe(false)
+	expect(hasMountedText("Select a story to preview it")).toBe(true)
+end)
+
+test("recovers from a failing story screen when selecting another story", function()
+	shouldStoryViewThrow = true
+
+	local firstStory = Instance.new("ModuleScript")
+	firstStory.Name = "Broken.story"
+	firstStory.Parent = container
+
+	local secondStory = Instance.new("ModuleScript")
+	secondStory.Name = "Healthy.story"
+	secondStory.Parent = container
+
+	local store = createFlipbookStore({
+		mode = AppMode.PluginWidget,
+		plugin = MockPlugin.new(),
+	})
+	store.story.openStory(firstStory)
+
+	act(function()
+		root:render(React.createElement(FlipbookStoreContext.Provider, {
+			store = store,
+		}, {
+			Sidebar = React.createElement("Frame", {
+				Name = "MockSidebar",
+			}),
+			Screen = React.createElement(Screen),
+		}))
+	end)
+
+	expect(container:FindFirstChild("MockSidebar")).toBeDefined()
+	expect(hasMountedTextMatching("story view crashed")).toBe(true)
+
+	shouldStoryViewThrow = false
+	act(function()
+		store.story.openStory(secondStory)
+	end)
+
+	expect(container:FindFirstChild("MockSidebar")).toBeDefined()
+	expect(hasMountedTextMatching("story view crashed")).toBe(false)
+	expect(container:FindFirstChild("MockStoryView", true)).toBeDefined()
 end)
