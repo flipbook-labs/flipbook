@@ -1,22 +1,20 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@pkg/Flipbook")
 
-local controls: Storyteller.StoryControlsSchema = {
-	label = Storyteller.createStringControl("Hello"),
-	count = Storyteller.createNumberControl(5),
-	isVisible = Storyteller.createBooleanControl(true),
-	size = Storyteller.createSelectControl({ "Small", "Medium", "Large" }, {
+local controls: Flipbook.StoryControlsSchema = {
+	label = Flipbook.string("Hello"),
+	count = Flipbook.number(5),
+	isVisible = Flipbook.boolean(true),
+	size = Flipbook.select({ "Small", "Medium", "Large" }, {
 		default = "Small",
 	}),
-	alignment = Storyteller.createSelectControl({ "Left", "Center", "Right" }, {
+	alignment = Flipbook.select({ "Left", "Center", "Right" }, {
 		default = "Left",
 	}),
 }
 
-local story: Storyteller.Story<unknown> = {
+return Flipbook.story({
 	controls = controls,
 	story = function(_props)
 		return Instance.new("TextLabel")
 	end,
-}
-
-return story
+})

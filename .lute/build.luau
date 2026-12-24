@@ -6,6 +6,7 @@ local process = require("@std/process")
 local richterm = require("@lpm/batteries@v1.0.1-nightly.20261219/richterm")
 local toml = require("@lpm/batteries@v1.0.1-nightly.20261219/toml")
 
+local buildPackageAsync = require("@scripts/lib/buildPackageAsync")
 local buildSystem = require("@scripts/lib/build-system")
 local getStudioPluginsPath = require("@scripts/lib/getStudioPluginsPath")
 local parseBuildArgs = require("@scripts/lib/parseBuildArgs")
@@ -163,6 +164,11 @@ end
 
 if subcommand == "storybook" then
 	buildStorybookPlace()
+	return
+end
+
+if subcommand == "package" then
+	buildPackageAsync(channel)
 	return
 end
 

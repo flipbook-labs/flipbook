@@ -3,6 +3,8 @@
 
 # Build output
 build
+.build
+workspace/flipbook-api/dist
 
 # Rojo
 /*.rbxl*

@@ -74,8 +74,17 @@ do
 		})
 	end
 
+	local function linkCompanionPackage()
+		-- Expose the local `workspace/flipbook-api` package as `@pkg/Flipbook`
+		-- so stories and code samples import it the same way external projects
+		-- do. `wally-package-types` below fills in its exported types.
+		local linkerPath = path.join(project.PACKAGES_PATH, "Flipbook.lua")
+		fs.writeStringToFile(linkerPath, 'return require(script.Parent.Parent.workspace["flipbook-api"])\n')
+	end
+
 	local function installWallyPackages()
 		run("wally", { "install" })
+		linkCompanionPackage()
 		run("rojo", {
 			"sourcemap",
 			project.SOURCEMAP_PROJECT_PATH,

@@ -20,7 +20,7 @@ With native support for popular UI libraries like [React](./usage/frameworks/rea
 - [Getting Started](./usage/getting-started.md): Install Flipbook and write your first story
 - [Writing Stories](./usage/writing-stories.md): Storybooks, Stories, and file organization
 - [Controls](./usage/controls.md): On-the-fly UI configuration via story controls
-- [Typechecking](./usage/typechecking.md): Type-safe stories with Storyteller
+- [Typechecking](./usage/typechecking.md): Type-safe stories with the Flipbook package
 
 ## API Reference
 

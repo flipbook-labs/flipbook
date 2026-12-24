@@ -38,6 +38,8 @@ The dependency chain is Flipbook, then Storyteller, then ModuleLoader. Each laye
 
 UI Labs schemas are migrated in Storyteller and never parsed in Flipbook. `loadStoryModule` runs the controls through `migrateControlsSchema`, and the per-source migrations live under `src/controls/migrations/` in Storyteller. Flipbook only ever sees the Storyteller schema. To support another control format, add a migration there, using the README in that folder.
 
+`workspace/flipbook-api` is the standalone `flipbook-labs/flipbook` companion package for story authors. It stays free of runtime dependencies so installing it does not pull Storyteller's dependencies into a user's project, and instead produces plain tables matching Storyteller's schema. Because it does not import Storyteller at runtime, any Storyteller upgrade that adds or changes `ControlType`, control descriptors, `Story`, `Storybook`, `StoryGroup`, or `StoryProps` must be mirrored in `workspace/flipbook-api` and verified by `workspace/flipbook-api/src/controls.spec.luau`.
+
 ## Why stores use Charm
 
 State is held in Charm signals and computed values, then read in React through the signal hooks. Charm fits because derived state, such as merged control values or a tree node's descendants, stays correct as its inputs change, and a component subscribes only to the signal it reads. In the controls panel, changing one control does not re-render its siblings. Storyteller's own stores use Charm too, so Flipbook and Storyteller share one reactive model.

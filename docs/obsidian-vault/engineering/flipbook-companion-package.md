@@ -387,7 +387,10 @@ controls = {
 	-- Starts at 0 and allows the user to step up/down by 1
 	number = Flipbook.number(),
 
-	alpha = Flipbook.number(0, NumberRange.new(0, 1), 0.01)
+	alpha = Flipbook.number(0, {
+		range = NumberRange.new(0, 1),
+		step = 0.01,
+	})
 }
 ```
 

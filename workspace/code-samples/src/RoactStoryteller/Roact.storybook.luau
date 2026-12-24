@@ -1,14 +1,12 @@
+local Flipbook = require("@pkg/Flipbook")
 local Roact = require("@pkg/Roact")
-local Storyteller = require("@pkg/Storyteller")
 
-local storybook: Storyteller.Storybook = {
-	name = "Roact (Storyteller)",
+return Flipbook.storybook({
+	name = "Roact (Typed)",
 	storyRoots = {
 		script.Parent,
 	},
 	packages = {
 		Roact = Roact,
 	},
-}
-
-return storybook
+})

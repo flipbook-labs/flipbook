@@ -20,13 +20,13 @@ A UI Labs controls schema is a table where each entry is an object with a `Contr
 | `Choose`        | Select           | the choices become the `items`; the default comes from `DefIndex`           |
 | `EnumList`      | Select           | the `items` are the list's keys (sorted); the default comes from `DefIndex` |
 | `RGBA`          | Color            | only the color carries over, so **transparency is dropped**                 |
-| `Object`        | (none)           | **not migrated**; recreate it natively with `createObjectControl`           |
+| `Object`        | (none)           | **not migrated**; recreate it natively with `Flipbook.object`               |
 
 Because this happens automatically, a Story brought over from UI Labs will often render with working controls as soon as Flipbook discovers it.
 
 ## Writing Controls Natively
 
-To move off the UI Labs schema entirely, rewrite your controls with Flipbook's own constructors. For example, a UI Labs `Choose` becomes a `createSelectControl`:
+To move off the UI Labs schema entirely, rewrite your controls with Flipbook's own constructors. For example, a UI Labs `Choose` becomes `Flipbook.select`:
 
 ```lua
 -- UI Labs
@@ -35,10 +35,10 @@ controls = {
 }
 
 -- Flipbook
-local Storyteller = require(path.to.Storyteller)
+local Flipbook = require("@pkg/Flipbook")
 
 controls = {
-	variant = Storyteller.createSelectControl({ "Primary", "Secondary" }),
+	variant = Flipbook.select({ "Primary", "Secondary" }),
 }
 ```
 

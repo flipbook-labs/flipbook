@@ -1,7 +1,10 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@pkg/Flipbook")
 
 local controls = {
-	opacity = Storyteller.createSliderControl(1, NumberRange.new(0, 1), 0.01),
+	opacity = Flipbook.slider(1, {
+		range = NumberRange.new(0, 1),
+		step = 0.01,
+	}),
 }
 
 local story = {

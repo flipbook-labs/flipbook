@@ -6,8 +6,15 @@ return {
 		mirror = {
 			{ file = "wally.toml" },
 			{ file = "pkg.luau", pattern = 'version%s*=%s*"([^"]+)"' },
+			{ file = "workspace/flipbook-api/wally.toml" },
+			{ file = "workspace/flipbook-api/README.md", pattern = "flipbook%-labs/flipbook@([%d%.]+)" },
+			{ file = "workspace/flipbook-api/README.md", pattern = 'rev = "v([%d%.]+)"' },
+			{ file = "workspace/flipbook-api/README.md", pattern = "@lpm/flipbook@v([%d%.]+)/src" },
+			{ file = "docs/obsidian-vault/usage/typechecking.md", pattern = "flipbook%-labs/flipbook@([%d%.]+)" },
+			{ file = "docs/obsidian-vault/usage/typechecking.md", pattern = 'rev = "v([%d%.]+)"' },
+			{ file = "docs/obsidian-vault/usage/typechecking.md", pattern = "@lpm/flipbook@v([%d%.]+)/src" },
 			{ file = "workspace/flipbook-core/rotriever.toml", pattern = 'version%s*=%s*"([^"]+)"' },
-			{ file = "wally.lock", pattern = 'name = "flipbook%-labs/flipbook"%s*version = "([^"]+)"' },
+			{ file = "wally.lock", pattern = 'name = "flipbook%-labs/flipbook%-plugin"%s*version = "([^"]+)"' },
 		},
 	},
 	kind = {

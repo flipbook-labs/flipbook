@@ -59,6 +59,12 @@ test.suite("parseBuildArgs", function(suite)
 		assert.eq(parse("storybook").subcommand, "storybook")
 	end)
 
+	suite:case("selects the package subcommand", function(assert)
+		local buildArgs = parse("package", "--channel", "dev")
+		assert.eq(buildArgs.subcommand, "package")
+		assert.eq(buildArgs.channel, "dev")
+	end)
+
 	suite:case("rejects a word that isn't a subcommand", function(assert)
 		local err = parseError("bogus")
 		assert.neq(err, nil)

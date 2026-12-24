@@ -51,6 +51,7 @@ flipbook/
 ├── src/                    # Thin plugin entry point (Studio bootstrap only)
 ├── workspace/              # Real application code, organized as workspace members:
 │   ├── flipbook-core/      # Main application: React UI, story browser, navigation, settings views
+│   ├── flipbook-api/       # Zero-dependency `flipbook-labs/flipbook` companion package for story authors
 │   ├── flipbook-agents/    # AgentGateway actions, controller lifecycle, and protocol types
 │   ├── flipbook-http/      # HTTP transport, feedback, and telemetry transport wiring
 │   ├── flipbook-runtime/   # Host bootstraps, Pluginlike, build metadata, launch data, runtime cloning

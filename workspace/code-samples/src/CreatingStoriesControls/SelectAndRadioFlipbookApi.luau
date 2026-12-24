@@ -1,10 +1,10 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@pkg/Flipbook")
 
 local controls = {
-	size = Storyteller.createSelectControl({ "Small", "Medium", "Large" }, {
+	size = Flipbook.select({ "Small", "Medium", "Large" }, {
 		default = "Medium",
 	}),
-	alignment = Storyteller.createRadioControl({ "Left", "Center", "Right" }),
+	alignment = Flipbook.radio({ "Left", "Center", "Right" }),
 }
 
 local story = {

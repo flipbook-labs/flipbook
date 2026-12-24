@@ -1,7 +1,7 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@pkg/Flipbook")
 
-local booleanControl = Storyteller.createBooleanControl(false)
-local selectControl = Storyteller.createSelectControl({ "Small", "Medium", "Large" }, {
+local booleanControl = Flipbook.boolean(false)
+local selectControl = Flipbook.select({ "Small", "Medium", "Large" }, {
 	default = "Medium",
 })
 

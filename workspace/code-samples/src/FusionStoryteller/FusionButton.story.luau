@@ -1,8 +1,8 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@pkg/Flipbook")
 
 local FusionButton = require("./FusionButton")
 
-local story: Storyteller.Story<unknown> = {
+return Flipbook.story({
 	story = function()
 		return FusionButton({
 			text = "Click Me",
@@ -11,6 +11,4 @@ local story: Storyteller.Story<unknown> = {
 			end,
 		})
 	end,
-}
-
-return story
+})

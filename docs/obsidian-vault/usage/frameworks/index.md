@@ -11,14 +11,11 @@ stories no matter how you build your UI.
 - [Fusion](./fusion.md)
 - [Roact](./roact.md)
 
-## Default and Storyteller Variants
+## Default and Typed Variants
 
 Each framework page shows its Storybook and Story in two forms:
 
 - **Default**: a plain table. The quickest way to write a Story.
-- **Storyteller**: the same module annotated with types from [Storyteller](../../concepts/storyteller.md), the library that powers Flipbook. Annotating gives you static typechecking on your Storybooks and Stories (see [Typechecking](../typechecking.md)), and it's where the `create*Control` constructors for richer [controls](../controls.md) come from.
+- **Typed**: the same module wrapped with `Flipbook.storybook` and `Flipbook.story` from the [Flipbook companion package](../typechecking.md#installing-the-flipbook-package). Wrapping gives you static typechecking on your Storybooks and Stories (see [Typechecking](../typechecking.md)), and the same package exports the control constructors for richer [controls](../controls.md).
 
-Reach for the Storyteller form when you want type safety or the control constructors; otherwise the Default form is all you need.
-
-> [!note]
-> Storyteller is the engine behind Flipbook, and Stories import it directly for now. A dedicated `Flipbook` package that exposes just what a Story needs is [planned](../../engineering/proposals/create-flipbook-package.md), and will become the recommended import.
+Reach for the Typed form when you want type safety or the control constructors; otherwise the Default form is all you need.

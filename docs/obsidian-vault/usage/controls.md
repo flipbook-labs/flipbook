@@ -67,20 +67,23 @@ controls = {
 
 ## Richer Controls
 
-When a control needs more than a starting value, such as a fixed set of options, a numeric range, or a color, use the constructor functions exported by [Storyteller](../concepts/storyteller.md). Each returns a control definition that goes in the same `controls` table, so simple and constructor-based controls can be mixed freely:
+When a control needs more than a starting value, such as a fixed set of options, a numeric range, or a color, use the constructor functions exported by the [Flipbook companion package](./typechecking.md#installing-the-flipbook-package). Each returns a plain control table that goes in the same `controls` table, so inferred and constructor-based controls can be mixed freely:
 
 ```lua
-local Storyteller = require(path.to.Storyteller)
+local Flipbook = require("@pkg/Flipbook")
 
 controls = {
 	label = "Click Me",
-	size = Storyteller.createSliderControl(16, NumberRange.new(8, 32), 1),
-	weight = Storyteller.createSelectControl({ "Light", "Regular", "Bold" }),
+	size = Flipbook.slider(16, {
+		range = NumberRange.new(8, 32),
+		step = 1,
+	}),
+	weight = Flipbook.select({ "Light", "Regular", "Bold" }),
 }
 ```
 
 > [!tip]
-> The constructors come from Storyteller, which also provides the types for [typechecking](./typechecking.md) your Stories. See [Frameworks](./frameworks/index.md) for more on the relationship between Storyteller and Flipbook.
+> The `Flipbook` package has no runtime dependencies and also exports the helpers and types for [typechecking](./typechecking.md) your Stories.
 
 ## Control Types
 
@@ -94,21 +97,21 @@ controls = {
   "alt": "The controls panel showing one control of every type"
 } -->
 
-Every control accepts an optional `default`. The number-based controls add `range` and `step`; the list-based controls take an `items` array and an options table (`default`, a `tostring` label formatter, and `sort`).
+Every control accepts an optional `default`. The number and slider controls accept an options table (`{ range?, step? }`), and the list controls take an `items` array with an options table (`default`, a `tostring` label formatter, and `sort`). `Flipbook.color` also accepts hex strings (parsed with `Color3.fromHex`), and `Flipbook.date` accepts ISO-8601 strings (parsed with `DateTime.fromIsoDate`).
 
-| Control     | Declaration                                                                 | Value                    |
-| ----------- | --------------------------------------------------------------------------- | ------------------------ |
-| Boolean     | inferred from a `boolean`, or `createBooleanControl(default?)`              | `boolean`                |
-| String      | inferred from a `string`, or `createStringControl(default?)`                | `string`                 |
-| Number      | inferred from a `number`, or `createNumberControl(default?, range?, step?)` | `number`                 |
-| Slider      | `createSliderControl(default?, range?, step?)`                              | `number`                 |
-| Select      | `createSelectControl(items, options?)`                                      | one value from `items`   |
-| Radio       | `createRadioControl(items, options?)`                                       | one value from `items`   |
-| MultiSelect | `createMultiSelectControl(items, options?)`                                 | many values from `items` |
-| Check       | `createCheckControl(items, options?)`                                       | many values from `items` |
-| Color       | `createColorControl(default?)`                                              | `Color3`                 |
-| Date        | `createDateControl(default?)`                                               | `DateTime`               |
-| Object      | `createObjectControl(default?)`                                             | `Instance`               |
+| Control     | Declaration                                                                  | Value                    |
+| ----------- | ---------------------------------------------------------------------------- | ------------------------ |
+| Boolean     | inferred from a `boolean`, or `Flipbook.boolean(default?)`                   | `boolean`                |
+| String      | inferred from a `string`, or `Flipbook.string(default?)`                     | `string`                 |
+| Number      | inferred from a `number`, or `Flipbook.number(default?, { range?, step? }?)` | `number`                 |
+| Slider      | `Flipbook.slider(default?, { range?, step? }?)`                              | `number`                 |
+| Select      | `Flipbook.select(items, options?)`                                           | one value from `items`   |
+| Radio       | `Flipbook.radio(items, options?)`                                            | one value from `items`   |
+| MultiSelect | `Flipbook.multiSelect(items, options?)`                                      | many values from `items` |
+| Check       | `Flipbook.check(items, options?)`                                            | many values from `items` |
+| Color       | `Flipbook.color(default?)` (`Color3` or hex string)                          | `Color3`                 |
+| Date        | `Flipbook.date(default?)` (`DateTime` or ISO-8601 string)                    | `DateTime`               |
+| Object      | `Flipbook.object(default?)`                                                  | `Instance`               |
 
 A control's value is always a `boolean`, `number`, `string`, `Color3`, `DateTime`, `EnumItem`, or `Instance`, or an array of these for the multi-select controls.
 

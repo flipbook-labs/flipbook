@@ -132,6 +132,29 @@ jobs:
           path: ${{ env.ARTIFACT_NAME }}
           name: ${{ matrix.package }}-${{ matrix.target }}-${{ matrix.channel }}
 
+  build-companion-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: tools
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/use-rokit-tools
+
+      - name: Install dependencies
+        run: lute run install
+
+      - name: Create .env
+        run: cp .env.template .env
+
+      - name: Build companion package
+        run: lute run build package --channel prod
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flipbook-api-dist
+          path: workspace/flipbook-api/dist
+
   # Runs every PostHog report without credentials, printing the requests the
   # release workflow would send, so changes to them are exercised before they
   # reach main.
