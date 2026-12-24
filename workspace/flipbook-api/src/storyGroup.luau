@@ -1,8 +1,8 @@
 local types = require("./types")
 
-type StoryGroup<T> = types.StoryGroup<T>
+type StoryGroup<T, Controls> = types.StoryGroup<T, Controls>
 
-local function storyGroup<T>(definition: StoryGroup<T>): StoryGroup<T>
+local function storyGroup<T, Controls>(definition: StoryGroup<T, Controls>): StoryGroup<T, Controls>
 	return definition
 end
 

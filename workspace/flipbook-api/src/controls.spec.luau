@@ -323,10 +323,53 @@ describe("validation", function()
 			Flipbook.check({ "A", "B" }, { default = { "A", "C" } })
 		end).toThrow()
 	end)
+
+	test("throws when list control items, callbacks, or multi defaults are invalid", function()
+		local dictionaryItems: unknown = { a = "A", b = "B" }
+		local unsupportedItems: unknown = { {} }
+		local invalidCallback: unknown = "not-a-function"
+		local dictionaryDefault: unknown = { a = "A" }
+		local stringDefault: unknown = "A"
+
+		expect(function()
+			Flipbook.select(dictionaryItems :: { string })
+		end).toThrow()
+
+		expect(function()
+			Flipbook.select(unsupportedItems :: { unknown })
+		end).toThrow()
+
+		expect(function()
+			Flipbook.select({ "A", "B" }, {
+				tostring = invalidCallback :: (item: string) -> string,
+			})
+		end).toThrow()
+
+		expect(function()
+			Flipbook.radio({ "A", "B" }, {
+				sort = invalidCallback :: (a: string, b: string) -> boolean,
+			})
+		end).toThrow()
+
+		expect(function()
+			Flipbook.multiSelect({ "A", "B" }, {
+				default = dictionaryDefault :: { string },
+			})
+		end).toThrow()
+
+		expect(function()
+			Flipbook.check({ "A", "B" }, {
+				default = stringDefault :: { string },
+			})
+		end).toThrow()
+	end)
 end)
 
 describe("authoring helpers", function()
 	test("returns the exact table passed to story, storybook, and storyGroup", function()
+		local journeys: Flipbook.StoryJourneys = {
+			smoke = function() end,
+		}
 		local storyDef = Flipbook.story({
 			name = "Button",
 			summary = "A sample story",
@@ -337,6 +380,7 @@ describe("authoring helpers", function()
 				}),
 				isDisabled = false,
 			},
+			journeys = journeys,
 			story = function(props)
 				local button = Instance.new("TextButton")
 				button.Text = props.controls.text
@@ -345,6 +389,7 @@ describe("authoring helpers", function()
 		})
 
 		expect(Flipbook.story(storyDef)).toBe(storyDef)
+		expect(storyDef.journeys).toBe(journeys)
 
 		local rootFolder = Instance.new("Folder")
 		local storybookDef = Flipbook.storybook({
@@ -360,12 +405,88 @@ describe("authoring helpers", function()
 			controls = {
 				isDisabled = Flipbook.boolean(false),
 			},
+			journeys = journeys,
 			stories = {
 				Primary = storyDef,
 			},
 		})
 
 		expect(Flipbook.storyGroup(groupDef)).toBe(groupDef)
+		expect(groupDef.journeys).toBe(journeys)
+	end)
+
+	test("supports typed controls, unparameterized list controls, theme props, and functional stories", function()
+		type ButtonControls = {
+			label: string,
+			count: number,
+		}
+
+		local checkControl = Flipbook.check({ Enum.Font.BuilderSans, Enum.Font.Code }, {
+			default = { Enum.Font.BuilderSans },
+		})
+		local unparameterizedCheck: Flipbook.CheckControl = checkControl
+		expect(unparameterizedCheck.default).toEqual({ Enum.Font.BuilderSans })
+
+		local renderedSummary = ""
+		local mountedStory = Flipbook.story({
+			controls = {
+				label = Flipbook.string("Hello"),
+				count = Flipbook.number(1),
+			},
+			journeys = {
+				smoke = function() end,
+			},
+			story = function(target: Instance, props: Flipbook.StoryProps<ButtonControls>)
+				local theme: Flipbook.StudioTheme = props.colorMode or props.themeName or "Light"
+				renderedSummary =
+					`{target.Name}:{props.container.Name}:{props.controls.label:upper()}:{props.controls.count + 1}:{theme}`
+				return function() end
+			end,
+		})
+
+		local noCleanupStory = Flipbook.story({
+			story = function(target: Instance, _props: Flipbook.StoryProps)
+				target.Name = "Mounted"
+			end,
+		})
+
+		local target = Instance.new("Folder")
+		target.Name = "Target"
+		local container = Instance.new("Frame")
+		container.Name = "Container"
+
+		local mountFn =
+			mountedStory.story :: (target: Instance, props: Flipbook.StoryProps<ButtonControls>) -> (() -> ())?
+		local cleanup = mountFn(target, {
+			container = container,
+			controls = {
+				label = "Hello",
+				count = 1,
+			},
+			colorMode = "Dark",
+		})
+		if cleanup then
+			cleanup()
+		end
+
+		local noCleanupFn = noCleanupStory.story :: (target: Instance, props: Flipbook.StoryProps) -> ()
+		noCleanupFn(target, {
+			container = container,
+			controls = {},
+		})
+
+		expect(renderedSummary).toBe("Target:Container:HELLO:2:Dark")
+		expect(target.Name).toBe("Mounted")
+
+		local storyModule: Flipbook.StoryModule = Flipbook.storyGroup({
+			stories = {
+				noCleanupStory,
+			},
+		})
+		expect((storyModule :: Flipbook.StoryGroup).stories).toEqual({ noCleanupStory })
+
+		target:Destroy()
+		container:Destroy()
 	end)
 end)
 
@@ -410,8 +531,12 @@ describe("Storyteller compatibility", function()
 			tags = Flipbook.check({ "Icon", "Badge" }),
 		}
 
-		-- Storyteller's StoryControlsSchema uses non-generic list controls,
-		-- while Flipbook's schema is structurally identical at runtime.
+		--[[
+			Flipbook narrows each control's `type` field to its literal tag
+			while Storyteller types `type` as the wider `ControlType` union, so
+			Luau's invariant table typing requires a cast even though the tables
+			match at runtime.
+		]]
 		local hydrated = Storyteller.hydrateControls(schema :: Storyteller.StoryControlsSchema, {})
 
 		expect(hydrated).toEqual({

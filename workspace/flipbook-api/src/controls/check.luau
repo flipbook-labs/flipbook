@@ -6,7 +6,7 @@ type CheckControl<T> = types.CheckControl<T>
 type CheckOptions<T> = types.CheckOptions<T>
 
 local function createCheckControl<T>(items: { T }, options: CheckOptions<T>?): CheckControl<T>
-	validateMultiDefault(items, if options then options.default else nil)
+	validateMultiDefault(items, options)
 
 	return {
 		type = ControlType.Check,

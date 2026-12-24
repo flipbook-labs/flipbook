@@ -135,12 +135,11 @@ jobs:
   build-companion-package:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    needs: tools
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: CompeyDev/setup-rokit@d49be92bd9502180218c3f43e7988faa945217b0 # v0.1.2
-        with:
-          version: v1.2.0
+      - uses: ./.github/actions/use-rokit-tools
 
       - name: Install dependencies
         run: lute run install
@@ -151,7 +150,7 @@ jobs:
       - name: Build companion package
         run: lute run build package --channel prod
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: flipbook-api-dist
           path: workspace/flipbook-api/dist

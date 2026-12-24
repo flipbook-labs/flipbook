@@ -4,6 +4,8 @@ export type ControlType = ControlType.ControlType
 
 export type StoryControlValue = boolean | number | string | Color3 | DateTime | EnumItem | Instance
 
+export type StudioTheme = "Light" | "Dark"
+
 export type BooleanControl = {
 	type: "Boolean",
 	default: boolean?,
@@ -50,13 +52,24 @@ export type ObjectControl = {
 	default: Instance?,
 }
 
+--[[
+	List controls carry invariant `items: { T }` tables and contravariant
+	`tostring`/`sort` callbacks, so Luau rejects `SelectControl<string>` where
+	`SelectControl<StoryControlValue>` is expected. Defaulting `T` to `any`
+	lets unparameterized `SelectControl`, `RadioControl`, `MultiSelectControl`,
+	`CheckControl`, and `StoryControl` accept typed list controls without casts
+	while `Flipbook.select({ "A", "B" })` still infers `SelectControl<string>`.
+]]
+-- lute-lint-ignore(no_any)
+export type DefaultListControlItem = any
+
 export type SelectOptions<T = StoryControlValue> = {
 	default: T?,
 	tostring: ((item: T) -> string)?,
 	sort: ((itemA: T, itemB: T) -> boolean)?,
 }
 
-export type SelectControl<T = StoryControlValue> = {
+export type SelectControl<T = DefaultListControlItem> = {
 	type: "Select",
 	items: { T },
 	default: T?,
@@ -66,7 +79,7 @@ export type SelectControl<T = StoryControlValue> = {
 
 export type RadioOptions<T = StoryControlValue> = SelectOptions<T>
 
-export type RadioControl<T = StoryControlValue> = {
+export type RadioControl<T = DefaultListControlItem> = {
 	type: "Radio",
 	items: { T },
 	default: T?,
@@ -80,7 +93,7 @@ export type MultiSelectOptions<T = StoryControlValue> = {
 	sort: ((itemA: T, itemB: T) -> boolean)?,
 }
 
-export type MultiSelectControl<T = StoryControlValue> = {
+export type MultiSelectControl<T = DefaultListControlItem> = {
 	type: "MultiSelect",
 	items: { T },
 	default: { T }?,
@@ -90,7 +103,7 @@ export type MultiSelectControl<T = StoryControlValue> = {
 
 export type CheckOptions<T = StoryControlValue> = MultiSelectOptions<T>
 
-export type CheckControl<T = StoryControlValue> = {
+export type CheckControl<T = DefaultListControlItem> = {
 	type: "Check",
 	items: { T },
 	default: { T }?,
@@ -98,13 +111,6 @@ export type CheckControl<T = StoryControlValue> = {
 	sort: ((itemA: T, itemB: T) -> boolean)?,
 }
 
---[[
-	List controls carry invariant `items: { T }` tables and contravariant
-	`tostring`/`sort` callbacks, so Luau's solver rejects `SelectControl<string>`
-	where `SelectControl<unknown>` is expected. Parameterizing with `any` here
-	lets authors mix typed list controls in one `controls` table without casts.
-]]
--- lute-lint-ignore(no_any)
 export type StoryControl =
 	BooleanControl
 	| StringControl
@@ -113,10 +119,10 @@ export type StoryControl =
 	| ColorControl
 	| DateControl
 	| ObjectControl
-	| SelectControl<any>
-	| RadioControl<any>
-	| MultiSelectControl<any>
-	| CheckControl<any>
+	| SelectControl
+	| RadioControl
+	| MultiSelectControl
+	| CheckControl
 
 export type StoryControlsSchema = {
 	[string]: StoryControl | StoryControlValue,
@@ -127,66 +133,93 @@ export type StoryControls = {
 }
 
 -- Luau's old solver rejects a table like `{ React = React }` where
--- `{ [string]: unknown }` is expected, so `packages` stays `{ [string]: any }`
--- to match Storyteller's `StoryPackages`.
+-- `{ [string]: unknown }` is expected, so `packages` uses `any` to match
+-- Storyteller's `StoryPackages`.
 -- lute-lint-ignore(no_any)
 export type StoryPackages = {
 	[string]: any,
 }
 
--- Hosts forward arbitrary extra props to stories, and stories read them
--- directly without per-field casts.
+-- Hosts forward extra props to stories, and stories read them directly without
+-- per-field casts.
 -- lute-lint-ignore(no_any)
 export type ExtraStoryProps = {
 	[string]: any,
 }
 
--- Stories read control values and framework props directly (such as
--- `props.controls.text`), so keeping the index type `any` avoids casts at
--- every read site.
+--[[
+	Used as both the `controls` field type on `Story`/`StoryGroup` and the
+	default `Controls` parameter on `StoryProps`. Luau's old solver infers an
+	inline `controls = { ... }` table as closed, so its fields do not unify with
+	`StoryControlsSchema`'s indexer, and stories read hydrated control values
+	(such as `props.controls.text`) without casts. Standalone control tables can
+	still annotate with `StoryControlsSchema`.
+]]
 -- lute-lint-ignore(no_any)
-export type StoryProps = {
+export type DefaultStoryControls = {
+	[string]: any,
+}
+
+export type StoryJourneys = {
+	[string]: unknown,
+}
+
+--[[
+	Used for the `journeys` field on `Story` and `StoryGroup` because Luau's old
+	solver infers an inline `journeys = { ... }` table as closed, which does not
+	unify with `StoryJourneys`. Standalone journey tables can still annotate
+	with `StoryJourneys`.
+]]
+-- lute-lint-ignore(no_any)
+export type DefaultStoryJourneys = {
+	[string]: any,
+}
+
+-- Stories read host-supplied extra props alongside `container`, `controls`,
+-- `colorMode`, and `themeName` directly without per-field casts.
+-- lute-lint-ignore(no_any)
+export type StoryProps<Controls = DefaultStoryControls> = {
 	container: Instance,
-	controls: { [string]: any },
+	controls: Controls,
+	colorMode: StudioTheme?,
+	themeName: StudioTheme?,
 	[string]: any,
 }
 
 type MapStoryFn = (story: unknown) -> (props: StoryProps) -> unknown
 type MapDefinitionFn = (story: unknown) -> unknown
 
---[[
-	Luau's old solver infers an inline `controls = { ... }` literal as a closed
-	table whose field types don't unify invariantly with `StoryControlsSchema`.
-	Keeping `controls` as `{ [string]: any }?` on `Story` and `StoryGroup` lets
-	`Flipbook.story({ controls = { ... } })` typecheck without per-entry casts,
-	while standalone tables can still annotate with `StoryControlsSchema`.
-]]
--- lute-lint-ignore(no_any)
-export type Story<T = unknown> = {
-	story: T | ((props: StoryProps) -> T) | ((target: GuiObject, props: StoryProps) -> () -> ()),
+export type Story<T = unknown, Controls = DefaultStoryControls> = {
+	story: T
+		| ((props: StoryProps<Controls>) -> T)
+		| ((target: Instance, props: StoryProps<Controls>) -> (() -> ())?)
+		| ((target: Instance, props: StoryProps<Controls>) -> ()),
 
 	id: string?,
-	controls: { [string]: any }?,
+	controls: DefaultStoryControls?,
 	name: string?,
 	packages: StoryPackages?,
 	summary: string?,
 	props: ExtraStoryProps?,
+	journeys: DefaultStoryJourneys?,
 }
 
-export type StoryEntry<T = unknown> = Story<T> | ((props: StoryProps) -> T)
+export type StoryEntry<T = unknown, Controls = DefaultStoryControls> =
+	Story<T, Controls>
+	| ((props: StoryProps<Controls>) -> T)
 
--- lute-lint-ignore(no_any)
-export type StoryGroup<T = unknown> = {
-	stories: { StoryEntry<T> } | { [string]: StoryEntry<T> },
+export type StoryGroup<T = unknown, Controls = DefaultStoryControls> = {
+	stories: { StoryEntry<T, Controls> } | { [string]: StoryEntry<T, Controls> },
 
 	name: string?,
 	summary: string?,
-	controls: { [string]: any }?,
+	controls: DefaultStoryControls?,
 	packages: StoryPackages?,
 	props: ExtraStoryProps?,
+	journeys: DefaultStoryJourneys?,
 }
 
-export type StoryModule<T = unknown> = Story<T> | StoryGroup<T>
+export type StoryModule<T = unknown, Controls = DefaultStoryControls> = Story<T, Controls> | StoryGroup<T, Controls>
 
 export type Storybook = {
 	storyRoots: { Instance },

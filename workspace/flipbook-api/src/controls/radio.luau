@@ -6,7 +6,7 @@ type RadioControl<T> = types.RadioControl<T>
 type RadioOptions<T> = types.RadioOptions<T>
 
 local function createRadioControl<T>(items: { T }, options: RadioOptions<T>?): RadioControl<T>
-	validateSingleDefault(items, if options then options.default else nil)
+	validateSingleDefault(items, options)
 
 	return {
 		type = ControlType.Radio,

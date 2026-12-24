@@ -6,7 +6,7 @@ type SelectControl<T> = types.SelectControl<T>
 type SelectOptions<T> = types.SelectOptions<T>
 
 local function createSelectControl<T>(items: { T }, options: SelectOptions<T>?): SelectControl<T>
-	validateSingleDefault(items, if options then options.default else nil)
+	validateSingleDefault(items, options)
 
 	return {
 		type = ControlType.Select,

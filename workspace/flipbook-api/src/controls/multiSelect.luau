@@ -6,7 +6,7 @@ type MultiSelectControl<T> = types.MultiSelectControl<T>
 type MultiSelectOptions<T> = types.MultiSelectOptions<T>
 
 local function createMultiSelectControl<T>(items: { T }, options: MultiSelectOptions<T>?): MultiSelectControl<T>
-	validateMultiDefault(items, if options then options.default else nil)
+	validateMultiDefault(items, options)
 
 	return {
 		type = ControlType.MultiSelect,
