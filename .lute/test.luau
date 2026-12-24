@@ -6,6 +6,7 @@ local path = require("@std/path")
 local process = require("@std/process")
 local system = require("@std/system")
 
+local ensureRobloxFonts = require("@scripts/lib/ensureRobloxFonts")
 local project = require("@repo/project")
 local rojoBuild = require("@scripts/lib/rojoBuild")
 local runStudioSpecs = require("@scripts/lib/runStudioSpecs")
@@ -38,6 +39,9 @@ args:add("run-only", "flag", {
 args:add("emulated", "flag", {
 	help = "Run the Jest suite locally in the emulated runtime",
 })
+args:add("journeys", "flag", {
+	help = "Run the .journey modules locally in the emulated runtime",
+})
 args:add("studio", "flag", {
 	help = "Run the .journey modules in a local Roblox Studio instead of the Open Cloud suite",
 })
@@ -51,7 +55,8 @@ if args:has("studio") then
 	process.exit(if passed then 0 else 1)
 end
 
-local isEmulated = args:has("emulated")
+local isJourneys = args:has("journeys")
+local isEmulated = args:has("emulated") or isJourneys
 local buildOnly = args:has("build-only")
 local runOnly = args:has("run-only")
 if buildOnly and runOnly then
@@ -118,6 +123,11 @@ end
 
 if not buildOnly then
 	if isEmulated then
+		local fetchedContentDir = ensureRobloxFonts()
+		if fetchedContentDir then
+			process.env.R_INTERFACE_ROBLOX_CONTENT = fetchedContentDir
+		end
+
 		--[[
 			Runs the test place offline in the emulated runtime
 			(`r-interface record`) with GUI layout and
@@ -133,11 +143,16 @@ if not buildOnly then
 			fs.removeDirectory(recordOutDir, { recursive = true })
 		end
 
+		local harness = if isJourneys
+			then ".lute/tasks/run-emulated-journeys.luau"
+			else ".lute/tasks/run-emulated-tests.luau"
+		local secondsBudget = if isJourneys then "60" else "15"
+
 		local result = process.run({
 			"r-interface",
 			"record",
 			"--harness",
-			".lute/tasks/run-emulated-tests.luau",
+			harness,
 			"--out",
 			tostring(recordOutDir),
 			"--snapshot",
@@ -152,7 +167,7 @@ if not buildOnly then
 			"1280x800",
 			"--load-module",
 			"--seconds",
-			"15",
+			secondsBudget,
 			"--verbose",
 		})
 

@@ -1,20 +1,17 @@
-local CoreGui = game:GetService("CoreGui")
-
 local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
-local ReactRoblox = require("@pkg/ReactRoblox")
 
-local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
+local ContextProviders = require("@root/Common/ContextProviders")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
-local createFoundationStub = require("@root/Testing/createFoundationStub")
+local createUITestHost = require("@root/Testing/createUITestHost")
 
 type AppMode = FlipbookRuntime.AppMode
+type UITestHost = createUITestHost.UITestHost
 
 local AppMode = FlipbookRuntime.AppMode
 
-local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
@@ -23,24 +20,21 @@ local test = JestGlobals.test
 
 local openedScripts: { Instance } = {}
 
--- Required in beforeEach, after Foundation and PluginStore are mocked.
+-- Required in beforeEach, after PluginStore is mocked.
 local Screen: typeof(require("./Screen"))
 
-local foundation = createFoundationStub()
-local container: Folder
-local root: ReactRoblox.RootType
+local host: UITestHost
+local fakePlugin: typeof(MockPlugin.new())
+local moduleFolder: Folder
 
 beforeEach(function()
 	openedScripts = {}
 
-	local fakePlugin = MockPlugin.new()
+	fakePlugin = MockPlugin.new()
 	fakePlugin.OpenScript = function(_self, scriptToOpen: LuaSourceContainer)
 		table.insert(openedScripts, scriptToOpen)
 	end
 
-	jest.mock(script.Parent.Parent.Parent.Parent.RobloxPackages.Foundation, function()
-		return foundation.components
-	end)
 	jest.mock(script.Parent.Parent.Plugin.PluginStore, function()
 		return {
 			get = function()
@@ -55,46 +49,24 @@ beforeEach(function()
 
 	Screen = require("./Screen")
 
-	container = Instance.new("Folder")
-	container.Parent = CoreGui
-	root = ReactRoblox.createRoot(container)
+	host = createUITestHost()
+	moduleFolder = Instance.new("Folder")
+	moduleFolder.Parent = host.container
 end)
 
 afterEach(function()
-	act(function()
-		root:unmount()
-	end)
-	container:Destroy()
+	host.destroy()
 end)
-
-local function findButton(text: string): typeof(foundation.getMountedProps("Button")[1])?
-	for _, buttonProps in foundation.getMountedProps("Button") do
-		if buttonProps.text == text then
-			return buttonProps
-		end
-	end
-	return nil
-end
-
-local function hasMountedText(text: string): boolean
-	for _, textProps in foundation.getMountedProps("Text") do
-		if textProps.Text == text then
-			return true
-		end
-	end
-	return false
-end
 
 local function renderUnavailableStorybook(mode: AppMode): ModuleScript
 	local storybookModule = Instance.new("ModuleScript")
 	storybookModule.Name = "Broken.storybook"
 	storybookModule.Source = 'return { name = "Broken" }'
-	storybookModule.Parent = container
+	storybookModule.Parent = moduleFolder
 
-	local plugin = MockPlugin.new()
 	local store = createFlipbookStore({
 		mode = mode,
-		plugin = plugin,
+		plugin = fakePlugin,
 	})
 	store.story.showUnavailableStorybook({
 		problem = 'missing required field "storyRoots"',
@@ -105,13 +77,14 @@ local function renderUnavailableStorybook(mode: AppMode): ModuleScript
 		},
 	})
 
-	act(function()
-		root:render(React.createElement(FlipbookStoreContext.Provider, {
-			store = store,
-		}, {
-			Screen = React.createElement(Screen),
-		}))
-	end)
+	host.render(React.createElement(ContextProviders, {
+		plugin = fakePlugin,
+		overlayGui = host.screenGui,
+		mode = mode,
+		store = store,
+	}, {
+		Screen = React.createElement(Screen),
+	}))
 
 	return storybookModule
 end
@@ -119,13 +92,11 @@ end
 test("shows a working script button for unavailable storybooks in plugin mode", function()
 	local storybookModule = renderUnavailableStorybook(AppMode.PluginWidget)
 
-	expect(hasMountedText("Failed to load Broken")).toBe(true)
-	local openButton = findButton("Open in Script Editor")
+	expect(host.hasText("Failed to load Broken")).toBe(true)
+	local openButton = host.findButton("Open in Script Editor")
 	assert(openButton, 'no "Open in Script Editor" button')
 
-	act(function()
-		openButton.onActivated()
-	end)
+	host.click(openButton)
 
 	expect(openedScripts).toEqual({ storybookModule })
 end)
@@ -133,6 +104,6 @@ end)
 test("hides the script button for unavailable storybooks in embedded mode", function()
 	renderUnavailableStorybook(AppMode.EmbeddedClient)
 
-	expect(hasMountedText("Failed to load Broken")).toBe(true)
-	expect(findButton("Open in Script Editor")).toBeNil()
+	expect(host.hasText("Failed to load Broken")).toBe(true)
+	expect(host.findButton("Open in Script Editor")).toBeNil()
 end)

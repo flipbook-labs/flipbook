@@ -3,16 +3,15 @@ local Jest = require("@pkg/Jest")
 
 local createTestGateway = require("@root/createTestGateway")
 
-local function runTests()
+local function runWithConfig(testConfig: ModuleScript, useMockScheduler: boolean)
 	local workspaceRoot = script.Parent
 
 	_G.__DEV__ = true
-	_G.__ROACT_17_MOCK_SCHEDULER__ = true
+	_G.__ROACT_17_MOCK_SCHEDULER__ = useMockScheduler
 
 	Charm.flags.strict = true
 	Charm.flags.frozen = true
 
-	local testConfig = script["jest.config"]
 	local status, result = Jest.runCLI(workspaceRoot, {
 		verbose = false,
 		ci = false,
@@ -28,7 +27,18 @@ local function runTests()
 	end
 end
 
+local function runTests()
+	runWithConfig(script["jest.config"], true)
+end
+
+local function runJourneys()
+	-- Journeys drive real UI with virtual input, so React runs on its real
+	-- Heartbeat scheduler rather than the mock scheduler (matching runStudioTests).
+	runWithConfig(script["jest.studio.config"], false)
+end
+
 return {
 	runTests = runTests,
+	runJourneys = runJourneys,
 	createTestGateway = createTestGateway,
 }

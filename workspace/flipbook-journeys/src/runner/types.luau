@@ -90,7 +90,7 @@ export type JourneyRunController = {
 }
 
 export type JourneyContextOptions = {
-	widget: DockWidgetPluginGui,
+	widget: LayerCollector,
 	getRoots: () -> { Instance },
 	actions: { [string]: JourneyAction }?,
 	controller: JourneyRunController?,
@@ -105,7 +105,7 @@ export type JourneyContextOptions = {
 }
 
 export type JourneyRunOptions = {
-	widget: DockWidgetPluginGui,
+	widget: LayerCollector,
 	getRoots: () -> { Instance },
 	controller: JourneyRunController?,
 	fastForward: boolean?,
@@ -159,7 +159,7 @@ export type JourneyPlayer = {
 }
 
 export type RunStoryJourneyOptions = {
-	widget: DockWidgetPluginGui,
+	widget: LayerCollector,
 	controller: JourneyRunController?,
 	fastForward: boolean?,
 	settleAfterInput: boolean?,

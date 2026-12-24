@@ -8,7 +8,7 @@ export type PressKeyOptions = {
 	isCancelled: (() -> boolean)?,
 }
 
-local function pressKeyAsync(widget: DockWidgetPluginGui, keyCode: Enum.KeyCode, options: PressKeyOptions?)
+local function pressKeyAsync(widget: LayerCollector, keyCode: Enum.KeyCode, options: PressKeyOptions?)
 	local isCancelled = if options then options.isCancelled else nil
 	if isCancelled and isCancelled() then
 		return
