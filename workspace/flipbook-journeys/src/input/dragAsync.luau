@@ -43,7 +43,7 @@ local function waitForStableBounds(target: GuiObject, isCancelled: (() -> boolea
 	end
 end
 
-local function clampToWidget(widget: DockWidgetPluginGui, position: Vector2): Vector2
+local function clampToWidget(widget: LayerCollector, position: Vector2): Vector2
 	local maxX = math.max(WIDGET_EDGE_PADDING, widget.AbsoluteSize.X - WIDGET_EDGE_PADDING)
 	local maxY = math.max(WIDGET_EDGE_PADDING, widget.AbsoluteSize.Y - WIDGET_EDGE_PADDING)
 	return Vector2.new(
@@ -57,7 +57,7 @@ end
 	Heartbeat frames using virtual mouse input so UIDragDetector and pointer
 	listeners observe a continuous drag and clean release.
 ]]
-local function dragAsync(widget: DockWidgetPluginGui, target: GuiObject, delta: Vector2, options: DragOptions?)
+local function dragAsync(widget: LayerCollector, target: GuiObject, delta: Vector2, options: DragOptions?)
 	local isCancelled = if options then options.isCancelled else nil
 	if isCancelled and isCancelled() then
 		return

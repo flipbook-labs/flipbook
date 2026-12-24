@@ -13,6 +13,8 @@ local View = Foundation.View
 local e = React.createElement
 local useMemo = React.useMemo
 
+local CONTROLS_OVERSCROLL_HEIGHT = 96
+
 -- This should probably get moved to Storyteller
 local function resolveControlFromValue(controlValue: Storyteller.StoryControlValue): Storyteller.StoryControl
 	if typeof(controlValue) == "string" then
@@ -150,6 +152,16 @@ local function StoryControls(props: StoryControlsProps)
 			}),
 
 			Controls = e(React.Fragment, nil, controlElements),
+
+			Overscroll = e("Frame", {
+				LayoutOrder = #sortedControlNames + 1,
+				Size = UDim2.new(1, 0, 0, CONTROLS_OVERSCROLL_HEIGHT),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				Active = false,
+				Interactable = false,
+				Selectable = false,
+			}),
 		}),
 	})
 end

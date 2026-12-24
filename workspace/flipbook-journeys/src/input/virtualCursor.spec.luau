@@ -21,7 +21,7 @@ afterEach(function()
 	host:Destroy()
 end)
 
-test("creates a non-blocking overlay and springs toward new target positions", function()
+test("creates a non-blocking arrow overlay with halo and springs toward new target positions", function()
 	virtualCursor.moveTo(host, Vector2.new(100, 120))
 
 	local overlay = host:FindFirstChild(virtualCursor.OVERLAY_NAME) :: Frame
@@ -32,6 +32,8 @@ test("creates a non-blocking overlay and springs toward new target positions", f
 
 	local pointer = overlay:FindFirstChild("Pointer") :: Frame
 	expect(pointer.Position).toEqual(UDim2.fromOffset(100, 120))
+	expect(pointer:FindFirstChild("Halo")).never.toBeNil()
+	expect(pointer:FindFirstChild("Arrow")).never.toBeNil()
 
 	-- Moving to a new target should spring smoothly rather than teleporting.
 	virtualCursor.moveTo(host, Vector2.new(300, 120))
@@ -45,25 +47,49 @@ test("creates a non-blocking overlay and springs toward new target positions", f
 	expect(math.abs(pointer.Position.X.Offset - 300)).toBeLessThanOrEqual(2)
 end)
 
-test("spawns click ripples on press and drag trail dots while moving pressed", function()
-	virtualCursor.press(host, Vector2.new(100, 100))
+test("spawns glide trails when moving unpressed and drag trails while pressed", function()
+	virtualCursor.moveTo(host, Vector2.new(100, 100))
+	virtualCursor.moveTo(host, Vector2.new(260, 100))
 
 	local overlay = host:FindFirstChild(virtualCursor.OVERLAY_NAME) :: Frame
+	for _ = 1, 10 do
+		virtualCursor.stepForTest(host, 0.03)
+	end
+	expect(overlay:FindFirstChild("GlideTrail")).never.toBeNil()
+
+	virtualCursor.press(host, Vector2.new(260, 100))
 	expect(overlay:FindFirstChild("ClickRipple")).never.toBeNil()
 
-	virtualCursor.moveTo(host, Vector2.new(220, 100))
+	virtualCursor.moveTo(host, Vector2.new(380, 100))
 	for _ = 1, 10 do
 		virtualCursor.stepForTest(host, 0.03)
 	end
 	expect(overlay:FindFirstChild("DragTrail")).never.toBeNil()
 
-	virtualCursor.release(host, Vector2.new(220, 100))
-	-- Advance past effect durations so ripples and trail dots clean up.
-	for _ = 1, 20 do
+	virtualCursor.release(host, Vector2.new(380, 100))
+	for _ = 1, 25 do
 		virtualCursor.stepForTest(host, 0.03)
 	end
 	expect(overlay:FindFirstChild("ClickRipple")).toBeNil()
+	expect(overlay:FindFirstChild("GlideTrail")).toBeNil()
 	expect(overlay:FindFirstChild("DragTrail")).toBeNil()
+end)
+
+test("scales glide duration by travel distance and playback speed", function()
+	expect(virtualCursor.getGlideDuration(0)).toBe(0)
+	expect(virtualCursor.getGlideDuration(0.5)).toBe(0)
+
+	local shortDuration = virtualCursor.getGlideDuration(40)
+	local mediumDuration = virtualCursor.getGlideDuration(250)
+	local longDuration = virtualCursor.getGlideDuration(700)
+
+	expect(shortDuration).toBeGreaterThan(0)
+	expect(mediumDuration).toBeGreaterThan(shortDuration)
+	expect(longDuration).toBeGreaterThan(mediumDuration)
+	expect(virtualCursor.getGlideDuration(2000)).toBe(longDuration)
+
+	expect(virtualCursor.getGlideDuration(300, 2)).toBeLessThan(virtualCursor.getGlideDuration(300, 1))
+	expect(virtualCursor.getGlideDuration(300, 0.5)).toBeGreaterThan(virtualCursor.getGlideDuration(300, 1))
 end)
 
 test("reset removes the cursor overlay cleanly", function()
@@ -122,11 +148,14 @@ test("excludes cursor overlay and effects from queryShown and runStoryJourney se
 	}
 
 	runStoryJourney(story, "inspect", {
-		widget = (host :: unknown) :: DockWidgetPluginGui,
+		widget = (host :: unknown) :: LayerCollector,
 	})
 
 	expect(observedNames).never.toContain(virtualCursor.OVERLAY_NAME)
 	expect(observedNames).never.toContain("Pointer")
+	expect(observedNames).never.toContain("Halo")
+	expect(observedNames).never.toContain("Arrow")
 	expect(observedNames).never.toContain("ClickRipple")
+	expect(observedNames).never.toContain("GlideTrail")
 	expect(observedNames).never.toContain("DragTrail")
 end)

@@ -1,8 +1,7 @@
 local RunService = game:GetService("RunService")
 
--- Margin kept inside the scroll window when the window is tall/wide enough, so
--- scrolled rows do not sit flush against a clipped edge.
-local SCROLL_MARGIN = 12
+local computeScrollDelta = require("@root/input/computeScrollDelta")
+
 local MAX_SCROLL_PASSES = 5
 local LAYOUT_TIMEOUT = 2
 
@@ -32,21 +31,9 @@ local function waitForLaidOut(target: GuiObject, isCancelled: (() -> boolean)?):
 	end
 end
 
-local function getScrollDelta(start: number, size: number, windowStart: number, windowSize: number): number
-	local margin = if windowSize > size + SCROLL_MARGIN * 2 then SCROLL_MARGIN else 0
-	local offset = start - windowStart
-	if offset < margin then
-		return offset - margin
-	elseif offset + size > windowSize - margin then
-		-- A target larger than the window aligns with the window's start.
-		return math.min(offset, offset + size - (windowSize - margin))
-	end
-	return 0
-end
-
 --[[
 	Scrolls every ScrollingFrame above `target`, innermost first, so `target`
-	sits inside each visible window before virtual input clicks it.
+	sits clearly inside each visible window before virtual input clicks it.
 ]]
 local function scrollIntoView(target: GuiObject, isCancelled: (() -> boolean)?)
 	if not waitForLaidOut(target, isCancelled) then
@@ -62,13 +49,13 @@ local function scrollIntoView(target: GuiObject, isCancelled: (() -> boolean)?)
 				return
 			end
 			local delta = Vector2.new(
-				getScrollDelta(
+				computeScrollDelta(
 					target.AbsolutePosition.X,
 					target.AbsoluteSize.X,
 					scrollingFrame.AbsolutePosition.X,
 					scrollingFrame.AbsoluteWindowSize.X
 				),
-				getScrollDelta(
+				computeScrollDelta(
 					target.AbsolutePosition.Y,
 					target.AbsoluteSize.Y,
 					scrollingFrame.AbsolutePosition.Y,
@@ -80,7 +67,12 @@ local function scrollIntoView(target: GuiObject, isCancelled: (() -> boolean)?)
 				break
 			end
 
-			scrollingFrame.CanvasPosition += delta
+			local previousCanvasPosition = scrollingFrame.CanvasPosition
+			scrollingFrame.CanvasPosition = previousCanvasPosition + delta
+			if (scrollingFrame.CanvasPosition - previousCanvasPosition).Magnitude <= 0.5 then
+				break
+			end
+
 			didScroll = true
 			RunService.Heartbeat:Wait()
 		end

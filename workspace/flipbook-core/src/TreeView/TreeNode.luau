@@ -1,3 +1,4 @@
+local RunService = game:GetService("RunService")
 local Selection = game:GetService("Selection")
 
 local Foundation = require("@rbxpkg/Foundation")
@@ -7,6 +8,7 @@ local ReactCharm = require("@pkg/ReactCharm")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local PinnedInstanceStore = require("@root/Storybook/PinnedInstanceStore")
 local Types = require("@root/TreeView/types")
+local scrollTreeNodeIntoView = require("@root/TreeView/scrollTreeNodeIntoView")
 local useTreeNodeIcon = require("@root/TreeView/useTreeNodeIcon")
 
 local Icon = Foundation.Icon
@@ -20,6 +22,7 @@ local withCommonProps = Foundation.Utility.withCommonProps
 
 local e = React.createElement
 local useCallback = React.useCallback
+local useEffect = React.useEffect
 local useMemo = React.useMemo
 local useState = React.useState
 local useRef = React.useRef
@@ -48,6 +51,38 @@ local function TreeNode(props: TreeNodeProps)
 
 	local isContextMenuOpen, setIsContextMenuOpen = useState(false)
 	local ref = useRef<<GuiObject?>>(nil)
+
+	useEffect(function()
+		if not isSelected then
+			return
+		end
+
+		local isCancelled = false
+		local connection: RBXScriptConnection? = nil
+		-- Wait one Heartbeat so newly expanded parent rows have laid out
+		-- before reading AbsolutePosition against the ancestor ScrollingFrame.
+		connection = RunService.Heartbeat:Connect(function()
+			if connection then
+				connection:Disconnect()
+				connection = nil
+			end
+			if isCancelled then
+				return
+			end
+			local nodeInstance = ref.current
+			if nodeInstance and nodeInstance:IsDescendantOf(game) then
+				scrollTreeNodeIntoView.scrollTreeNodeIntoView(nodeInstance)
+			end
+		end)
+
+		return function()
+			isCancelled = true
+			if connection then
+				connection:Disconnect()
+				connection = nil
+			end
+		end
+	end, { isSelected })
 
 	local tokens = useTokens()
 	local pinnedInstanceStore = useSignalState(PinnedInstanceStore.get)
