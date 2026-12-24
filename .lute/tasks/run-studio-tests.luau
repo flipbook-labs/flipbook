@@ -1,7 +1,7 @@
 --[[
 	Runs in Roblox Studio through `--task RunScript`, started by
 	`lute run test --studio`. It asks Flipbook's dev plugin to run the
-	`.studio.spec` modules and prints the result as one JSON line for the
+	`.journey` modules and prints the result as one JSON line for the
 	script that started Studio to read.
 
 	When `--filter` is passed, the place that `lute run test --studio` builds

@@ -1,13 +1,16 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local FlipbookAgents = require("@workspace/flipbook-agents/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local Storyteller = require("@pkg/Storyteller")
 
-local FlipbookAgents = require("@workspace/flipbook-agents/src")
-local constants = require("@root/constants")
 local createAppAdapter = require("@root/Agent/createAppAdapter")
-local getInstancePath = require("@root/Common/getInstancePath")
+
+local FLIPBOOK_RUNTIME_TAG = FlipbookRuntime.FLIPBOOK_RUNTIME_TAG
+local getInstancePath = FlipbookStorage.getInstancePath
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
@@ -128,7 +131,7 @@ test("requires opt-in before replacing an embedded runtime", function()
 	local existing = Instance.new("Folder")
 	existing.Name = "ExistingFlipbook"
 	existing.Parent = root
-	CollectionService:AddTag(existing, constants.FLIPBOOK_RUNTIME_TAG)
+	CollectionService:AddTag(existing, FLIPBOOK_RUNTIME_TAG)
 
 	local adapter = createAdapter()
 

@@ -1,9 +1,8 @@
 local CoreGui = game:GetService("CoreGui")
 
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local ReactRoblox = require("@pkg/ReactRoblox")
-
-local CommonTypes = require("@root/Common/types")
 
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
@@ -12,7 +11,7 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 
 -- Required in beforeEach, after it mocks the modules the app depends on.
 local createFlipbookApp: typeof(require("./createFlipbookApp"))
@@ -29,7 +28,7 @@ beforeEach(function()
 	fallbackProblem = nil
 	reloadApp = nil
 
-	jest.mock(script.Parent.Http.requestAsync, function()
+	jest.mock(script.Parent.Parent["flipbook-http"].requestAsync, function()
 		return function()
 			return nil
 		end

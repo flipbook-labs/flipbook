@@ -1,8 +1,8 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 
 local AboutView = require("@root/About/AboutView")
-local AppMode = require("@root/Enums/AppMode")
 local ErrorBoundary = require("@root/Common/ErrorBoundary")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local LogsView = require("@root/Logs/LogsView")
@@ -13,6 +13,7 @@ local StorySelectionKind = require("@root/Storybook/StorySelectionKind")
 local StoryView = require("@root/Storybook/StoryView")
 local StorybookError = require("@root/Storybook/StorybookError")
 
+local AppMode = FlipbookRuntime.AppMode
 local useMemo = React.useMemo
 local useSignalState = ReactCharm.useSignalState
 
