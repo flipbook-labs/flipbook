@@ -21,6 +21,8 @@ local test = JestGlobals.test
 local widget: DockWidgetPluginGui
 local container: Frame
 local root: ReactRoblox.RootType
+local heldVirtualInput: VirtualInput? = nil
+local heldMousePos: Vector2? = nil
 
 beforeEach(function()
 	widget = getTestWidget()
@@ -34,6 +36,12 @@ beforeEach(function()
 end)
 
 afterEach(function()
+	if heldVirtualInput and heldMousePos then
+		heldVirtualInput:SendMouseButton(heldMousePos, Enum.UserInputType.MouseButton1, false)
+		heldVirtualInput = nil
+		heldMousePos = nil
+		RunService.Heartbeat:Wait()
+	end
 	root:unmount()
 	RunService.Heartbeat:Wait()
 	container:Destroy()
@@ -146,8 +154,11 @@ test("keeps the resize cursor on PluginMouse while dragging outside the handle a
 	expect(mouse.Icon).toBe("rbxassetid://111")
 
 	virtualInput:SendMouseButton(startPos, Enum.UserInputType.MouseButton1, true)
+	heldVirtualInput = virtualInput
+	heldMousePos = startPos
 	waitFrames(3)
 	virtualInput:SendMousePosition(draggedPos)
+	heldMousePos = draggedPos
 	waitFrames(4)
 
 	expect(mouse.Icon).toBe("rbxassetid://111")
@@ -158,6 +169,8 @@ test("keeps the resize cursor on PluginMouse while dragging outside the handle a
 	end
 
 	virtualInput:SendMouseButton(draggedPos, Enum.UserInputType.MouseButton1, false)
+	heldVirtualInput = nil
+	heldMousePos = nil
 	waitFrames(4)
 	expect(mouse.Icon).toBe("")
 end)
