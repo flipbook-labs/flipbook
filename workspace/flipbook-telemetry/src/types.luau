@@ -1,7 +1,9 @@
 local ConsentState = require("@root/ConsentState")
+local TelemetrySource = require("@root/TelemetrySource")
 
 export type ConsentState = ConsentState.ConsentState
 export type ConsentDecision = ConsentState.ConsentDecision
+export type TelemetrySource = TelemetrySource.TelemetrySource
 
 -- Event names and properties mirror the backend telemetry contract. Update the
 -- backend before extending this union.
@@ -99,12 +101,16 @@ export type TelemetryEnvelope = {
 	buildVersion: string,
 	buildChannel: string,
 	buildHash: string,
+	source: TelemetrySource?,
+	isStudio: boolean?,
 }
 
 export type TelemetryContext = {
 	buildVersion: string,
 	buildChannel: string,
 	buildHash: string,
+	source: TelemetrySource?,
+	isStudio: boolean?,
 }
 
 export type TelemetryStorage = {

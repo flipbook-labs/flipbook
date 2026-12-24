@@ -182,6 +182,8 @@ local function createTelemetryClient(options: TelemetryOptions, createAnonymousI
 			buildVersion = options.context.buildVersion,
 			buildChannel = options.context.buildChannel,
 			buildHash = options.context.buildHash,
+			source = options.context.source,
+			isStudio = options.context.isStudio,
 		}
 
 		task.spawn(function()

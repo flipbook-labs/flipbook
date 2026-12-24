@@ -3,6 +3,7 @@ local HttpService = game:GetService("HttpService")
 local JestGlobals = require("@pkg/JestGlobals")
 
 local ConsentState = require("@root/ConsentState")
+local TelemetrySource = require("@root/TelemetrySource")
 local createTelemetryClient = require("@root/createTelemetryClient")
 
 local describe = JestGlobals.describe
@@ -165,6 +166,46 @@ describe("telemetry consent", function()
 
 		expect(harness.getCreatedIds()).toBe(0)
 		expect(harness.getSent()[1].anonymizedUserId).toBe("persisted-id")
+	end)
+
+	test("includes source and isStudio from context when provided", function()
+		local sent = {}
+		local client = createTelemetryClient({
+			context = {
+				buildChannel = "test",
+				buildHash = "abc123",
+				buildVersion = "1.2.3",
+				source = TelemetrySource.PluginWidget,
+				isStudio = true,
+			},
+			storage = {
+				read = function()
+					return GRANTED_RECORD
+				end,
+				write = function() end,
+			},
+			transport = function(envelope)
+				table.insert(sent, envelope)
+			end,
+		}, function()
+			return "anonymous-1"
+		end)
+		client.waitForLoaded()
+
+		expect(client.capture({ eventName = "AppOpened" })).toBe(true)
+		task.wait()
+
+		expect(sent).toEqual({
+			{
+				anonymizedUserId = "persisted-id",
+				buildChannel = "test",
+				buildHash = "abc123",
+				buildVersion = "1.2.3",
+				eventName = "AppOpened",
+				isStudio = true,
+				source = TelemetrySource.PluginWidget,
+			},
+		})
 	end)
 
 	test("migrates an explicit legacy denial without creating an identifier", function()
