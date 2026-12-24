@@ -71,6 +71,7 @@ local function Topbar(props: TopbarProps)
 	local flipbookStore = FlipbookStoreContext.use()
 	local currentScreen = useSignalState(flipbookStore.navigation.getCurrentScreen)
 	local areStoryActionsDisabled = useSignalState(flipbookStore.story.getAreStoryActionsDisabled)
+	local isInspecting = useSignalState(flipbookStore.story.getIsInspecting)
 	local storyMode = flipbookStore.story.getMode()
 	local userSettingsStore = useSignalState(UserSettingsStore.get)
 	local userSettings = useSignalState(userSettingsStore.getStorage)
@@ -230,6 +231,25 @@ local function Topbar(props: TopbarProps)
 							isDisabled = areStoryActionsDisabled,
 							onActivated = flipbookStore.story.viewExplorer,
 							size = InputSize.Small,
+						}),
+					}),
+
+					Inspect = e(Tooltip, {
+						LayoutOrder = 4,
+						align = PopoverAlign.Center,
+						side = PopoverSide.Bottom,
+						title = "Inspect Element",
+					}, {
+						Trigger = e(IconButton, {
+							icon = {
+								name = IconName.Cursor,
+								variant = if isInspecting then IconVariant.Filled else IconVariant.Regular,
+							},
+							variant = if isInspecting then ButtonVariant.Emphasis else ButtonVariant.Utility,
+							isDisabled = areStoryActionsDisabled,
+							onActivated = flipbookStore.story.toggleInspect,
+							size = InputSize.Small,
+							testId = "topbar-inspect-button",
 						}),
 					}),
 				}),

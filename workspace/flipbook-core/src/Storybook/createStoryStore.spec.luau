@@ -127,4 +127,44 @@ describe("story-scoped state", function()
 
 		expect(store.getZoom()).toBe(0.25)
 	end)
+
+	test("toggles inspect mode only while a story is open", function()
+		local store = createStore()
+
+		expect(store.getIsInspecting()).toBe(false)
+		store.toggleInspect()
+		expect(store.getIsInspecting()).toBe(false)
+		store.setIsInspecting(true)
+		expect(store.getIsInspecting()).toBe(false)
+
+		store.openStory(createStoryModule(), createLoadedStorybook())
+		store.toggleInspect()
+		expect(store.getIsInspecting()).toBe(true)
+
+		store.toggleInspect()
+		expect(store.getIsInspecting()).toBe(false)
+
+		store.setIsInspecting(true)
+		expect(store.getIsInspecting()).toBe(true)
+
+		-- Switching to another story keeps inspect mode active.
+		store.openStory(createStoryModule(), createLoadedStorybook())
+		expect(store.getIsInspecting()).toBe(true)
+
+		-- Closing the story or showing an unavailable storybook exits inspect mode.
+		store.openStory(nil, nil)
+		expect(store.getIsInspecting()).toBe(false)
+
+		store.openStory(createStoryModule(), createLoadedStorybook())
+		store.setIsInspecting(true)
+		store.showUnavailableStorybook({
+			problem = "load failed",
+			storybook = {
+				name = "Broken",
+				source = Instance.new("ModuleScript"),
+				storyRoots = {},
+			},
+		})
+		expect(store.getIsInspecting()).toBe(false)
+	end)
 end)

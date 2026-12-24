@@ -10,12 +10,14 @@ local Storyteller = require("@pkg/Storyteller")
 local ErrorBoundary = require("@root/Common/ErrorBoundary")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local StoryError = require("@root/Storybook/StoryError")
+local StoryInspector = require("@root/Inspector/StoryInspector")
 local types = require("@root/Storybook/types")
 local useStoryControlValues = require("@root/StoryControls/useStoryControlValues")
 
 local AppMode = FlipbookRuntime.AppMode
 local e = React.createElement
 local useCallback = React.useCallback
+local useEffect = React.useEffect
 local useState = React.useState
 local useSignalState = ReactCharm.useSignalState
 
@@ -31,9 +33,13 @@ export type Props = {
 
 local function StoryPreview(props: Props): React.Node
 	local flipbookStore = FlipbookStoreContext.use()
+	local isInspecting = useSignalState(flipbookStore.story.getIsInspecting)
 	local isMountedInViewport = useSignalState(flipbookStore.story.getIsMountedInViewport)
 	local zoom = useSignalState(flipbookStore.story.getZoom)
 	local controls = useStoryControlValues()
+	local storyContainerInstance, setStoryContainerInstance = useState<<GuiBase2d?>>(nil)
+	local scrollingFrame, setScrollingFrame = useState<<ScrollingFrame?>>(nil)
+	local storyContentRoot, setStoryContentRoot = useState<<Instance?>>(nil)
 	local errState, setErrState = useState<<{ story: LoadedStory, resetVersion: number?, message: string }?>>(nil)
 	local err = if errState
 			and errState.story == props.story
@@ -47,9 +53,37 @@ local function StoryPreview(props: Props): React.Node
 			message = message,
 		})
 	end, { props.story, props.resetVersion } :: { unknown })
-	local onOpenScript = if flipbookStore.story.getMode() == AppMode.PluginWidget
-		then flipbookStore.story.viewCode
-		else nil
+	local isPluginWidget = flipbookStore.story.getMode() == AppMode.PluginWidget
+	local onOpenScript = if isPluginWidget then flipbookStore.story.viewCode else nil
+	local onExitInspect = useCallback(function()
+		flipbookStore.story.setIsInspecting(false)
+	end, { flipbookStore })
+	local onStoryContainerRef = useCallback(function(instance: GuiBase2d?)
+		flipbookStore.story.setStoryContainer(instance)
+		setStoryContainerInstance(instance)
+	end, { flipbookStore })
+
+	local storyInstanceKey = `StoryContainer_{props.resetVersion or 0}`
+
+	useEffect(function(): (() -> ())?
+		if storyContainerInstance == nil then
+			setStoryContentRoot(nil)
+			return nil
+		end
+
+		local existing = storyContainerInstance:FindFirstChild(storyInstanceKey, true)
+		setStoryContentRoot(existing)
+
+		local connection = storyContainerInstance.DescendantAdded:Connect(function(descendant: Instance)
+			if descendant.Name == storyInstanceKey then
+				setStoryContentRoot(descendant)
+			end
+		end)
+
+		return function()
+			connection:Disconnect()
+		end
+	end, { storyContainerInstance, storyInstanceKey } :: { unknown })
 
 	if err then
 		return e(StoryError, {
@@ -66,8 +100,6 @@ local function StoryPreview(props: Props): React.Node
 		boundary shows it like any other Story error, and clears once a
 		different Story is selected.
 	]]
-	local storyInstanceKey = `StoryContainer_{props.resetVersion or 0}`
-
 	local storyChildren: { [string]: React.Node } = {
 		[storyInstanceKey] = e(Storyteller.StoryContainer, {
 			story = props.story,
@@ -92,31 +124,57 @@ local function StoryPreview(props: Props): React.Node
 		return ReactRoblox.createPortal({
 			Story = e("ScreenGui", {
 				ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-				ref = flipbookStore.story.setStoryContainer,
+				ref = onStoryContainerRef,
 			}, {
 				StoryContainer = storyContainer,
+
+				Inspector = if isInspecting
+					then e(StoryInspector, {
+						isActive = true :: boolean,
+						storyRoot = storyContentRoot,
+						zoomScale = 1,
+						canSelectInExplorer = isPluginWidget,
+						onExit = onExitInspect,
+					})
+					else nil,
 			}),
 		}, CoreGui)
 	end
 
-	return e(Foundation.ScrollView, {
+	return e(Foundation.View, {
 		tag = "size-full",
-		scroll = {
-			ScrollingDirection = Enum.ScrollingDirection.XY,
-			AutomaticCanvasSize = Enum.AutomaticSize.XY,
-			CanvasSize = UDim2.fromScale(0, 0),
-		},
-		layout = {
-			FillDirection = Enum.FillDirection.Vertical,
-		},
 		LayoutOrder = props.LayoutOrder,
-		ref = flipbookStore.story.setStoryContainer,
 	}, {
-		Scale = e("UIScale", {
-			Scale = 1 + zoom,
+		ScrollView = e(Foundation.ScrollView, {
+			tag = "size-full",
+			scroll = {
+				ScrollingDirection = Enum.ScrollingDirection.XY,
+				AutomaticCanvasSize = Enum.AutomaticSize.XY,
+				CanvasSize = UDim2.fromScale(0, 0),
+			},
+			layout = {
+				FillDirection = Enum.FillDirection.Vertical,
+			},
+			scrollingFrameRef = setScrollingFrame,
+			ref = onStoryContainerRef,
+		}, {
+			Scale = e("UIScale", {
+				Scale = 1 + zoom,
+			}),
+
+			StoryContainer = storyContainer,
 		}),
 
-		StoryContainer = storyContainer,
+		Inspector = if isInspecting
+			then e(StoryInspector, {
+				isActive = true :: boolean,
+				storyRoot = storyContentRoot,
+				scrollingFrame = scrollingFrame,
+				zoomScale = 1 + zoom,
+				canSelectInExplorer = isPluginWidget,
+				onExit = onExitInspect,
+			})
+			else nil,
 	})
 end
 
