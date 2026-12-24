@@ -1,9 +1,11 @@
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local Storyteller = require("@pkg/Storyteller")
 
 local TreeView = require("@root/TreeView")
-local createLoadedStorybook = require("./createLoadedStorybook")
 local syncStoryNodes = require("./syncStoryNodes")
+
+local createLoadedStorybook = FlipbookStoryteller.createLoadedStorybook
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach

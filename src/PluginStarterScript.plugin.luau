@@ -34,7 +34,7 @@ Charm.flags.frozen = false
 
 local toolbar = plugin:CreateToolbar(PLUGIN_NAME)
 
-local info = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Float, false, false, 800, 600)
+local info = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Float, false, false, 1024, 576)
 
 local widget = plugin:CreateDockWidgetPluginGuiAsync(PLUGIN_NAME, info)
 widget.Name = PLUGIN_NAME
@@ -52,7 +52,7 @@ plugin.Unloading:Connect(flipbookPlugin.destroy)
 
 --[[
 	Dev builds (`BUILD_CHANNEL` is "development") expose a second gateway that
-	runs the `.studio.spec` modules, for `lute run test --studio`. The test
+	runs the `.journey` modules, for `lute run test --studio`. The test
 	runner is a dev-only workspace member that production builds leave out, so
 	it's looked up here rather than required by path, which the build would
 	fail to resolve.

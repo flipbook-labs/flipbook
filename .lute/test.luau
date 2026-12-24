@@ -1,5 +1,5 @@
-local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.13.1")
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
+local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
+local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 local path = require("@std/path")
 local process = require("@std/process")
 local system = require("@std/system")
@@ -34,7 +34,7 @@ args:add("run-only", "flag", {
 	help = "Run cloud tests from an existing test place",
 })
 args:add("studio", "flag", {
-	help = "Run the .studio.spec modules in a local Roblox Studio instead of the Open Cloud suite",
+	help = "Run the .journey modules in a local Roblox Studio instead of the Open Cloud suite",
 })
 
 args:parse({ ... })

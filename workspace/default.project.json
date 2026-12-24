@@ -17,11 +17,23 @@
     "flipbook-core": {
       "$path": "flipbook-core"
     },
+    "flipbook-http": {
+      "$path": "flipbook-http"
+    },
     "flipbook-journeys": {
       "$path": "flipbook-journeys"
     },
     "flipbook-next": {
       "$path": "flipbook-next"
+    },
+    "flipbook-runtime": {
+      "$path": "flipbook-runtime"
+    },
+    "flipbook-storage": {
+      "$path": "flipbook-storage"
+    },
+    "flipbook-storyteller": {
+      "$path": "flipbook-storyteller"
     },
     "flipbook-telemetry": {
       "$path": "flipbook-telemetry"

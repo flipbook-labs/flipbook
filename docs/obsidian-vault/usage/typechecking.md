@@ -13,14 +13,14 @@ With Wally, add `Flipbook` to `wally.toml`:
 
 ```toml
 [dependencies]
-Flipbook = "flipbook-labs/flipbook@2.8.0"
+Flipbook = "flipbook-labs/flipbook@2.9.0"
 ```
 
 With Lute, add it to `pkg.luau` and run `lute pkg install --vendor`:
 
 ```lua
 flipbook = {
-	rev = "v2.8.0",
+	rev = "v2.9.0",
 	sourceKind = "github",
 	source = "https://github.com/flipbook-labs/flipbook",
 	target = "workspace/flipbook-api",

@@ -8,6 +8,7 @@
 -- prunes them with these patterns, and each member's `files` excludes them too.
 local PRUNED_FILES = {
 	"*.spec.lua*",
+	"*.journey.lua*",
 	"*.story.lua*",
 	"*.storybook.lua*",
 	"jest.config.lua*",
@@ -29,24 +30,29 @@ return {
 		metadata = {
 			-- Flipbook's version. changewrite bumps it here along with the other
 			-- manifests listed in `changewrite.luau`.
-			version = "2.8.0",
+			version = "2.9.0",
 			memberFiles = memberFiles,
 			prunedFiles = PRUNED_FILES,
 		},
 		dependencies = {
 			["flipbook-agents"] = { sourceKind = "path", source = "./workspace/flipbook-agents" },
 			["flipbook-core"] = { sourceKind = "path", source = "./workspace/flipbook-core" },
+			["flipbook-http"] = { sourceKind = "path", source = "./workspace/flipbook-http" },
+			["flipbook-journeys"] = { sourceKind = "path", source = "./workspace/flipbook-journeys" },
 			["flipbook-next"] = { sourceKind = "path", source = "./workspace/flipbook-next" },
+			["flipbook-runtime"] = { sourceKind = "path", source = "./workspace/flipbook-runtime" },
+			["flipbook-storage"] = { sourceKind = "path", source = "./workspace/flipbook-storage" },
+			["flipbook-storyteller"] = { sourceKind = "path", source = "./workspace/flipbook-storyteller" },
 			["flipbook-telemetry"] = { sourceKind = "path", source = "./workspace/flipbook-telemetry" },
 
 			batteries = {
-				rev = "v1.0.1-nightly.20261115",
+				rev = "v1.0.1-nightly.20261219",
 				sourceKind = "github",
 				source = "https://github.com/luau-lang/lute",
 				target = "batteries",
 			},
 			["flipbook-batteries"] = {
-				rev = "v0.13.1",
+				rev = "v0.14.0",
 				sourceKind = "github",
 				source = "https://github.com/flipbook-labs/flipbook-batteries",
 			},
@@ -73,19 +79,19 @@ return {
 			["code-samples"] = { sourceKind = "path", source = "./workspace/code-samples" },
 			example = { sourceKind = "path", source = "./workspace/example" },
 			["flipbook-api"] = { sourceKind = "path", source = "./workspace/flipbook-api" },
-			["flipbook-journeys"] = { sourceKind = "path", source = "./workspace/flipbook-journeys" },
 			template = { sourceKind = "path", source = "./workspace/template" },
 			["test-runner"] = { sourceKind = "path", source = "./workspace/test-runner" },
 
 			["agent-skills"] = {
-				rev = "v0.9.0",
+				rev = "v0.10.1",
 				sourceKind = "github",
 				source = "https://github.com/flipbook-labs/agent-skills",
 			},
 			["code-quality"] = {
-				rev = "v0.8.0",
+				rev = "v0.11.0",
 				sourceKind = "github",
 				source = "https://github.com/flipbook-labs/code-quality",
+				target = "workspace/code-quality",
 			},
 		},
 	},

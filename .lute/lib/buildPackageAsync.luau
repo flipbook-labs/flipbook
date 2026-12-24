@@ -1,5 +1,5 @@
-local CodeQuality = require("@lpm/code-quality@v0.8.0")
-local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.13.1")
+local CodeQuality = require("@lpm/code-quality@v0.11.0")
+local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
 local fs = require("@std/fs")
 local path = require("@std/path")
 local system = require("@std/system")

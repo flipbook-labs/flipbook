@@ -9,7 +9,7 @@
 	with that token first, replacing any saved token. Otherwise it uses the
 	saved one.
 ]]
-local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.13.1")
+local FlipbookBatteries = require("@lpm/flipbook-batteries@v0.14.0")
 local path = require("@std/path")
 local process = require("@std/process")
 

@@ -1,9 +1,11 @@
 local Charm = require("@pkg/Charm")
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
 local Sift = require("@pkg/Sift")
 local t = require("@pkg/t")
 
-local createPluginSettingsStore = require("@root/Plugin/createPluginSettingsStore")
+local PluginStore = require("@root/Plugin/PluginStore")
 local defaultSettings = require("@root/UserSettings/defaultSettings")
+local logCallbacks = require("@root/Common/logCallbacks")
 
 export type UserSettings = {
 	rememberLastOpenedStory: boolean,
@@ -47,7 +49,16 @@ end
 
 -- Initialize the store eagerly at module level so createPluginSettingsStore's
 -- internal Charm.effect is a top-level effect, not one nested inside a computed.
-local get = Charm.signal(createPluginSettingsStore("FlipbookUserSettings", defaultValue, validate, migrate))
+local get = Charm.signal(FlipbookStorage.createPluginSettingsStore({
+	storageKey = "FlipbookUserSettings",
+	defaultValue = defaultValue,
+	validate = validate,
+	migrate = migrate,
+	getPlugin = function()
+		return PluginStore.get().getPlugin()
+	end,
+	log = logCallbacks,
+}))
 
 return {
 	get = get,
