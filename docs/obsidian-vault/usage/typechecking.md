@@ -9,14 +9,20 @@ Stories and Storybooks are plain ModuleScripts, so by default a mistake in their
 
 ## Installing the Flipbook Package
 
-With Wally, add `Flipbook` to `wally.toml`:
+### Wally
+
+Add `Flipbook` to `wally.toml`:
 
 ```toml
 [dependencies]
 Flipbook = "flipbook-labs/flipbook@2.9.0"
 ```
 
-With Lute, add it to `pkg.luau` and run `lute pkg install --vendor`:
+After running `wally install`, require the package through your Wally packages alias, such as `@pkg/Flipbook` when `pkg` points at `./Packages`.
+
+### Lute
+
+Add `flipbook` to `pkg.luau` and run `lute pkg install --vendor`:
 
 ```lua
 flipbook = {
@@ -27,7 +33,34 @@ flipbook = {
 },
 ```
 
+Vendoring copies the package into `.lpm/` instead of creating `Packages/Flipbook.lua`, and its entry point lives at `src/init.luau`. Define an `lpm` alias in `.config.luau`:
+
+```lua
+return {
+	luau = {
+		aliases = {
+			lpm = "./.lpm",
+		},
+	},
+}
+```
+
+Then require the vendored package through `@lpm`:
+
+```lua
+local Flipbook = require("@lpm/flipbook@v2.9.0/src")
+
+return Flipbook.story({
+	summary = "A basic button",
+	story = function()
+		return Instance.new("TextButton")
+	end,
+})
+```
+
 ## Typing Storybooks and Stories
+
+The examples below assume Wally with a `pkg` alias pointing at `./Packages`. If you installed with Lute, replace `require("@pkg/Flipbook")` with the `@lpm` path shown above.
 
 Define a Storybook with `Flipbook.storybook` (or annotate a table with `Flipbook.Storybook`):
 
@@ -41,7 +74,7 @@ And a Story with `Flipbook.story` (or annotate a table with `Flipbook.Story<T>`,
 workspace/code-samples/src/ReactStoryteller/ReactButton.story.luau
 ```
 
-With these helpers or annotations in place, Luau analysis (for example luau-lsp in your editor) flags a malformed Storybook or Story before you ever open it in Flipbook: a missing `story`, a mistyped `storyRoots`, or a control whose shape doesn't match.
+With these helpers or annotations in place, Luau analysis (for example luau-lsp in your editor) flags a malformed Storybook or Story before you ever open it in Flipbook, such as a missing `story` function or a mistyped `storyRoots` field.
 
 <!-- capture {
   "asset": "assets/typechecking-editor-error.png",
@@ -52,7 +85,17 @@ With these helpers or annotations in place, Luau analysis (for example luau-lsp 
   "alt": "An editor showing a type error on a malformed Story"
 } -->
 
-`Flipbook` also exports `Flipbook.storyGroup` for multi-story modules, `Flipbook.StoryProps` for the object passed to your story function, and the control types (`Flipbook.StoryControlsSchema` and the individual `*Control` types) for annotating [controls](./controls.md).
+## Checking Control Shapes
+
+`Flipbook.story` and `Flipbook.storyGroup` type their `controls` field as `Flipbook.DefaultStoryControls`, whose values are `any`, so inline control tables pass analysis without casts. That means an inline definition like `controls = { text = { type = "Bogus" } }` will not raise a type error on its own.
+
+To have Luau check the shape of every control before opening the Story, annotate your controls table with `Flipbook.StoryControlsSchema` and pass it into `Flipbook.story`:
+
+```code-sample
+workspace/code-samples/src/CreatingStoriesTypechecking/ControlsSchemaTyped.luau
+```
+
+`Flipbook` also exports `Flipbook.storyGroup` for multi-story modules, `Flipbook.StoryProps` for the object passed to your story function, and the individual `*Control` types for annotating [controls](./controls.md).
 
 > [!seealso]
 > [Controls](./controls.md) · [Story Format](../api/story-format.md) · [Storybook Format](../api/storybook-format.md)
