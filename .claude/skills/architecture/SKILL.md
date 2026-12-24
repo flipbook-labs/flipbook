@@ -15,7 +15,7 @@ The type is the decoupling point. Code in `flipbook-core` must not reach for any
 
 The entry points live in `flipbook-runtime` and are bound to `createFlipbookApp` by `flipbook-core`:
 
-- `createFlipbookPlugin` passes the real plugin, a dock widget, and `AppMode.PluginWidget`. It mounts eagerly for agent discovery and tracks session telemetry from widget visibility.
+- `createFlipbookPlugin` passes the real plugin, a movable `Frame` container (backed by `createPluginAppSurface`, which moves between the dock widget and a `ScreenGui` in `StarterGui`), and `AppMode.PluginWidget`. It mounts eagerly for agent discovery and tracks session telemetry from surface visibility across both surfaces.
 - `createEmbeddedFlipbookApp` passes a `ScreenGui` and `AppMode.EmbeddedClient`, and mounts immediately.
 
 Branch on `AppMode` for context-specific UI. The topbar already does this: the viewport control only shows in the plugin, and the "Embed into Experience" action is hidden once embedded.
@@ -65,7 +65,7 @@ The internal build is a mirror of the community build, not a privileged tier. It
 
 ### Telemetry
 
-Every in-plugin event goes through the telemetry client's `capture`, which sends nothing unless consent is `Granted`. Keep that single gate. The client lives in `workspace/flipbook-telemetry`, and `createTelemetry` in `workspace/flipbook-http` connects it to plugin settings and the backend. An app has one client. The plugin creates it and passes it to the app, so the events it sends when the widget opens and closes follow the consent chosen there. Consent starts `Unknown`. The first-run dialog (`TelemetryConsentDialog`) and the Settings row (`TelemetrySettingRow`) change it. The embedded client never collects. Events carry a random ID that the client creates when someone grants consent and deletes when they revoke it, never a user ID. `types.luau` in `flipbook-telemetry` mirrors the backend's event enum, so the backend must accept an event before the plugin sends it. Do not add event properties that hold user IDs, names, file paths, or place or universe IDs.
+Every in-plugin event goes through the telemetry client's `capture`, which sends nothing unless consent is `Granted`. Keep that single gate. The client lives in `workspace/flipbook-telemetry`, and `createTelemetry` in `workspace/flipbook-http` connects it to plugin settings and the backend. An app has one client. The plugin creates it and passes it to the app, so the events it sends when the plugin surface opens and closes follow the consent chosen there. Consent starts `Unknown`. The first-run dialog (`TelemetryConsentDialog`) and the Settings row (`TelemetrySettingRow`) change it. The embedded client never collects. Events carry a random ID that the client creates when someone grants consent and deletes when they revoke it, never a user ID. `types.luau` in `flipbook-telemetry` mirrors the backend's event enum, so the backend must accept an event before the plugin sends it. Do not add event properties that hold user IDs, names, file paths, or place or universe IDs.
 
 Release-pipeline health is reported separately from Lute through `.lute/posthog.luau`. That path never runs inside the plugin.
 

@@ -48,6 +48,24 @@ local function findHostWidget(instance: Instance?): DockWidgetPluginGui?
 	return instance:FindFirstAncestorWhichIsA("DockWidgetPluginGui")
 end
 
+local function getHostWidget(
+	isPluginWidget: boolean,
+	overlayGui: Instance?,
+	storyContainer: Instance?
+): DockWidgetPluginGui?
+	if not isPluginWidget then
+		return nil
+	end
+	return findHostWidget(overlayGui) or findHostWidget(storyContainer)
+end
+
+local function subscribeToAncestryChanged(instance: Instance?, callback: () -> ()): RBXScriptConnection?
+	if instance == nil or instance.AncestryChanged == nil then
+		return nil
+	end
+	return instance.AncestryChanged:Connect(callback)
+end
+
 local function formatStatusTag(status: FlipbookJourneys.StepStatus): (string, string)
 	if status == StepStatus.Passed then
 		return "PASS", "content-system-success"
@@ -66,10 +84,38 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 	local storyContainer = useSignalState(flipbookStore.story.getStoryContainer)
 	local isMountedInViewport = useSignalState(flipbookStore.story.getIsMountedInViewport)
 	local isPluginWidget = flipbookStore.story.getMode() == AppMode.PluginWidget
-	local widget: DockWidgetPluginGui? = if isPluginWidget
-		then findHostWidget(overlayGui) or findHostWidget(storyContainer)
-		else nil
+	local widget: DockWidgetPluginGui?, setWidget = useState<<DockWidgetPluginGui?>>(function()
+		return getHostWidget(isPluginWidget, overlayGui, storyContainer)
+	end)
 	local canPlay = widget ~= nil and not isMountedInViewport
+
+	useEffect(function()
+		local function updateWidget()
+			setWidget(getHostWidget(isPluginWidget, overlayGui, storyContainer))
+		end
+
+		updateWidget()
+
+		local connections: { RBXScriptConnection } = {}
+		if isPluginWidget then
+			local overlayConnection = subscribeToAncestryChanged(overlayGui, updateWidget)
+			if overlayConnection ~= nil then
+				table.insert(connections, overlayConnection)
+			end
+			if storyContainer ~= nil and storyContainer ~= overlayGui then
+				local storyConnection = subscribeToAncestryChanged(storyContainer, updateWidget)
+				if storyConnection ~= nil then
+					table.insert(connections, storyConnection)
+				end
+			end
+		end
+
+		return function()
+			for _, connection in connections do
+				connection:Disconnect()
+			end
+		end
+	end, { isPluginWidget, overlayGui, storyContainer } :: { unknown })
 
 	local journeyNames = useMemo(function(): { string }
 		local names: { string } = {}
@@ -140,10 +186,10 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 	end, { player })
 
 	useEffect(function()
-		if isMountedInViewport then
+		if isMountedInViewport or widget == nil then
 			player.cancel()
 		end
-	end, { isMountedInViewport, player } :: { unknown })
+	end, { isMountedInViewport, widget, player } :: { unknown })
 
 	useEffect(
 		function()
@@ -201,7 +247,10 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 						widget
 					)
 				end,
-				shouldCancel = flipbookStore.story.getIsMountedInViewport,
+				shouldCancel = function()
+					return flipbookStore.story.getIsMountedInViewport()
+						or getHostWidget(isPluginWidget, overlayGui, flipbookStore.story.getStoryContainer()) == nil
+				end,
 				resetStory = if shouldReset then props.onResetStory else nil,
 				pauseAfterStep = pauseAfterStep,
 				setControl = function(name: string, value: unknown)
@@ -225,6 +274,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 			props.onResetStory,
 			widget,
 			isMountedInViewport,
+			isPluginWidget,
 			overlayGui,
 			flipbookStore,
 			player,

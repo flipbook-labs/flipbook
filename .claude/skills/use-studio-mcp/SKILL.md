@@ -26,7 +26,7 @@ If Studio MCP reports `Not connected to the WS host`, ask the user to enable Stu
 
 ## Drive Flipbook
 
-Find the gateway named `FlipbookAgentGateway` and follow the protocol in the shared `agent-gateway/use-agent-gateway` skill. Flipbook only creates this gateway once its app adapter is wired in. If the gateway isn't in `CoreGui`, the build you're running doesn't have it, so use the [embedded Play-mode workflow](#visual-and-input-checks) for navigation as well as capture.
+Find the gateway named `FlipbookAgentGateway` and follow the protocol in the shared `agent-gateway/use-agent-gateway` skill. The plugin puts it in `CoreGui` in the Edit data model. Embedded Flipbook puts one in `LocalPlayer.PlayerGui` in the Client data model during Play mode, with the discovery, navigation, and control actions only. If neither is there, the build you're running predates the gateway, so use the [embedded Play-mode workflow](#embedded-flipbook) for navigation as well as capture.
 
 Call `list` first, then use this order:
 
@@ -50,6 +50,10 @@ Check the plugin's own widget, in Edit mode. To save a capture to a file and att
 1. Call `openWidget`, then `list_plugin_guis`. It lists only the widgets that are open. Take the `plugin_gui_id` that names your commit, such as `edit_user_Flipbook.rbxm_Flipbook [<sha>]`.
 2. Capture the widget with `capture_plugin_gui` and that id. `screen_capture` only sees the viewport, so it never shows the widget.
 3. If no gateway action covers an interaction, pass the same `plugin_gui_id` to `user_mouse_input` or `user_keyboard_input`, with `datamodel_type = "Edit"`. If the same fallback keeps recurring, add a gateway action for it.
+
+### Over the viewport
+
+`openViewport` moves the running app out of its widget and into `StarterGui.FlipbookViewport`, over the Edit-mode viewport. The open Story and its control values stay as they were. Use it to check how Flipbook looks over the experience, and capture it with `screen_capture`. Call `openWidget` to move it back.
 
 ### Embedded Flipbook
 
@@ -89,7 +93,7 @@ These behaviors were observed with the built-in Studio MCP server. Re-check them
 
 ```sh
 git grep -n -E "listStorybooks|openStory|setControls|getCurrentStory" -- workspace/flipbook-agents/src
-git grep -n embedFlipbook -- workspace/flipbook-agents/src
+git grep -n -E "embedFlipbook|openViewport" -- workspace/flipbook-agents/src
 git grep -n FlipbookAgentGateway -- workspace
 # The root project embeds the dev build under ReplicatedStorage.Flipbook.
 grep -n '"Flipbook"' default.project.json
@@ -97,4 +101,4 @@ grep -n '"Flipbook"' default.project.json
 git grep -n 'screenGui.Name = "Flipbook"' -- src/EmbeddedClientStarterScript.client.luau
 ```
 
-To check whether the app wires in the gateway yet, run `git grep -n createAgentGateway -- workspace/flipbook-core/src src`. No match means builds have no gateway, and the embedded workflow is the only path.
+The plugin wires in its gateway with `createAgentGateway` in `workspace/flipbook-runtime/src/createFlipbookPlugin.luau`, and the embedded app with `createEmbeddedAgentGateway` in `workspace/flipbook-runtime/src/createEmbeddedFlipbookApp.luau`.

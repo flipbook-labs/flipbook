@@ -31,6 +31,8 @@ Capture the plugin's own widget, in Edit mode. Studio MCP's `capture_plugin_gui`
 
 4. Open the file and check that it shows the Story you meant, fully rendered. The image is the size of the widget, so when the change sits below the fold, scroll to it and take a second shot. To scroll, find the content's `ScrollingFrame` among the widget's descendants under `PluginGuiService`, and set its `CanvasPosition` with `execute_luau`.
 
+When the change is to how Flipbook sits over the viewport, call `openViewport`, run `screenshot` without `--widget`, and call `openWidget` afterward.
+
 When the change is to embedded Flipbook itself, capture that instead. Embed it and start Play mode, as `use-studio-mcp` describes, then run `screenshot` without `--widget` to save the viewport. The viewport comes back as JPEG, so on Windows write a `.jpg`. When you're done, stop Play mode and remove the embedded runtime from `ReplicatedStorage`. Don't save the place.
 
 ## Attach
@@ -122,7 +124,7 @@ Upload verified clips through the same comment-box flow as screenshots. GitHub i
 ```sh
 ls .lute/screenshot.luau
 git grep -n '"visual-evidence"' -- .greptile/config.json
-git grep -n -E "openWidget|openStory|setControls|getCurrentStory|embedFlipbook" -- workspace/flipbook-agents/src/actions/init.luau
+git grep -n -E "openWidget|openViewport|openStory|setControls|getCurrentStory|embedFlipbook" -- workspace/flipbook-agents/src/actions/init.luau
 ```
 
 Studio updates can change its MCP tools. If `screenshot` fails, compare the arguments it sends with the ones Studio MCP lists for `capture_plugin_gui` and `screen_capture`.
