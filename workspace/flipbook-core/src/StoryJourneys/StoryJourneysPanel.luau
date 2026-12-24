@@ -291,7 +291,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 		speedButtons[`Speed_{index}`] = e(Button, {
 			LayoutOrder = index,
 			text = label,
-			size = Foundation.Enums.ButtonSize.Small,
+			size = Foundation.Enums.ButtonSize.XSmall,
 			variant = if speed == option
 				then Foundation.Enums.ButtonVariant.Emphasis
 				else Foundation.Enums.ButtonVariant.Subtle,
@@ -376,9 +376,9 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 			JourneyPicker = if #journeyNames > 1
 				then e(Foundation.Dropdown.Root, {
 					LayoutOrder = 1,
-					size = Foundation.Enums.InputSize.Small,
+					size = Foundation.Enums.InputSize.XSmall,
 					label = "",
-					width = UDim.new(0, 180),
+					width = UDim.new(0, 150),
 					value = selectedName,
 					isDisabled = isLocked,
 					items = dropdownItems,
@@ -393,7 +393,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 			Play = not isActiveRun and e(Button, {
 				LayoutOrder = 2,
 				text = if mode == PlaybackMode.Completed or mode == PlaybackMode.Failed then "Replay" else "Play",
-				size = Foundation.Enums.ButtonSize.Small,
+				size = Foundation.Enums.ButtonSize.XSmall,
 				variant = Foundation.Enums.ButtonVariant.Emphasis,
 				isDisabled = not canPlay or selectedName == nil,
 				onActivated = onPlay,
@@ -402,7 +402,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 			PauseResume = isActiveRun and e(Button, {
 				LayoutOrder = 2,
 				text = if mode == PlaybackMode.Paused then "Resume" else "Pause",
-				size = Foundation.Enums.ButtonSize.Small,
+				size = Foundation.Enums.ButtonSize.XSmall,
 				variant = Foundation.Enums.ButtonVariant.Emphasis,
 				onActivated = onPauseOrResume,
 			}),
@@ -410,7 +410,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 			Stop = isActiveRun and e(Button, {
 				LayoutOrder = 3,
 				text = "Stop",
-				size = Foundation.Enums.ButtonSize.Small,
+				size = Foundation.Enums.ButtonSize.XSmall,
 				variant = Foundation.Enums.ButtonVariant.Standard,
 				onActivated = onStop,
 			}),

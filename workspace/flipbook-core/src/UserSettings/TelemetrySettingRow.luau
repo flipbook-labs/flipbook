@@ -50,7 +50,7 @@ local function TelemetrySettingRow(props: Props): React.Node?
 				isChecked = consent == Telemetry.ConsentState.Granted,
 				isDisabled = isLoading,
 				onActivated = onActivated,
-				size = Foundation.Enums.InputSize.Medium,
+				size = Foundation.Enums.InputSize.Small,
 			}),
 		}),
 	})

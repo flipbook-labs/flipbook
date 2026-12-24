@@ -16,12 +16,12 @@ local function NoStorySelected()
 		Icon = e(Foundation.Icon, {
 			name = Foundation.Enums.IconName.SquareBooks,
 			style = tokens.Color.ActionStandard.Foreground,
-			size = Foundation.Enums.IconSize.Large,
+			size = Foundation.Enums.IconSize.Medium,
 			LayoutOrder = nextLayoutOrder(),
 		}),
 
 		Message = e(Foundation.Text, {
-			tag = "auto-xy text-heading-small",
+			tag = "auto-xy text-title-medium",
 			Text = "Select a story to preview it",
 			LayoutOrder = nextLayoutOrder(),
 		}),

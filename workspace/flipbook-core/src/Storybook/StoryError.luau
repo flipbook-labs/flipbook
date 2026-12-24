@@ -56,7 +56,7 @@ local function StoryError(props: Props)
 		tag = "size-full",
 	}, {
 		Content = e(Foundation.View, {
-			tag = "size-full-0 auto-y col gap-large padding-medium",
+			tag = "size-full-0 auto-y col gap-medium padding-small",
 		}, {
 			Header = e(Foundation.View, {
 				LayoutOrder = nextLayoutOrder(),
@@ -96,7 +96,7 @@ local function StoryError(props: Props)
 					text = "Open in Script Editor",
 					icon = IconName.Code,
 					variant = ButtonVariant.Emphasis,
-					size = InputSize.Small,
+					size = InputSize.XSmall,
 					testId = "open-story-script",
 					onActivated = function()
 						if props.onOpenScript then
@@ -128,7 +128,7 @@ local function StoryError(props: Props)
 						AutomaticSize = Enum.AutomaticSize.Y,
 						Text = parsed.summary,
 						TextColor3 = tokens.Color.ActionAlert.Foreground.Color3,
-						TextSize = tokens.Typography.BodyMedium.FontSize,
+						TextSize = tokens.Typography.BodySmall.FontSize,
 						TextWrapped = true,
 						Font = Enum.Font.RobotoMono,
 						LineHeight = 1.35,
@@ -161,7 +161,7 @@ local function StoryError(props: Props)
 					text = "View stack trace",
 					icon = if isStackExpanded then IconName.ChevronSmallUp else IconName.ChevronSmallDown,
 					variant = ButtonVariant.Utility,
-					size = InputSize.Small,
+					size = InputSize.XSmall,
 					testId = "toggle-stack-trace",
 					onActivated = function()
 						setIsStackExpanded(function(expanded)

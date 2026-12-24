@@ -28,6 +28,7 @@ local function RadioControl(props: Props)
 	local children: { [string]: React.Node } = {}
 	for _, item in props.controlSchema.items do
 		children[tostring(item)] = e(Foundation.RadioGroup.Item, {
+			size = Foundation.Enums.InputSize.XSmall,
 			value = toRadioValue(props.controlSchema, item),
 		})
 	end

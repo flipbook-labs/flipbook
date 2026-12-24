@@ -81,7 +81,7 @@ local function EmbedIntoExperienceDialog(props: Props)
 		}, {
 			Description = e(Foundation.Dialog.Text, {
 				LayoutOrder = nextLayoutOrder(),
-				tag = "auto-xy text-wrap text-body-medium",
+				tag = "auto-xy text-wrap text-body-small",
 				Text = "Flipbook will clone its runtime into the experience. Select a destination from the Explorer to control where it gets parented.",
 			}),
 
@@ -113,7 +113,7 @@ local function EmbedIntoExperienceDialog(props: Props)
 			tag = "auto-xy col gap-medium",
 		}, {
 			Description = e(Foundation.Dialog.Text, {
-				tag = "auto-xy text-wrap text-body-medium",
+				tag = "auto-xy text-wrap text-body-small",
 				LayoutOrder = nextLayoutOrder(),
 				Text = `The Flipbook runtime already exists at <b>{if existingRuntime
 					then existingRuntime:GetFullName()
@@ -137,7 +137,7 @@ local function EmbedIntoExperienceDialog(props: Props)
 			tag = "auto-xy col gap-medium",
 		}, {
 			Description = e(Foundation.Dialog.Text, {
-				tag = "auto-xy text-wrap text-body-medium",
+				tag = "auto-xy text-wrap text-body-small",
 				LayoutOrder = nextLayoutOrder(),
 				Text = "Flipbook has been successfully embedded. Play the experience to try it out!",
 			}),

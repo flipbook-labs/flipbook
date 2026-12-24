@@ -26,7 +26,7 @@ local useMemo = React.useMemo
 local useSignalState = ReactCharm.useSignalState
 local useState = React.useState
 
-local COLLAPSED_HEADER_HEIGHT = 48
+local COLLAPSED_HEADER_HEIGHT = 34
 
 type StoryJourneys = FlipbookJourneys.StoryJourneys
 
@@ -145,6 +145,7 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 					activeTabId = activeTabId,
 					onActivated = onTabActivated,
 					fillBehavior = Foundation.Enums.FillBehavior.Fit,
+					size = InputSize.XSmall,
 				}),
 
 				CollapseToggle = e(View, {

@@ -145,7 +145,7 @@ local function FeedbackDialog(props: Props)
 							hint = "Enter a breif summary of the feedback you're giving",
 							placeholder = "Enter title...",
 							onChanged = onTitleChanged,
-							size = Foundation.Enums.InputSize.Medium,
+							size = Foundation.Enums.InputSize.Small,
 							LayoutOrder = nextLayoutOrder(),
 						}),
 
@@ -157,7 +157,7 @@ local function FeedbackDialog(props: Props)
 							hint = "Let us know what's on your mind. This can be a feature request, bug report, or any other feedback you'd like to give",
 							placeholder = "Enter feedback...",
 							onChanged = onBodyChanged,
-							size = Foundation.Enums.InputSize.Medium,
+							size = Foundation.Enums.InputSize.Small,
 							LayoutOrder = nextLayoutOrder(),
 						}),
 
@@ -165,7 +165,7 @@ local function FeedbackDialog(props: Props)
 							isChecked = isAcknowledgedByUser,
 							onActivated = setIsAcknowledgedByUser,
 							label = "I acknowledge that my Roblox UserId will be included in the resulting GitHub Issue to attribute the feedback to me.",
-							size = Foundation.Enums.InputSize.Small,
+							size = Foundation.Enums.InputSize.XSmall,
 							LayoutOrder = nextLayoutOrder(),
 						}),
 

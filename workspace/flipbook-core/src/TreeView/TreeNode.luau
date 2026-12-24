@@ -177,13 +177,13 @@ local function TreeNode(props: TreeNodeProps)
 				padding = {
 					left = UDim.new(0, tokens.Padding.Small * #ancestors),
 				},
-				tag = "align-y-center auto-y gap-small padding-right-small padding-y-small row size-full-0",
+				tag = "align-y-center auto-y gap-xsmall padding-right-xsmall padding-y-xsmall row size-full-0",
 				ref = ref,
 			}, {
 				Icon = e(Icon, {
 					LayoutOrder = 1,
 					name = iconName,
-					size = IconSize.Small,
+					size = IconSize.XSmall,
 					style = iconStyle,
 					variant = if isSelected then IconVariant.Filled else nil,
 				}),
@@ -192,7 +192,7 @@ local function TreeNode(props: TreeNodeProps)
 					LayoutOrder = 2,
 					Text = name,
 					tag = {
-						["auto-y shrink size-full-0 text-align-x-left text-label-medium text-truncate-end"] = true,
+						["auto-y shrink size-full-0 text-align-x-left text-label-small text-truncate-end"] = true,
 						["content-emphasis"] = isSelected,
 					},
 				}),
@@ -207,7 +207,7 @@ local function TreeNode(props: TreeNodeProps)
 			ContextMenu = if isContextMenuOpen and #contextMenuItems > 0
 				then React.createElement(Foundation.Menu, {
 					isOpen = true,
-					size = Foundation.Enums.InputSize.Small,
+					size = Foundation.Enums.InputSize.XSmall,
 					items = contextMenuItems,
 					onPressedOutside = function()
 						setIsContextMenuOpen(false)

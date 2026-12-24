@@ -31,16 +31,16 @@ local function AboutView()
 	end
 
 	return React.createElement(Foundation.View, {
-		tag = "size-full-0 auto-y col align-x-center gap-large padding-medium",
+		tag = "size-full-0 auto-y col align-x-center gap-medium padding-small",
 	}, {
 		Logo = React.createElement(Foundation.Image, {
 			Image = constants.FLIPBOOK_LOGO,
-			Size = UDim2.fromOffset(tokens.Size.Size_1600, tokens.Size.Size_1600),
+			Size = UDim2.fromOffset(tokens.Size.Size_1200, tokens.Size.Size_1200),
 			LayoutOrder = nextLayoutOrder(),
 		}),
 
 		Title = React.createElement(Foundation.Text, {
-			tag = "auto-xy text-heading-medium",
+			tag = "auto-xy text-heading-small",
 			LayoutOrder = nextLayoutOrder(),
 			Text = `Flipbook {if buildInfo.version then buildInfo.version else "unreleased"}`,
 		}),
@@ -52,12 +52,12 @@ local function AboutView()
 
 			Icon = React.createElement(Foundation.Icon, {
 				name = Foundation.Enums.IconName.Github,
-				size = Foundation.Enums.IconSize.Medium,
+				size = Foundation.Enums.IconSize.Small,
 				LayoutOrder = nextLayoutOrder(),
 			}),
 
 			Label = React.createElement(Foundation.Text, {
-				tag = "auto-xy text-body-medium",
+				tag = "auto-xy text-body-small",
 				Text = "flipbook-labs/flipbook",
 				LayoutOrder = nextLayoutOrder(),
 			}),
@@ -68,7 +68,7 @@ local function AboutView()
 			LayoutOrder = nextLayoutOrder(),
 		}, {
 			Title = React.createElement(Foundation.Text, {
-				tag = "auto-xy text-title-medium",
+				tag = "auto-xy text-title-small",
 				Text = `Created by:`,
 				LayoutOrder = nextLayoutOrder(),
 			}),
@@ -84,7 +84,7 @@ local function AboutView()
 		}),
 
 		Copy = React.createElement(Foundation.Text, {
-			tag = "auto-xy text-body-medium",
+			tag = "auto-xy text-body-small",
 			LayoutOrder = nextLayoutOrder(),
 			Text = `Copyright © 2021—{currentYear} flipbook-labs`,
 		}),

@@ -96,14 +96,14 @@ local function Topbar(props: TopbarProps)
 	return e(
 		View,
 		withCommonProps(props, {
-			tag = "align-y-center bg-surface-0 flex-x-between padding-right-small padding-y-small row gap-medium",
+			tag = "align-y-center bg-surface-0 flex-x-between padding-right-small padding-y-xsmall row gap-small",
 			Size = UDim2.new(
 				1,
 				0,
 				0,
 				if props.topbarInset
-					then math.max(props.topbarInset.Max.Y, tokens.Size.Size_1200)
-					else tokens.Size.Size_1200
+					then math.max(props.topbarInset.Max.Y, tokens.Size.Size_1000)
+					else tokens.Size.Size_1000
 			),
 		}),
 		{
@@ -117,7 +117,7 @@ local function Topbar(props: TopbarProps)
 				},
 				layout = {
 					FillDirection = Enum.FillDirection.Horizontal,
-					Padding = UDim.new(0, tokens.Padding.Small),
+					Padding = UDim.new(0, tokens.Padding.XSmall),
 				},
 			}, {
 				SidebarToggle = props.onToggleSidebar ~= nil and e(View, {
@@ -139,7 +139,7 @@ local function Topbar(props: TopbarProps)
 								then ButtonVariant.Utility
 								else ButtonVariant.Standard,
 							onActivated = props.onToggleSidebar,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 
@@ -163,7 +163,7 @@ local function Topbar(props: TopbarProps)
 							icon = IconName.MagnifyingGlassPlus,
 							isDisabled = areStoryActionsDisabled,
 							onActivated = flipbookStore.story.zoomIn,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 
@@ -177,7 +177,7 @@ local function Topbar(props: TopbarProps)
 							icon = IconName.MagnifyingGlassMinus,
 							isDisabled = areStoryActionsDisabled,
 							onActivated = flipbookStore.story.zoomOut,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 				}),
@@ -201,7 +201,7 @@ local function Topbar(props: TopbarProps)
 							icon = IconName.Code,
 							isDisabled = areStoryActionsDisabled,
 							onActivated = flipbookStore.story.viewCode,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 
@@ -215,7 +215,7 @@ local function Topbar(props: TopbarProps)
 							icon = IconName.Eye,
 							isDisabled = areStoryActionsDisabled,
 							onActivated = flipbookStore.story.viewportPreview,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 
@@ -229,7 +229,7 @@ local function Topbar(props: TopbarProps)
 							icon = IconName.MagnifyingGlass,
 							isDisabled = areStoryActionsDisabled,
 							onActivated = flipbookStore.story.viewExplorer,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 				}),
@@ -249,9 +249,9 @@ local function Topbar(props: TopbarProps)
 					label = "",
 					onItemChanged = onColorModeChanged,
 					placeholder = "Color mode",
-					size = InputSize.Small,
+					size = InputSize.XSmall,
 					value = userSettings.colorMode,
-					width = UDim.new(0, 160),
+					width = UDim.new(0, 110),
 				}),
 
 				ThemeName = e(Dropdown.Root, {
@@ -260,9 +260,9 @@ local function Topbar(props: TopbarProps)
 					label = "",
 					onItemChanged = onThemeNameChanged,
 					placeholder = "Theme",
-					size = InputSize.Small,
+					size = InputSize.XSmall,
 					value = userSettings.themeName,
-					width = UDim.new(0, 160),
+					width = UDim.new(0, 128),
 				}),
 			}),
 
@@ -280,7 +280,7 @@ local function Topbar(props: TopbarProps)
 							text = "Development",
 							icon = IconName.Code,
 							variant = Foundation.Enums.BadgeVariant.Neutral,
-							size = Foundation.Enums.InputSize.Small,
+							size = Foundation.Enums.BadgeSize.XSmall,
 						})
 						else nil,
 
@@ -294,7 +294,7 @@ local function Topbar(props: TopbarProps)
 								position = IconPosition.Left,
 							},
 							variant = Foundation.Enums.BadgeVariant.Contrast,
-							size = Foundation.Enums.InputSize.Small,
+							size = Foundation.Enums.BadgeSize.XSmall,
 						})
 						else nil,
 
@@ -304,7 +304,7 @@ local function Topbar(props: TopbarProps)
 							text = "Internal",
 							icon = IconName.Tilt,
 							variant = Foundation.Enums.BadgeVariant.Contrast,
-							size = Foundation.Enums.InputSize.Small,
+							size = Foundation.Enums.BadgeSize.XSmall,
 						})
 						else nil,
 				}),
@@ -324,7 +324,7 @@ local function Topbar(props: TopbarProps)
 							onActivated = function()
 								setIsEmbedDialogOpen(true)
 							end,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 
@@ -340,7 +340,7 @@ local function Topbar(props: TopbarProps)
 								setIsHelpMenuOpen(true)
 							end,
 							ref = helpButtonRef,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 
@@ -364,7 +364,7 @@ local function Topbar(props: TopbarProps)
 									flipbookStore.navigation.navigateTo("Home")
 								end
 							end,
-							size = InputSize.Small,
+							size = InputSize.XSmall,
 						}),
 					}),
 				}),
@@ -405,7 +405,7 @@ local function Topbar(props: TopbarProps)
 			HelpMenu = e(Menu, {
 				anchorRef = helpButtonRef,
 				isOpen = isHelpMenuOpen,
-				size = InputSize.Small,
+				size = InputSize.XSmall,
 				items = {
 					{
 						id = "About",

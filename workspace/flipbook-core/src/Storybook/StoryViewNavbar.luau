@@ -45,14 +45,14 @@ local function StoryViewNavbar(props: Props)
 			Magnify = e(Foundation.IconButton, {
 				icon = Foundation.Enums.IconName.MagnifyingGlassPlus,
 				onActivated = props.onZoomIn or noop,
-				size = Foundation.Enums.InputSize.Small,
+				size = Foundation.Enums.InputSize.XSmall,
 				LayoutOrder = nextLayoutOrder(),
 			}),
 
 			Minify = e(Foundation.IconButton, {
 				icon = Foundation.Enums.IconName.MagnifyingGlassMinus,
 				onActivated = props.onZoomOut or noop,
-				size = Foundation.Enums.InputSize.Small,
+				size = Foundation.Enums.InputSize.XSmall,
 				LayoutOrder = nextLayoutOrder(),
 			}),
 		}),
@@ -70,30 +70,30 @@ local function StoryViewNavbar(props: Props)
 
 		Explorer = e(Foundation.Button, {
 			text = "Explorer",
-			size = Foundation.Enums.ButtonSize.Small,
+			size = Foundation.Enums.ButtonSize.XSmall,
 			onActivated = props.onExplorer or noop,
 			LayoutOrder = nextLayoutOrder(),
 		}),
 
 		ViewCode = e(Foundation.Button, {
 			text = "View Code",
-			size = Foundation.Enums.ButtonSize.Small,
+			size = Foundation.Enums.ButtonSize.XSmall,
 			onActivated = props.onViewCode or noop,
 			LayoutOrder = nextLayoutOrder(),
 		}),
 
 		PreviewInViewport = e(Foundation.Button, {
 			text = "Preview in Viewport",
-			size = Foundation.Enums.ButtonSize.Small,
+			size = Foundation.Enums.ButtonSize.XSmall,
 			onActivated = props.onPreviewInViewport or noop,
 			LayoutOrder = nextLayoutOrder(),
 		}),
 
 		ColorModeSelection = e(Foundation.Dropdown.Root, {
-			size = Foundation.Enums.InputSize.Small,
+			size = Foundation.Enums.InputSize.XSmall,
 			label = "",
 			onItemChanged = onColorModeChanged,
-			width = UDim.new(0, 150),
+			width = UDim.new(0, 120),
 			value = userSettings.colorMode,
 			items = {
 				{

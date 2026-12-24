@@ -54,7 +54,7 @@ local function SettingsView()
 	local children: { [string]: React.Node } = {}
 	for _, group in settingsByGroup do
 		children[group.name] = React.createElement(Foundation.Text, {
-			tag = "auto-xy text-title-large padding-x-small padding-top-large padding-bottom-small",
+			tag = "auto-xy text-title-small padding-x-small padding-top-small padding-bottom-xxsmall",
 			Text = group.name,
 			LayoutOrder = nextLayoutOrder(),
 		})
@@ -69,7 +69,7 @@ local function SettingsView()
 
 	if flipbookStore.story.getMode() ~= AppMode.EmbeddedClient then
 		children.Telemetry = React.createElement(Foundation.Text, {
-			tag = "auto-xy text-title-large padding-x-small padding-top-large padding-bottom-small",
+			tag = "auto-xy text-title-small padding-x-small padding-top-small padding-bottom-xxsmall",
 			Text = "Telemetry",
 			LayoutOrder = nextLayoutOrder(),
 		})
@@ -90,22 +90,22 @@ local function SettingsView()
 		},
 	}, {
 		Wrapper = React.createElement(Foundation.View, {
-			tag = "size-full-0 auto-y col gap-medium padding-medium",
+			tag = "size-full-0 auto-y col gap-small padding-small",
 		}, {
 			Title = React.createElement(Foundation.View, {
 				LayoutOrder = nextLayoutOrder(),
-				tag = "align-y-center auto-y padding-right-small row size-full-0",
+				tag = "align-y-center auto-y padding-right-xsmall row size-full-0",
 			}, {
 				Title = React.createElement(Foundation.Text, {
 					LayoutOrder = nextLayoutOrder(),
 					Text = "Settings",
-					tag = "auto-y size-full-0 shrink text-align-x-left text-heading-large padding-small",
+					tag = "auto-y size-full-0 shrink text-align-x-left text-heading-small padding-x-small padding-y-xsmall",
 				}),
 
 				Close = React.createElement(Foundation.IconButton, {
 					LayoutOrder = nextLayoutOrder(),
 					icon = Foundation.Enums.IconName.X,
-					size = Foundation.Enums.InputSize.Small,
+					size = Foundation.Enums.InputSize.XSmall,
 					onActivated = function()
 						flipbookStore.navigation.navigateTo("Home")
 					end,
@@ -114,7 +114,7 @@ local function SettingsView()
 			}),
 
 			Settings = React.createElement(Foundation.View, {
-				tag = "size-full-0 auto-y col gap-xlarge",
+				tag = "size-full-0 auto-y col gap-medium",
 				LayoutOrder = nextLayoutOrder(),
 			}, children),
 		}),

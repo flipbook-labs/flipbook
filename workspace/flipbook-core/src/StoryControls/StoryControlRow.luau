@@ -126,7 +126,7 @@ local function StoryControlRow(props: Props)
 	}, {
 		Content = e(Foundation.View, {
 			LayoutOrder = 1,
-			tag = "align-y-center auto-y gap-small padding-small row size-full-0",
+			tag = "align-y-center auto-y gap-small padding-x-small padding-y-xsmall row size-full-0",
 		}, {
 			Title = e(Foundation.Text, {
 				LayoutOrder = 1,

@@ -106,6 +106,7 @@ local function StoryControls(props: StoryControlsProps)
 				},
 				defaultActiveTabId = "controls",
 				fillBehavior = Foundation.Enums.FillBehavior.Fit,
+				size = Foundation.Enums.InputSize.XSmall,
 				LayoutOrder = 1,
 			}),
 		}),
@@ -128,19 +129,19 @@ local function StoryControls(props: StoryControlsProps)
 			}, {
 				Content = e(View, {
 					LayoutOrder = 1,
-					tag = "auto-y align-y-center gap-small padding-small row size-full-0",
+					tag = "auto-y align-y-center gap-small padding-x-small padding-y-xsmall row size-full-0",
 				}, {
 					Name = e(Text, {
 						LayoutOrder = 1,
 						Size = UDim2.fromScale(0.2, 0),
 						Text = "Name",
-						tag = "auto-y content-muted text-align-x-left text-title-small",
+						tag = "auto-y content-muted text-align-x-left text-label-small",
 					}),
 
 					Control = e(Text, {
 						LayoutOrder = 2,
 						Text = "Control",
-						tag = "auto-y content-muted fill text-align-x-left text-title-small",
+						tag = "auto-y content-muted fill text-align-x-left text-label-small",
 					}),
 				}),
 

@@ -17,11 +17,11 @@ export type Props = {
 
 local function StoryMeta(props: Props)
 	return e(Foundation.View, {
-		tag = "size-full-0 auto-y col gap-small",
+		tag = "size-full-0 auto-y col gap-xsmall",
 		LayoutOrder = props.layoutOrder,
 	}, {
 		Title = e(Foundation.Text, {
-			tag = "auto-xy text-heading-medium",
+			tag = "auto-xy text-heading-small",
 			Text = props.story.name,
 			LayoutOrder = nextLayoutOrder(),
 		}),
