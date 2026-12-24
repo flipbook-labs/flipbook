@@ -153,8 +153,8 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 					tag = "auto-xy",
 				}, {
 					Tooltip = e(Tooltip, {
-						align = PopoverAlign.End,
-						side = PopoverSide.Top,
+						align = PopoverAlign.Center,
+						side = PopoverSide.Left,
 						title = if isCollapsed then "Expand Panel" else "Collapse Panel",
 					}, {
 						Trigger = e(IconButton, {

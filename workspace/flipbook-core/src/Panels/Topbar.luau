@@ -347,8 +347,8 @@ local function Topbar(props: TopbarProps)
 
 					Settings = e(Tooltip, {
 						LayoutOrder = 3,
-						align = PopoverAlign.End,
-						side = PopoverSide.Bottom,
+						align = PopoverAlign.Center,
+						side = PopoverSide.Left,
 						title = "Settings",
 					}, {
 						Trigger = e(IconButton, {
