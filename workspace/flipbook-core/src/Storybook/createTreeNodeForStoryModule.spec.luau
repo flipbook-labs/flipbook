@@ -1,28 +1,15 @@
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local JestGlobals = require("@pkg/JestGlobals")
-local Storyteller = require("@pkg/Storyteller")
 
 local TreeView = require("@root/TreeView")
 local createTreeNodeForStoryModule = require("./createTreeNodeForStoryModule")
 
+local createLoadedStorybook = FlipbookStoryteller.createLoadedStorybook
 local expect = JestGlobals.expect
 local test = JestGlobals.test
 
-type LoadedStory = Storyteller.LoadedStory<unknown>
-
-local function makeStory(id: string, name: string): LoadedStory
-	return {
-		id = id,
-		name = name,
-		story = function()
-			return nil
-		end,
-		source = Instance.new("ModuleScript"),
-		storybook = {
-			name = "Storybook",
-			source = Instance.new("ModuleScript"),
-			storyRoots = {},
-		},
-	}
+local function emptyStory()
+	return nil
 end
 
 test("creates a leaf while story metadata is loading", function()
@@ -44,7 +31,13 @@ test("keeps single-story modules as one leaf", function()
 		status = "Loaded",
 		name = "Buttons",
 		stories = {
-			makeStory("default", "Primary"),
+			{
+				id = "default",
+				name = "Primary",
+				story = emptyStory,
+				source = storyModule,
+				storybook = createLoadedStorybook(),
+			},
 		},
 	})
 
@@ -57,13 +50,26 @@ end)
 test("creates an ordered group for multi-story modules", function()
 	local storyModule = Instance.new("ModuleScript")
 	storyModule.Name = "Button.story"
+	local storybook = createLoadedStorybook()
 
 	local node = createTreeNodeForStoryModule(storyModule, {
 		status = "Loaded",
 		name = "Buttons",
 		stories = {
-			makeStory("secondary", "Secondary"),
-			makeStory("primary", "Primary"),
+			{
+				id = "secondary",
+				name = "Secondary",
+				story = emptyStory,
+				source = storyModule,
+				storybook = storybook,
+			},
+			{
+				id = "primary",
+				name = "Primary",
+				story = emptyStory,
+				source = storyModule,
+				storybook = storybook,
+			},
 		},
 	})
 	local children = node.getChildren()

@@ -1,12 +1,14 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local FlipbookAgents = require("@workspace/flipbook-agents/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
 local Storyteller = require("@pkg/Storyteller")
 
-local FlipbookAgents = require("@workspace/flipbook-agents/src")
-local constants = require("@root/constants")
-local getInstanceFromPath = require("@root/Common/getInstanceFromPath")
-local getInstancePath = require("@root/Common/getInstancePath")
+local FLIPBOOK_RUNTIME_TAG = FlipbookRuntime.FLIPBOOK_RUNTIME_TAG
+local getInstanceFromPath = FlipbookStorage.getInstanceFromPath
+local getInstancePath = FlipbookStorage.getInstancePath
 
 type AppAdapter = FlipbookAgents.AppAdapter
 type StorybookInfo = FlipbookAgents.StorybookInfo
@@ -26,16 +28,10 @@ export type Dependencies = {
 	openStory: (storyModule: ModuleScript, storybook: LoadedStorybook?) -> (),
 }
 
-local function serializeStorybook(storybook: LoadedStorybook): StorybookInfo
-	return {
-		name = storybook.name,
-		path = getInstancePath(storybook.source),
-	}
-end
-
 local function serializeStory(story: ModuleScript, storybook: LoadedStorybook?): StoryInfo
+	local name = story.Name:gsub("%.story$", "")
 	return {
-		name = story.Name:gsub("%.story$", ""),
+		name = name,
 		path = getInstancePath(story),
 		storybook = if storybook then getInstancePath(storybook.source) else nil,
 	}
@@ -82,7 +78,7 @@ local function createAppAdapter(dependencies: Dependencies): AppAdapter
 				error(`embedFlipbook parent not found: {parentPath}`)
 			end
 
-			local existing = CollectionService:GetTagged(constants.FLIPBOOK_RUNTIME_TAG)
+			local existing = CollectionService:GetTagged(FLIPBOOK_RUNTIME_TAG)
 			if #existing > 0 and not overwrite then
 				error(
 					`Flipbook runtime already exists at {getInstancePath(existing[1])}; pass overwrite = true to replace it`
@@ -93,9 +89,12 @@ local function createAppAdapter(dependencies: Dependencies): AppAdapter
 		end,
 
 		listStorybooks = function()
-			local result = {}
+			local result: { StorybookInfo } = {}
 			for _, storybook in dependencies.getStorybooks().available do
-				table.insert(result, serializeStorybook(storybook))
+				table.insert(result, {
+					name = storybook.name,
+					path = getInstancePath(storybook.source),
+				})
 			end
 			return result
 		end,

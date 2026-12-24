@@ -1,21 +1,21 @@
 local Selection = game:GetService("Selection")
 
 local Charm = require("@pkg/Charm")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local Storyteller = require("@pkg/Storyteller")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
-local AppMode = require("@root/Enums/AppMode")
-local CommonTypes = require("@root/Common/types")
 local StorySelectionKind = require("@root/Storybook/StorySelectionKind")
-local createLoadedStorybook = require("@root/Storybook/createLoadedStorybook")
-local createStoryControlsStore = require("@root/StoryControls/createStoryControlsStore")
 local types = require("@root/Storybook/types")
 
-type AppMode = AppMode.AppMode
+local createLoadedStorybook = FlipbookStoryteller.createLoadedStorybook
+
+type AppMode = FlipbookRuntime.AppMode
 type LoadedStorybook = Storyteller.LoadedStorybook
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 type SelectedStory = types.SelectedStory
-type StoryControlsStore = createStoryControlsStore.StoryControlsStore
+type StoryControlsStore = FlipbookStoryteller.StoryControlsStore
 type StorySelection = types.StorySelection
 type StorySelectionKind = StorySelectionKind.StorySelectionKind
 type TelemetryClient = Telemetry.TelemetryClient

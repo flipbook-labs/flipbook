@@ -1,11 +1,11 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local Storyteller = require("@pkg/Storyteller")
 
-local CommonTypes = require("@root/Common/types")
 local useColorMode = require("@root/Common/useColorMode")
 
 type ColorMode = useColorMode.ColorMode
-type Pluginlike = CommonTypes.Pluginlike
+type Pluginlike = FlipbookRuntime.Pluginlike
 
 export type SelectedStory = {
 	kind: "Story",

@@ -1,47 +1,25 @@
+local FlipbookAgents = require("@workspace/flipbook-agents/src")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Telemetry = require(script.Parent.Parent["flipbook-telemetry"])
 
-local AppMode = require("@root/Enums/AppMode")
-local CommonTypes = require("@root/Common/types")
+local AppErrorFallback = require("@root/Common/AppErrorFallback")
 local ContextProviders = require("@root/Common/ContextProviders")
-local EmbeddingTypes = require("@root/Embedding/types")
-local FlipbookAgents = require("@workspace/flipbook-agents/src")
+local ErrorBoundary = require("@root/Common/ErrorBoundary")
 local FlipbookApp = require("@root/FlipbookApp")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
 local logger = require("@root/logger")
 
-type AppMode = AppMode.AppMode
+type AppMode = FlipbookRuntime.AppMode
 type AgentController = FlipbookAgents.AgentController
-type LaunchData = EmbeddingTypes.LaunchData
-type Pluginlike = CommonTypes.Pluginlike
+type LaunchData = FlipbookRuntime.LaunchData
+type Pluginlike = FlipbookRuntime.Pluginlike
 type TelemetryClient = Telemetry.TelemetryClient
 
-export type Options = {
-	launchData: LaunchData?,
-	plugin: Pluginlike?,
-	overlayGui: GuiBase2d?,
-	mode: AppMode?,
-	agentController: AgentController?,
-	telemetry: TelemetryClient?,
-	trackLifecycleTelemetry: boolean?,
-}
+local AppMode = FlipbookRuntime.AppMode
 
-local defaultPlugin: Pluginlike = {
-	GetMouse = function()
-		-- PluginMouse can't be created outside a plugin. This stand-in only has
-		-- the Icon field Flipbook sets, which doesn't satisfy PluginMouse's type.
-		-- lute-lint-ignore(no_any)
-		return {
-			Icon = "",
-		} :: any
-	end,
-	GetSetting = function()
-		return nil
-	end,
-	OpenScript = function() end,
-	SetSetting = function() end,
-}
+export type Options = FlipbookRuntime.AppMountOptions
 
 local function stopwatch(callback: () -> ()): string
 	local start = os.clock()
@@ -52,7 +30,7 @@ end
 local function createFlipbookApp(container: GuiBase2d, options: Options?)
 	local root = ReactRoblox.createRoot(container)
 	local appOptions: Options = options or {}
-	local appPlugin = appOptions.plugin or defaultPlugin
+	local appPlugin = appOptions.plugin or FlipbookRuntime.defaultPlugin
 	local appMode: AppMode = appOptions.mode or AppMode.PluginWidget
 	local trackLifecycleTelemetry = appOptions.trackLifecycleTelemetry ~= false
 
@@ -84,7 +62,18 @@ local function createFlipbookApp(container: GuiBase2d, options: Options?)
 			store = newStore,
 			agentController = appOptions.agentController,
 		}, {
-			FlipbookApp = React.createElement(FlipbookApp),
+			-- An error that escapes the app shows a way to reload it, instead of
+			-- unmounting Flipbook until Studio restarts.
+			ErrorBoundary = React.createElement(ErrorBoundary, {
+				fallback = function(problem: string, reset: () -> ())
+					return React.createElement(AppErrorFallback, {
+						problem = problem,
+						onReload = reset,
+					})
+				end,
+			}, {
+				FlipbookApp = React.createElement(FlipbookApp),
+			}),
 		})
 	end
 

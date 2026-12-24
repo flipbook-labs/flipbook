@@ -33,6 +33,7 @@ export type Options = {
 export type StoryModuleRecordsStore = {
 	getRequests: () -> { StoryRequest },
 	getRecords: () -> StoryModuleRecords,
+	refresh: () -> (),
 	start: () -> (),
 	releaseAll: () -> (),
 }
@@ -81,8 +82,11 @@ end
 	Storybook's roots do.
 
 	Nothing is requested until `start` is called. From then on the store
-	requests modules as they're discovered and releases them as they go away,
-	until `releaseAll` releases every request.
+	requests modules as Storybooks and orphans change, and releases them as
+	they go away, until `releaseAll` releases every request. Because
+	Storyteller's loaded Storybooks signal does not fire when modules are added
+	to or removed from an existing story root, call `refresh` after story-root
+	changes to re-scan the roots.
 
 	`getRecords` groups records by Storybook source, then keys them by Story
 	module. A module that hasn't loaded yet has no record. The table stays the
@@ -90,8 +94,16 @@ end
 ]=]
 local function createStoryModuleRecordsStore(options: Options): StoryModuleRecordsStore
 	local runtime: Runtime = options.runtime or Storyteller
+	--[[
+		Storyteller's loaded Storybooks signal does not update when a Story
+		module is added to or removed from an existing story root. `refresh`
+		bumps this counter so `getRequests` re-scans the roots, requests new
+		modules, and releases ones that are gone.
+	]]
+	local getRevision, setRevision = Charm.signal(0)
 
 	local getRequests = Charm.computed(function(previous: { StoryRequest }?): { StoryRequest }
+		getRevision()
 		local requests: { StoryRequest } = {}
 		local seen: { [ModuleScript]: boolean } = {}
 
@@ -257,9 +269,16 @@ local function createStoryModuleRecordsStore(options: Options): StoryModuleRecor
 		table.clear(activeRequests)
 	end
 
+	local function refresh()
+		setRevision(function(previous)
+			return previous + 1
+		end)
+	end
+
 	return {
 		getRequests = getRequests,
 		getRecords = getRecords,
+		refresh = refresh,
 		start = start,
 		releaseAll = releaseAll,
 	}

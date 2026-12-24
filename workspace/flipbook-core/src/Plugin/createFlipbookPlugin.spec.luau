@@ -2,8 +2,6 @@ local JestGlobals = require("@pkg/JestGlobals")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
-local CommonTypes = require("@root/Common/types")
-
 local ConsentState = Telemetry.ConsentState
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach
@@ -12,7 +10,6 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-type Pluginlike = CommonTypes.Pluginlike
 type TelemetryClient = Telemetry.TelemetryClient
 
 -- Required in beforeEach, after it mocks the modules they depend on.
@@ -28,7 +25,7 @@ beforeEach(function()
 	mockAppTelemetry = nil
 	mockSentEvents = {}
 
-	jest.mock(script.Parent.Parent.Http.requestAsync, function()
+	jest.mock(script.Parent.Parent.Parent["flipbook-http"].requestAsync, function()
 		return function(_url: string, options: { body: { eventName: string } })
 			table.insert(mockSentEvents, options.body.eventName)
 			return nil
@@ -67,14 +64,15 @@ end)
 
 local function createPlugin(): TelemetryClient
 	local settings: { [string]: unknown } = {}
-	local plugin: Pluginlike = {
-		GetSetting = function(_self, key: string)
+	-- lute-lint-ignore(no_any)
+	local plugin: any = {
+		GetSetting = function(_self: unknown, key: string)
 			return settings[key]
 		end,
-		SetSetting = function(_self, key: string, value: unknown)
+		SetSetting = function(_self: unknown, key: string, value: unknown)
 			settings[key] = value
 		end,
-	} :: Pluginlike
+	}
 
 	act(function()
 		flipbookPlugin = createFlipbookPlugin(plugin, widget)

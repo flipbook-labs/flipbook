@@ -2,6 +2,166 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.9.0
+
+Features 4 · Changes 3 · Fixes 2 · Dependencies 1 · Internal 19
+
+### Features
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-light.png" alt="Stories" height="18" align="texttop" /></picture> Upgrade Storyteller to 1.17.0 for live Storybook discovery and UI Labs Color3 and Object controls. ([#778](https://github.com/flipbook-labs/flipbook/pull/778))
+
+<details>
+<summary>Details</summary>
+
+Storybooks added or removed while Flipbook is open now update automatically, UI Labs Color3 and Object controls are supported, and Boolean controls that default to true pass false when turned off.
+
+</details>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-light.png" alt="Stories" height="18" align="texttop" /></picture> Play imperative Story journeys from a new tabbed Controls and Journeys bottom drawer. ([#789](https://github.com/flipbook-labs/flipbook/pull/789))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-light.png" alt="Stories" height="18" align="texttop" /></picture> Show a persistent spring-following virtual mouse cursor with click ripples and drag trails during journey playback. ([#790](https://github.com/flipbook-labs/flipbook/pull/790))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-controls-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-controls-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-controls-light.png" alt="Controls" height="18" align="texttop" /></picture> Show native Explorer class icons beside selected instances in InstancePicker. ([#805](https://github.com/flipbook-labs/flipbook/pull/805))
+
+### Changes
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-light.png" alt="Stories" height="18" align="texttop" /></picture> Upgrade Storyteller to 1.18.1 for clearer story and control validation errors and a smaller bundle. ([#792](https://github.com/flipbook-labs/flipbook/pull/792))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-light.png" alt="Stories" height="18" align="texttop" /></picture> Wrap story and storybook error messages, show the module's source, and add a button to open the script. ([#776](https://github.com/flipbook-labs/flipbook/pull/776))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-app-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-app-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-app-light.png" alt="App" height="18" align="texttop" /></picture> Rework panel resizing with UIDragDetector, viewport-aware bounds, snap-to-close collapsing, and sidebar/controls toggles. ([#786](https://github.com/flipbook-labs/flipbook/pull/786))
+
+### Fixes
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-sidebar-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-sidebar-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-sidebar-light.png" alt="Sidebar" height="18" align="texttop" /></picture> Keep the first Story you open selected instead of it deselecting itself. ([#771](https://github.com/flipbook-labs/flipbook/pull/771))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-sidebar-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-sidebar-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-sidebar-light.png" alt="Sidebar" height="18" align="texttop" /></picture> Show Stories added to, removed from, or renamed in a Storybook while Flipbook is open. ([#775](https://github.com/flipbook-labs/flipbook/pull/775))
+
+### Dependencies
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-app-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-app-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-app-light.png" alt="App" height="18" align="texttop" /></picture> Remove the ReactSpring dependency and fade profile usernames with TweenService. ([#803](https://github.com/flipbook-labs/flipbook/pull/803))
+
+### Internal
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.png" alt="Tooling" height="18" align="texttop" /></picture> Give `lute run build` real subcommands, and reject a mistyped one instead of building the plugin. ([#758](https://github.com/flipbook-labs/flipbook/pull/758))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.png" alt="Contributing" height="18" align="texttop" /></picture> Catch GitHub's file input in the story-screenshots skill when it opens the picker through showPicker. ([#756](https://github.com/flipbook-labs/flipbook/pull/756))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-release-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-release-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-release-light.png" alt="Release" height="18" align="texttop" /></picture> Keep Flipbook's version in wally.lock in step with wally.toml when publishing a release. ([#755](https://github.com/flipbook-labs/flipbook/pull/755))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.png" alt="CI" height="18" align="texttop" /></picture> Fold the bundle size comment's charts into a dropdown so the comment is shorter. ([#763](https://github.com/flipbook-labs/flipbook/pull/763))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.png" alt="Contributing" height="18" align="texttop" /></picture> Make the Open Cloud key optional for contributors and create .env during install. ([#760](https://github.com/flipbook-labs/flipbook/pull/760))
+
+<details>
+<summary>See 14 more</summary>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-build-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-build-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-build-light.png" alt="Build" height="18" align="texttop" /></picture> Leave spec and story files out of local prod builds that run after a dev or beta build. ([#757](https://github.com/flipbook-labs/flipbook/pull/757))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.png" alt="CI" height="18" align="texttop" /></picture> Let fork pull requests build their test place and Storybook preview again. ([#769](https://github.com/flipbook-labs/flipbook/pull/769))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.png" alt="Tooling" height="18" align="texttop" /></picture> Add `lute run test --studio`, which runs `.studio.spec` modules in a local Studio with real mouse input. ([#761](https://github.com/flipbook-labs/flipbook/pull/761))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.png" alt="Tooling" height="18" align="texttop" /></picture> Add Studio journeys that sync and type Stories in while Flipbook is open. ([#774](https://github.com/flipbook-labs/flipbook/pull/774))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.png" alt="CI" height="18" align="texttop" /></picture> Install CI's tools once per run and share them between jobs, so busy days stop running out of GitHub API calls. ([#780](https://github.com/flipbook-labs/flipbook/pull/780))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.png" alt="Contributing" height="18" align="texttop" /></picture> Add video-evidence verification and Studio instance cleanup guidance to the Studio MCP and screenshot skills. ([#783](https://github.com/flipbook-labs/flipbook/pull/783))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.png" alt="Contributing" height="18" align="texttop" /></picture> Let `lute run screenshot` capture Flipbook's plugin widget, and fix it failing on current versions of Studio. ([#777](https://github.com/flipbook-labs/flipbook/pull/777))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.png" alt="Contributing" height="18" align="texttop" /></picture> Trim Greptile reply instructions from AGENTS.md and the merge policy. ([#791](https://github.com/flipbook-labs/flipbook/pull/791))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.png" alt="Tooling" height="18" align="texttop" /></picture> Upgrade Lute, StyLua, Luau LSP, Changewrite, CodeQuality, and Lute package pins across the repo and CI workflows. ([#796](https://github.com/flipbook-labs/flipbook/pull/796))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-app-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-app-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-app-light.png" alt="App" height="18" align="texttop" /></picture> Use GetPropertyChangedSignal for Source updates in useModuleSource. ([#808](https://github.com/flipbook-labs/flipbook/pull/808))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.png" alt="Tooling" height="18" align="texttop" /></picture> Rename Studio specs to .journey, run them on the real React scheduler, and add the shared QueryDescendants journey runner. ([#787](https://github.com/flipbook-labs/flipbook/pull/787))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-packages-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-packages-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-packages-light.png" alt="Packages" height="18" align="texttop" /></picture> Move runtime bootstrap, HTTP transport, settings persistence, and Storyteller glue into dedicated workspace packages. ([#785](https://github.com/flipbook-labs/flipbook/pull/785))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-agents-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-agents-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-agents-light.png" alt="Agents" height="18" align="texttop" /></picture> Update story-screenshots video guidance to prefer window-targeted capture and stop before closing Studio. ([#807](https://github.com/flipbook-labs/flipbook/pull/807))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-app-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-app-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-app-light.png" alt="App" height="18" align="texttop" /></picture> Configure DragHandle's UIDragDetector for axis dragging and embedded cursors, mirroring onto PluginMouse in Studio. ([#804](https://github.com/flipbook-labs/flipbook/pull/804))
+
+</details>
+
+## v2.8.0
+
+Features 1 · Fixes 1 · Internal 3
+
+### Features
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-preview-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-preview-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-preview-light.png" alt="Preview" height="18" align="texttop" /></picture> When an edit to a Story fails to load, keep showing the last version that loaded, with the error over the preview. ([#734](https://github.com/flipbook-labs/flipbook/pull/734))
+
+### Fixes
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-preview-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-preview-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-preview-light.png" alt="Preview" height="18" align="texttop" /></picture> Show a Story's error in its preview instead of closing Flipbook, and offer to reload Flipbook if something else goes wrong. ([#733](https://github.com/flipbook-labs/flipbook/pull/733))
+
+### Internal
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.png" alt="Contributing" height="18" align="texttop" /></picture> Describe how to overlay local Storyteller and ModuleLoader builds into a Flipbook worktree. ([#747](https://github.com/flipbook-labs/flipbook/pull/747))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.png" alt="CI" height="18" align="texttop" /></picture> Link pull request previews to a build of the pull request's Flipbook alongside the release. ([#638](https://github.com/flipbook-labs/flipbook/pull/638))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.png" alt="CI" height="18" align="texttop" /></picture> Fix pull request Storybook previews, which failed when deploying to the second place. ([#751](https://github.com/flipbook-labs/flipbook/pull/751))
+
+## v2.7.0
+
+Features 2 · Changes 2 · Fixes 2 · Dependencies 1 · Internal 8
+
+### Features
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-agents-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-agents-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-agents-light.png" alt="Agents" height="18" align="texttop" /></picture> Connect the plugin to the agent runtime so tools can find and open stories, edit their controls, and embed Flipbook. ([#639](https://github.com/flipbook-labs/flipbook/pull/639))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-stories-light.png" alt="Stories" height="18" align="texttop" /></picture> Add a theme picker for Foundation app themes. Stories receive `colorMode` and `themeName`, and `theme` is deprecated. ([#663](https://github.com/flipbook-labs/flipbook/pull/663))
+
+<details>
+<summary>Details</summary>
+
+Missing saved settings now use their defaults instead of resetting every setting, and a saved `theme` setting migrates to `colorMode`.
+
+</details>
+
+### Changes
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-build-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-build-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-build-light.png" alt="Build" height="18" align="texttop" /></picture> Leave packages the plugin never requires out of release builds, which shrinks Flipbook from 4.3 MB to 2.7 MB. ([#731](https://github.com/flipbook-labs/flipbook/pull/731))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-packages-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-packages-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-packages-light.png" alt="Packages" height="18" align="texttop" /></picture> Stop shipping Roblox's copy of React alongside Flipbook's own. ([#745](https://github.com/flipbook-labs/flipbook/pull/745))
+
+### Fixes
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-telemetry-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-telemetry-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-telemetry-light.png" alt="Telemetry" height="18" align="texttop" /></picture> Wait for explicit consent before collecting anonymous telemetry. ([#655](https://github.com/flipbook-labs/flipbook/pull/655))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-embedded-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-embedded-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-embedded-light.png" alt="Embedded" height="18" align="texttop" /></picture> Upgrade Storyteller to 1.14.0 so opening a Story in Play mode no longer crashes. ([#725](https://github.com/flipbook-labs/flipbook/pull/725))
+
+### Dependencies
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.png" alt="Tooling" height="18" align="texttop" /></picture> Move to Changewrite v0.16.0, AgentSkills v0.9.0, Storyteller v1.13.0, and ModuleLoader v0.13.0. ([#711](https://github.com/flipbook-labs/flipbook/pull/711))
+
+### Internal
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.png" alt="Contributing" height="18" align="texttop" /></picture> Apply the Greptile changelog length rule to `summary` and let `body` run longer. ([#716](https://github.com/flipbook-labs/flipbook/pull/716))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-packages-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-packages-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-packages-light.png" alt="Packages" height="18" align="texttop" /></picture> Get ModuleLoader through Storyteller instead of pinning it separately. ([#707](https://github.com/flipbook-labs/flipbook/pull/707))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-build-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-build-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-build-light.png" alt="Build" height="18" align="texttop" /></picture> Declare the `workspace/` members as a Lute package workspace. ([#690](https://github.com/flipbook-labs/flipbook/pull/690))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-docs-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-docs-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-docs-light.png" alt="Docs" height="18" align="texttop" /></picture> Document every surface Flipbook runs on and who can use it. ([#722](https://github.com/flipbook-labs/flipbook/pull/722))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-tooling-light.png" alt="Tooling" height="18" align="texttop" /></picture> Add a screenshot task and skill so agents attach Story screenshots to pull requests. ([#602](https://github.com/flipbook-labs/flipbook/pull/602))
+
+<details>
+<summary>See 3 more</summary>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-release-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-release-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-release-light.png" alt="Release" height="18" align="texttop" /></picture> Publish the plugin from Lute through Open Cloud, which fixes the nightly dev plugin publish and drops Lune and rbxasset. ([#736](https://github.com/flipbook-labs/flipbook/pull/736))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-contributing-light.png" alt="Contributing" height="18" align="texttop" /></picture> Add a Visuals section to the pull request template for screenshots and video. ([#741](https://github.com/flipbook-labs/flipbook/pull/741))
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook/main/.changes/assets/kind-ci-light.png" alt="CI" height="18" align="texttop" /></picture> Report the size of every build on each pull request. ([#742](https://github.com/flipbook-labs/flipbook/pull/742))
+
+</details>
+
 ## v2.6.0
 
 Flipbook now runs inside Roblox experiences as well as the Studio plugin, and a shared preview link opens straight to the stories it names. Story controls gain color, date, multi-select, slider, and Object inputs, and changing one no longer rerenders the whole panel.

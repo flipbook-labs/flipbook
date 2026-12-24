@@ -7,7 +7,9 @@ local createTreeNodesForStorybook = require("./createTreeNodesForStorybook")
 local expect = JestGlobals.expect
 local test = JestGlobals.test
 
-type LoadedStory = Storyteller.LoadedStory<unknown>
+local function emptyStory()
+	return nil
+end
 
 test("creates and selects each Story from a Storybook-keyed record", function()
 	local storybookSource = Instance.new("ModuleScript")
@@ -21,24 +23,25 @@ test("creates and selects each Story from a Storybook-keyed record", function()
 		source = storybookSource,
 		storyRoots = { storyRoot },
 	}
-	local function makeStory(id: string, name: string): LoadedStory
-		return {
-			id = id,
-			name = name,
-			story = function()
-				return nil
-			end,
-			source = storyModule,
-			storybook = storybook,
-		}
-	end
 
 	local record: Storyteller.LoadedStoryModule = {
 		status = "Loaded",
 		name = "Buttons",
 		stories = {
-			makeStory("primary", "Primary"),
-			makeStory("secondary", "Secondary"),
+			{
+				id = "primary",
+				name = "Primary",
+				story = emptyStory,
+				source = storyModule,
+				storybook = storybook,
+			},
+			{
+				id = "secondary",
+				name = "Secondary",
+				story = emptyStory,
+				source = storyModule,
+				storybook = storybook,
+			},
 		},
 	}
 	local root = createTreeNodesForStorybook(storybook, {

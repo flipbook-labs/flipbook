@@ -1,9 +1,11 @@
 local Charm = require("@pkg/Charm")
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local Storyteller = require("@pkg/Storyteller")
 
-local createLoadedStorybook = require("@root/Storybook/createLoadedStorybook")
 local createStoryModuleRecordsStore = require("./createStoryModuleRecordsStore")
+
+local createLoadedStorybook = FlipbookStoryteller.createLoadedStorybook
 
 local afterEach = JestGlobals.afterEach
 local expect = JestGlobals.expect
@@ -247,6 +249,41 @@ test("releases a module's request when it's no longer listed", function()
 
 	store.releaseAll()
 	toggle:Destroy()
+end)
+
+test("refresh picks up added and removed modules under an existing Storybook", function()
+	local fake = createFakeRuntime()
+	local root = createFolder()
+	createStoryModule("Button", root)
+	fake.setStorybooks({ createStorybook("Components", { root }) })
+
+	local store = createStoryModuleRecordsStore({
+		orphanedStorybook = createLoadedStorybook(),
+		runtime = fake.runtime,
+	})
+	store.start()
+
+	local added = createStoryModule("Toggle", root)
+	store.refresh()
+
+	expect(#store.getRequests()).toBe(2)
+	expect(fake.log).toEqual({
+		"request Button.story Background",
+		"request Toggle.story Background",
+	})
+
+	added.Parent = nil
+	store.refresh()
+
+	expect(#store.getRequests()).toBe(1)
+	expect(fake.log).toEqual({
+		"request Button.story Background",
+		"request Toggle.story Background",
+		"release Toggle.story Background",
+	})
+
+	store.releaseAll()
+	added:Destroy()
 end)
 
 test("keeps its request list when Storyteller publishes an equivalent one", function()

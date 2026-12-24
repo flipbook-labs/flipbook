@@ -1,4 +1,5 @@
 local Charm = require("@pkg/Charm")
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 local Sift = require("@pkg/Sift")
@@ -7,14 +8,17 @@ local TreeView = require("@root/TreeView")
 
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local PinnedInstanceStore = require("@root/Storybook/PinnedInstanceStore")
-local createLoadedStorybook = require("@root/Storybook/createLoadedStorybook")
 local createStoryModuleRecordsStore = require("@root/Storybook/createStoryModuleRecordsStore")
 local createTreeNodeForStoryModule = require("@root/Storybook/createTreeNodeForStoryModule")
 local createTreeNodesForStorybook = require("@root/Storybook/createTreeNodesForStorybook")
 local doesTreeNodeMatchSearch = require("@root/Storybook/doesTreeNodeMatchSearch")
 local findTreeNodeFromPath = require("@root/TreeView/findTreeNodeFromPath")
+local syncStoryNodes = require("@root/Storybook/syncStoryNodes")
 local useLastOpenedStory = require("@root/Storybook/useLastOpenedStory")
 local usePrevious = require("@root/Common/usePrevious")
+
+local createLoadedStorybook = FlipbookStoryteller.createLoadedStorybook
+local watchStoryRoots = FlipbookStoryteller.watchStoryRoots
 
 type LastOpenedStory = useLastOpenedStory.LastOpenedStory
 type TreeNodeStore = TreeView.TreeNodeStore
@@ -57,6 +61,18 @@ local function getSelectedStoryNode(node: TreeNodeStore): TreeNodeStore?
 	return node.findFirstDescendant(function(descendant)
 		return descendant.getIsSelected()
 	end)
+end
+
+local function getSelectedStoryNodeForModule(node: TreeNodeStore, storyModule: ModuleScript): TreeNodeStore?
+	if node.getIsSelected() and node.getInstance() == storyModule then
+		return node
+	end
+	for _, child in node.getChildren() do
+		if child.getInstance() == storyModule and child.getIsSelected() then
+			return child
+		end
+	end
+	return nil
 end
 
 local function findStoryNode(node: TreeNodeStore, storyId: string?): TreeNodeStore?
@@ -158,7 +174,16 @@ local function StorybookTreeView(props: Props)
 	local storybooks = useStorybooks()
 	local orphanedStoryModules = useOrphanedStoryModules()
 	local nodesByInstance = useRef<<{ [Instance]: TreeNodeStore }>>({})
+	local stopWatchingByInstance = useRef<<{ [Instance]: () -> () }>>({})
 	local orphanedStorybook = useMemo(createLoadedStorybook, {})
+
+	local stopWatching = useCallback(function(instance: Instance)
+		local cleanup = stopWatchingByInstance.current[instance]
+		if cleanup then
+			cleanup()
+			stopWatchingByInstance.current[instance] = nil
+		end
+	end, {})
 
 	local pinnedInstanceStore = useSignalState(PinnedInstanceStore.get)
 
@@ -265,6 +290,8 @@ local function StorybookTreeView(props: Props)
 	end, { storyModuleRecordsStore })
 	local storyRequests = useSignalState(storyModuleRecordsStore.getRequests, { storyModuleRecordsStore })
 	local storyModuleRecords = useSignalState(storyModuleRecordsStore.getRecords, { storyModuleRecordsStore })
+	local storyModuleRecordsRef = useRef(storyModuleRecords)
+	storyModuleRecordsRef.current = storyModuleRecords
 
 	local pinnedChildren = useSignalState(pinned.getChildren)
 	local pinnedNodes = useSignalState(rootNode.getPinnedDescendants)
@@ -335,6 +362,7 @@ local function StorybookTreeView(props: Props)
 				local wasExpanded = if previousNode then previousNode.getIsExpanded() else false
 				local previousSelection = if previousNode then getSelectedStoryNode(previousNode) else nil
 				if previousNode then
+					stopWatching(storybook.source)
 					storybookByNodeId.current[previousNode.id] = nil
 					unavailableStorybookByNodeId.current[previousNode.id] = nil
 					previousNode.parentTo(nil)
@@ -356,6 +384,44 @@ local function StorybookTreeView(props: Props)
 				end
 				storyModuleNodesByStorybookSource.current[storybook.source] = storyModuleNodes
 				recordSignaturesByStorybookSource.current[storybook.source] = recordSignatures
+
+				--[[
+					`useStorybooks` does not fire when Story modules are added to,
+					removed from, or renamed inside existing story roots. Watching
+					the roots syncs rows in place, updates the cached tree and
+					module indexes before refreshing `storyModuleRecordsStore` (so
+					the updated `storyRequests` does not trigger a full Storybook
+					rebuild), and lets the records store request new modules and
+					release gone ones.
+				]]
+				stopWatchingByInstance.current[storybook.source] = watchStoryRoots(storybook, function()
+					local currentStorybook = storybookByNodeId.current[node.id] or storybook
+					local currentRecords = storyModuleRecordsRef.current
+					local previousModuleNodes = storyModuleNodesByStorybookSource.current[currentStorybook.source] or {}
+					local previousSignatures = recordSignaturesByStorybookSource.current[currentStorybook.source] or {}
+
+					syncStoryNodes(node, currentStorybook, currentRecords)
+
+					local updatedStoryModules = Storyteller.findStoryModulesForStorybook(currentStorybook)
+					storybookTreeSignaturesBySource.current[currentStorybook.source] =
+						getStorybookTreeSignature(currentStorybook, updatedStoryModules)
+					local updatedModuleNodes = indexStoryModuleNodes(node, updatedStoryModules)
+					local updatedSignatures: { [ModuleScript]: string } = {}
+					local recordsForStorybook = currentRecords[currentStorybook.source]
+					for storyModule, moduleNode in updatedModuleNodes do
+						if previousModuleNodes[storyModule] == moduleNode then
+							updatedSignatures[storyModule] = previousSignatures[storyModule]
+						else
+							local record = if recordsForStorybook then recordsForStorybook[storyModule] else nil
+							if record then
+								updatedSignatures[storyModule] = getRecordSignature(record)
+							end
+						end
+					end
+					storyModuleNodesByStorybookSource.current[currentStorybook.source] = updatedModuleNodes
+					recordSignaturesByStorybookSource.current[currentStorybook.source] = updatedSignatures
+					storyModuleRecordsStore.refresh()
+				end)
 
 				if pinnedInstanceStore.isPinned(storybook.source) then
 					node.setIsPinned(true)
@@ -383,6 +449,8 @@ local function StorybookTreeView(props: Props)
 		{
 			storybooks.available,
 			storyRequests,
+			storyModuleRecordsStore,
+			stopWatching,
 			pinnedInstanceStore.isPinned,
 			pinned,
 			rootNode,
@@ -404,6 +472,7 @@ local function StorybookTreeView(props: Props)
 					continue
 				end
 
+				stopWatching(source)
 				storybookByNodeId.current[previousNode.id] = nil
 				previousNode.parentTo(nil)
 				storyModuleNodesByStorybookSource.current[source] = nil
@@ -423,7 +492,7 @@ local function StorybookTreeView(props: Props)
 				node.expandUp()
 			end
 		end
-	end, { storybooks.unavailable, unavailableStorybooks })
+	end, { storybooks.unavailable, stopWatching, unavailableStorybooks } :: { unknown })
 
 	-- Convert orphaned stories into nodes
 	useEffect(
@@ -488,13 +557,18 @@ local function StorybookTreeView(props: Props)
 				continue
 			end
 
-			local previousSelection = getSelectedStoryNode(previousNode)
+			local previousSelection = getSelectedStoryNodeForModule(previousNode, request.storyModule)
 			local storyId = if previousSelection then previousSelection.getStoryId() else nil
 			local nextNode = createTreeNodeForStoryModule(request.storyModule, record)
 			nextNode.setIsExpanded(previousNode.getIsExpanded())
 			local nextSelection = if previousSelection then findStoryNode(nextNode, storyId) else nil
 
 			Charm.batch(function()
+				for _, child in previousNode.getChildren() do
+					if child.getInstance() ~= request.storyModule then
+						child.parentTo(nextNode)
+					end
+				end
 				nextNode.parentTo(parent)
 				previousNode.parentTo(nil)
 				if nextSelection then
@@ -530,6 +604,7 @@ local function StorybookTreeView(props: Props)
 
 			for instance, node in nodesByInstance.current do
 				if not table.find(instances, instance) then
+					stopWatching(instance)
 					node.parentTo(nil)
 					storybookByNodeId.current[node.id] = nil
 					unavailableStorybookByNodeId.current[node.id] = nil
@@ -555,8 +630,18 @@ local function StorybookTreeView(props: Props)
 			storybooks.unavailable,
 			orphanedStoryModules,
 			orphanedStorybook,
+			stopWatching,
 		} :: { unknown }
 	)
+
+	useEffect(function()
+		return function()
+			for _, cleanup in stopWatchingByInstance.current do
+				cleanup()
+			end
+			table.clear(stopWatchingByInstance.current)
+		end
+	end, {})
 
 	-- Open the requested story, or reopen the story from the previous session.
 	local wasInitialStoryOpened = useRef(false)
@@ -587,7 +672,9 @@ local function StorybookTreeView(props: Props)
 
 			if node and node.getIcon() == TreeView.TreeNodeIcon.Story then
 				wasInitialStoryOpened.current = true
-				node.activate()
+				if not node.getIsSelected() then
+					node.activate()
+				end
 				node.expandUp()
 			end
 		end,
