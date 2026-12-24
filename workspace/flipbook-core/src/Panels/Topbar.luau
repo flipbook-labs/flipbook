@@ -118,6 +118,7 @@ local function Topbar(props: TopbarProps)
 				layout = {
 					FillDirection = Enum.FillDirection.Horizontal,
 					Padding = UDim.new(0, tokens.Padding.XSmall),
+					VerticalAlignment = Enum.VerticalAlignment.Center,
 				},
 			}, {
 				SidebarToggle = props.onToggleSidebar ~= nil and e(View, {
@@ -151,7 +152,7 @@ local function Topbar(props: TopbarProps)
 
 				Zoom = e(View, {
 					LayoutOrder = 1,
-					tag = "auto-x row size-0-full",
+					tag = "align-y-center auto-x row size-0-full",
 				}, {
 					ZoomIn = e(Tooltip, {
 						LayoutOrder = 1,
@@ -189,7 +190,7 @@ local function Topbar(props: TopbarProps)
 
 				Views = e(View, {
 					LayoutOrder = 3,
-					tag = "auto-x row size-0-full",
+					tag = "align-y-center auto-x row size-0-full",
 				}, {
 					Source = e(Tooltip, {
 						LayoutOrder = 1,
@@ -280,7 +281,7 @@ local function Topbar(props: TopbarProps)
 							text = "Development",
 							icon = IconName.Code,
 							variant = Foundation.Enums.BadgeVariant.Neutral,
-							size = Foundation.Enums.BadgeSize.XSmall,
+							size = Foundation.Enums.BadgeSize.Small,
 						})
 						else nil,
 
@@ -294,7 +295,7 @@ local function Topbar(props: TopbarProps)
 								position = IconPosition.Left,
 							},
 							variant = Foundation.Enums.BadgeVariant.Contrast,
-							size = Foundation.Enums.BadgeSize.XSmall,
+							size = Foundation.Enums.BadgeSize.Small,
 						})
 						else nil,
 
@@ -304,7 +305,7 @@ local function Topbar(props: TopbarProps)
 							text = "Internal",
 							icon = IconName.Tilt,
 							variant = Foundation.Enums.BadgeVariant.Contrast,
-							size = Foundation.Enums.BadgeSize.XSmall,
+							size = Foundation.Enums.BadgeSize.Small,
 						})
 						else nil,
 				}),

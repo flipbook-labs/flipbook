@@ -40,7 +40,7 @@ local function Sidebar(props: SidebarProps)
 		{
 			Search = e(View, {
 				LayoutOrder = 1,
-				tag = "auto-y padding-x-small padding-y-xsmall size-full-0",
+				tag = "align-y-center padding-x-small row size-full-1000",
 			}, {
 				SearchBar = e(SearchInput, {
 					onChanged = onSearchTermChanged,

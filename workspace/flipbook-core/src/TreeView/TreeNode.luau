@@ -177,13 +177,13 @@ local function TreeNode(props: TreeNodeProps)
 				padding = {
 					left = UDim.new(0, tokens.Padding.Small * #ancestors),
 				},
-				tag = "align-y-center auto-y gap-xsmall padding-right-xsmall padding-y-xsmall row size-full-0",
+				tag = "align-y-center auto-y gap-small padding-right-small padding-y-small row size-full-0",
 				ref = ref,
 			}, {
 				Icon = e(Icon, {
 					LayoutOrder = 1,
 					name = iconName,
-					size = IconSize.XSmall,
+					size = IconSize.Small,
 					style = iconStyle,
 					variant = if isSelected then IconVariant.Filled else nil,
 				}),
