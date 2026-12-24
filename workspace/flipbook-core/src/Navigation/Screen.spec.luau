@@ -21,7 +21,12 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-local openedScripts: { Instance } = {}
+type OpenedScript = {
+	script: LuaSourceContainer,
+	lineNumber: number?,
+}
+
+local openedScripts: { OpenedScript } = {}
 
 -- Required in beforeEach, after Foundation and PluginStore are mocked.
 local Screen: typeof(require("./Screen"))
@@ -34,8 +39,11 @@ beforeEach(function()
 	openedScripts = {}
 
 	local fakePlugin = MockPlugin.new()
-	fakePlugin.OpenScript = function(_self, scriptToOpen: LuaSourceContainer)
-		table.insert(openedScripts, scriptToOpen)
+	fakePlugin.OpenScript = function(_self, scriptToOpen: LuaSourceContainer, lineNumber: number?)
+		table.insert(openedScripts, {
+			script = scriptToOpen,
+			lineNumber = lineNumber,
+		})
 	end
 
 	jest.mock(script.Parent.Parent.Parent.Parent.RobloxPackages.Foundation, function()
@@ -120,19 +128,24 @@ test("shows a working script button for unavailable storybooks in plugin mode", 
 	local storybookModule = renderUnavailableStorybook(AppMode.PluginWidget)
 
 	expect(hasMountedText("Failed to load Broken")).toBe(true)
-	local openButton = findButton("Open in Script Editor")
-	assert(openButton, 'no "Open in Script Editor" button')
+	local openButton = findButton("Open at Line 1")
+	assert(openButton, 'no "Open at Line 1" button')
 
 	act(function()
 		openButton.onActivated()
 	end)
 
-	expect(openedScripts).toEqual({ storybookModule })
+	expect(openedScripts).toEqual({
+		{
+			script = storybookModule,
+			lineNumber = 1,
+		},
+	})
 end)
 
 test("hides the script button for unavailable storybooks in embedded mode", function()
 	renderUnavailableStorybook(AppMode.EmbeddedClient)
 
 	expect(hasMountedText("Failed to load Broken")).toBe(true)
-	expect(findButton("Open in Script Editor")).toBeNil()
+	expect(findButton("Open at Line 1")).toBeNil()
 end)

@@ -36,8 +36,8 @@ return {
 				return React.createElement(StoryError, {
 					storyModule = sampleModule,
 					errorMessage = 'Invalid controls schema: control "count" (Number): default value "-10" must be a number within the range [0, 100]',
-					onOpenScript = function()
-						print("Open script")
+					onOpenScript = function(lineNumber)
+						print("Open script at line", lineNumber)
 					end,
 				})
 			end,
@@ -53,8 +53,8 @@ return {
 				return React.createElement(StoryError, {
 					storyModule = script,
 					errorMessage = result,
-					onOpenScript = function()
-						print("Open script")
+					onOpenScript = function(lineNumber)
+						print("Open script at line", lineNumber)
 					end,
 				})
 			end,

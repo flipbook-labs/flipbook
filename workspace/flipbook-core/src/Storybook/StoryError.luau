@@ -7,6 +7,7 @@ local SelectableTextLabel = require("@root/Common/SelectableTextLabel")
 local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
 local useModuleSource = require("@root/Common/useModuleSource")
 
+local locateErrorInSource = FlipbookStoryteller.locateErrorInSource
 local parseStoryError = FlipbookStoryteller.parseStoryError
 
 local ButtonVariant = Foundation.Enums.ButtonVariant
@@ -16,6 +17,7 @@ local InputSize = Foundation.Enums.InputSize
 
 local e = React.createElement
 local useEffect = React.useEffect
+local useMemo = React.useMemo
 local useState = React.useState
 local useTokens = Foundation.Hooks.useTokens
 
@@ -23,10 +25,31 @@ export type Props = {
 	LayoutOrder: number?,
 	errorMessage: string,
 	storyModule: ModuleScript?,
-	onOpenScript: (() -> ())?,
+	onOpenScript: ((lineNumber: number?) -> ())?,
 	title: string?,
 	sourceTitle: string?,
 }
+
+local function formatHighlightedLinesHint(lines: { [number]: boolean }): string?
+	local sorted: { number } = {}
+	for lineNumber in lines do
+		table.insert(sorted, lineNumber)
+	end
+	if #sorted == 0 then
+		return nil
+	end
+
+	table.sort(sorted)
+	if #sorted == 1 then
+		return `Line {sorted[1]} highlighted.`
+	end
+
+	local labels: { string } = {}
+	for _, lineNumber in sorted do
+		table.insert(labels, tostring(lineNumber))
+	end
+	return `Lines {table.concat(labels, ", ")} highlighted.`
+end
 
 local function StoryError(props: Props)
 	local tokens = useTokens()
@@ -40,8 +63,45 @@ local function StoryError(props: Props)
 	local storySource = useModuleSource(props.storyModule)
 	local moduleFullName = if props.storyModule then props.storyModule:GetFullName() else nil
 
+	local located = useMemo(
+		function()
+			if not storySource then
+				return {
+					lines = {} :: { [number]: boolean },
+					firstLine = nil :: number?,
+				}
+			end
+
+			local moduleName = if props.storyModule then props.storyModule.Name else nil
+			return locateErrorInSource(storySource, props.errorMessage, moduleName, moduleFullName)
+		end,
+		{
+			storySource,
+			props.errorMessage,
+			props.storyModule,
+			moduleFullName,
+		} :: { unknown }
+	)
+
 	local heading = props.title
 		or (if props.storyModule then `Failed to load {props.storyModule.Name}` else "Failed to load story")
+
+	local locationHint = if moduleFullName and located.firstLine
+		then `{moduleFullName} (line {located.firstLine})`
+		elseif moduleFullName then moduleFullName
+		elseif located.firstLine then `Line {located.firstLine}`
+		else nil
+
+	local highlightedHint = formatHighlightedLinesHint(located.lines)
+	local sourceHint = if highlightedHint and props.onOpenScript
+		then `{highlightedHint} Click any line to open it in the Script Editor.`
+		elseif highlightedHint then highlightedHint
+		elseif props.onOpenScript then "Click any line to open it in the Script Editor."
+		else nil
+
+	local openScriptButtonText = if located.firstLine
+		then `Open at Line {located.firstLine}`
+		else "Open in Script Editor"
 
 	return e(Foundation.ScrollView, {
 		LayoutOrder = props.LayoutOrder,
@@ -84,23 +144,23 @@ local function StoryError(props: Props)
 						}),
 					}),
 
-					ModulePath = moduleFullName ~= nil and e(Foundation.Text, {
+					ModulePath = locationHint ~= nil and e(Foundation.Text, {
 						LayoutOrder = 2,
-						Text = moduleFullName,
+						Text = locationHint,
 						tag = "size-full-0 auto-y content-muted text-caption-medium text-align-x-left text-wrap",
 					}),
 				}),
 
 				OpenInScriptEditor = props.onOpenScript ~= nil and e(Foundation.Button, {
 					LayoutOrder = 2,
-					text = "Open in Script Editor",
+					text = openScriptButtonText,
 					icon = IconName.Code,
 					variant = ButtonVariant.Emphasis,
 					size = InputSize.Small,
 					testId = "open-story-script",
 					onActivated = function()
 						if props.onOpenScript then
-							props.onOpenScript()
+							props.onOpenScript(located.firstLine)
 						end
 					end,
 				}),
@@ -140,15 +200,28 @@ local function StoryError(props: Props)
 				LayoutOrder = nextLayoutOrder(),
 				tag = "size-full-0 auto-y col gap-medium",
 			}, {
-				Title = e(Foundation.Text, {
+				Header = e(Foundation.View, {
 					LayoutOrder = 1,
-					Text = props.sourceTitle or "Story Source",
-					tag = "auto-xy content-emphasis text-heading-small text-align-x-left",
+					tag = "size-full-0 auto-y col gap-xsmall",
+				}, {
+					Title = e(Foundation.Text, {
+						LayoutOrder = 1,
+						Text = props.sourceTitle or "Story Source",
+						tag = "auto-xy content-emphasis text-heading-small text-align-x-left",
+					}),
+
+					Hint = sourceHint ~= nil and e(Foundation.Text, {
+						LayoutOrder = 2,
+						Text = sourceHint,
+						tag = "size-full-0 auto-y content-muted text-caption-medium text-align-x-left text-wrap",
+					}),
 				}),
 
 				SourceCode = e(CodeBlock, {
 					layoutOrder = 2,
 					source = storySource,
+					highlightedLines = located.lines,
+					onLineActivated = props.onOpenScript,
 				}),
 			}),
 

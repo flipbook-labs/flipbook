@@ -22,9 +22,9 @@ local function StorybookError(props: Props)
 	local plugin = useSignalState(pluginStore.getPlugin)
 	local storybookSource = props.unavailableStorybook.storybook.source
 
-	local onOpenScript = useCallback(function()
+	local onOpenScript = useCallback(function(lineNumber: number?)
 		if plugin then
-			plugin:OpenScript(storybookSource)
+			plugin:OpenScript(storybookSource, lineNumber)
 		end
 	end, { plugin, storybookSource } :: { unknown })
 
