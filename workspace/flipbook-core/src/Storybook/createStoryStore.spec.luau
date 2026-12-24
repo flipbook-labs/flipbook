@@ -127,4 +127,26 @@ describe("story-scoped state", function()
 
 		expect(store.getZoom()).toBe(0.25)
 	end)
+
+	test("forwards optional line numbers from viewCode to plugin:OpenScript", function()
+		local plugin = MockPlugin.new()
+		local openedScript: LuaSourceContainer? = nil
+		local openedLine: number? = nil
+		plugin.OpenScript = function(_self, targetScript: LuaSourceContainer, lineNumber: number?)
+			openedScript = targetScript
+			openedLine = lineNumber
+		end
+
+		local store = createStoryStore({
+			mode = AppMode.PluginWidget,
+			plugin = plugin,
+		})
+		local storyModule = createStoryModule()
+		store.openStory(storyModule, createLoadedStorybook())
+
+		store.viewCode(42)
+
+		expect(openedScript).toBe(storyModule)
+		expect(openedLine).toBe(42)
+	end)
 end)

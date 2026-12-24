@@ -46,7 +46,7 @@ export type StoryStore = {
 	getZoom: () -> number,
 	setStoryContainer: (storyContainer: GuiBase2d?) -> (),
 	viewportPreview: () -> (),
-	viewCode: () -> (),
+	viewCode: (lineNumber: number?) -> (),
 	viewExplorer: () -> (),
 	zoomIn: () -> (),
 	zoomOut: () -> (),
@@ -130,14 +130,18 @@ local function createStoryStore(options: Options): StoryStore
 		end)
 	end
 
-	local function viewCode()
+	local function viewCode(lineNumber: number?)
 		local selectedStory = getSelectedStory()
 		if selectedStory == nil then
 			return
 		end
 
-		Selection:Set({ selectedStory.storyModule })
-		options.plugin:OpenScript(selectedStory.storyModule)
+		-- Selection:Set requires Plugin security, which non-plugin runtimes and
+		-- Open Cloud test runs do not grant.
+		pcall(function()
+			Selection:Set({ selectedStory.storyModule })
+		end)
+		options.plugin:OpenScript(selectedStory.storyModule, lineNumber)
 	end
 
 	local function viewExplorer()
