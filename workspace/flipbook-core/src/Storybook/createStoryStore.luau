@@ -40,11 +40,14 @@ export type StoryStore = {
 	setActiveControlsStore: (store: StoryControlsStore?) -> (),
 
 	getAreStoryActionsDisabled: () -> boolean,
+	getIsInspecting: () -> boolean,
 	getIsMountedInViewport: () -> boolean,
 	getMode: () -> AppMode,
 	getStoryContainer: () -> GuiBase2d?,
 	getZoom: () -> number,
+	setIsInspecting: (isInspecting: boolean) -> (),
 	setStoryContainer: (storyContainer: GuiBase2d?) -> (),
+	toggleInspect: () -> (),
 	viewportPreview: () -> (),
 	viewCode: () -> (),
 	viewExplorer: () -> (),
@@ -58,6 +61,7 @@ local function createStoryStore(options: Options): StoryStore
 		kind = StorySelectionKind.None,
 	})
 	local getActiveControlsStore, setActiveControlsStore = Charm.signal<<StoryControlsStore?>>(nil)
+	local getIsInspecting, setIsInspectingSignal = Charm.signal(false)
 	local getIsMountedInViewport, setIsMountedInViewport = Charm.signal(false)
 	local getStoryContainer, setStoryContainer = Charm.signal<<GuiBase2d?>>(nil)
 	local getZoom, setZoom = Charm.signal(0)
@@ -98,6 +102,7 @@ local function createStoryStore(options: Options): StoryStore
 			setZoom(0)
 
 			if storyModule == nil then
+				setIsInspectingSignal(false)
 				setSelection({
 					kind = StorySelectionKind.None,
 				})
@@ -116,11 +121,30 @@ local function createStoryStore(options: Options): StoryStore
 	local function showUnavailableStorybook(unavailableStorybook: UnavailableStorybook)
 		Charm.batch(function()
 			setActiveControlsStore(nil)
+			setIsInspectingSignal(false)
 			setZoom(0)
 			setSelection({
 				kind = StorySelectionKind.UnavailableStorybook,
 				unavailableStorybook = unavailableStorybook,
 			})
+		end)
+	end
+
+	local function setIsInspecting(isInspecting: boolean)
+		if isInspecting and getSelectedStory() == nil then
+			return
+		end
+
+		setIsInspectingSignal(isInspecting)
+	end
+
+	local function toggleInspect()
+		if getSelectedStory() == nil then
+			return
+		end
+
+		setIsInspectingSignal(function(isInspecting)
+			return not isInspecting
 		end)
 	end
 
@@ -172,11 +196,14 @@ local function createStoryStore(options: Options): StoryStore
 		setActiveControlsStore = setActiveControlsStore,
 
 		getAreStoryActionsDisabled = getAreStoryActionsDisabled,
+		getIsInspecting = getIsInspecting,
 		getIsMountedInViewport = getIsMountedInViewport,
 		getMode = getMode,
 		getStoryContainer = getStoryContainer,
 		getZoom = getZoom,
+		setIsInspecting = setIsInspecting,
 		setStoryContainer = setStoryContainer,
+		toggleInspect = toggleInspect,
 		viewportPreview = viewportPreview,
 		viewCode = viewCode,
 		viewExplorer = viewExplorer,
