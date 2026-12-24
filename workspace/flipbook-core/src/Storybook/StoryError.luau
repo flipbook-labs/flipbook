@@ -1,11 +1,13 @@
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
 local CodeBlock = require("@root/Common/CodeBlock")
 local SelectableTextLabel = require("@root/Common/SelectableTextLabel")
 local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
-local parseStoryError = require("@root/Storybook/parseStoryError")
 local useModuleSource = require("@root/Common/useModuleSource")
+
+local parseStoryError = FlipbookStoryteller.parseStoryError
 
 local ButtonVariant = Foundation.Enums.ButtonVariant
 local IconName = Foundation.Enums.IconName

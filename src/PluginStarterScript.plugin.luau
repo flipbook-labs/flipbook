@@ -52,7 +52,7 @@ plugin.Unloading:Connect(flipbookPlugin.destroy)
 
 --[[
 	Dev builds (`BUILD_CHANNEL` is "development") expose a second gateway that
-	runs the `.studio.spec` modules, for `lute run test --studio`. The test
+	runs the `.journey` modules, for `lute run test --studio`. The test
 	runner is a dev-only workspace member that production builds leave out, so
 	it's looked up here rather than required by path, which the build would
 	fail to resolve.

@@ -5,6 +5,7 @@ export type AgentController = types.AgentController
 export type AppAdapter = types.AppAdapter
 export type Controls = types.Controls
 export type CurrentStory = types.CurrentStory
+export type MovableSurface = types.MovableSurface
 export type StoryAdapter = types.StoryAdapter
 export type StoryInfo = types.StoryInfo
 export type StorybookInfo = types.StorybookInfo

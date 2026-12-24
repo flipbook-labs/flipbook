@@ -1,11 +1,13 @@
 local Charm = require("@pkg/Charm")
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 
-local AppMode = require("@root/Enums/AppMode")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local StorySelectionKind = require("@root/Storybook/StorySelectionKind")
 local createFlipbookStore = require("./createFlipbookStore")
 local navigationEnums = require("@root/Navigation/enums")
+
+local AppMode = FlipbookRuntime.AppMode
 
 local expect = JestGlobals.expect
 local test = JestGlobals.test

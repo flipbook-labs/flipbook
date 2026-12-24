@@ -1,16 +1,17 @@
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local React = require("@pkg/React")
 local Storyteller = require("@pkg/Storyteller")
 
 local AgentContext = require("@root/Agent/AgentContext")
-local createStoryControlsStore = require("@root/StoryControls/createStoryControlsStore")
-local getInstancePath = require("@root/Common/getInstancePath")
-local parseControlValues = require("@root/Agent/parseControlValues")
 
+local getInstancePath = FlipbookStorage.getInstancePath
+local parseControlValues = FlipbookStoryteller.parseControlValues
 local useEffect = React.useEffect
 
 type StoryControlsSchema = Storyteller.StoryControlsSchema
-type StoryControlsStore = createStoryControlsStore.StoryControlsStore
-type StoryControlValue = Storyteller.StoryControlValue | { Storyteller.StoryControlValue }
+type StoryControlsStore = FlipbookStoryteller.StoryControlsStore
+type StoryControlValue = FlipbookStoryteller.StoryControlValue
 
 export type LoadedStory = {
 	controls: StoryControlsSchema?,

@@ -1,14 +1,16 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local FlipbookAgents = require("@workspace/flipbook-agents/src")
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Storyteller = require("@pkg/Storyteller")
 
 local AgentContext = require("@root/Agent/AgentContext")
-local FlipbookAgents = require("@workspace/flipbook-agents/src")
-local getInstancePath = require("@root/Common/getInstancePath")
 local useAgentRegistration = require("@root/Agent/useAgentRegistration")
+
+local getInstancePath = FlipbookStorage.getInstancePath
 
 local act = ReactRoblox.act
 local afterEach = JestGlobals.afterEach

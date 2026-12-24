@@ -13,9 +13,14 @@ A map of the codebase and the build pipeline that turns it into a distributable 
 flipbook/
   src/                     # Thin plugin and embedded-runtime bootstraps
   workspace/
-    flipbook-core/         # React app, story browser, settings, and telemetry
+    flipbook-core/         # React app, story browser, navigation, and settings views
     flipbook-agents/       # AgentGateway actions, controller, and protocol types
-    flipbook-journeys/     # Studio specs that drive the whole app with real input
+    flipbook-http/         # HTTP transport, feedback, and telemetry transport wiring
+    flipbook-runtime/      # Host bootstraps, Pluginlike, build metadata, launch data, runtime cloning
+    flipbook-storage/      # Plugin settings persistence, DataModel path helpers, and safe service lookup
+    flipbook-storyteller/  # Storyteller adapters: controls store, root watching, control and error parsing
+    flipbook-telemetry/    # Consent-gated telemetry client and event protocol types
+    flipbook-journeys/     # Story Journeys runner, playback controller, virtual cursor, and .journey specs
     test-runner/           # Jest runner
     example/               # Dogfood Stories and components
     code-samples/          # Source-backed documentation examples

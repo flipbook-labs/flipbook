@@ -1,8 +1,10 @@
+local FlipbookStorage = require("@workspace/flipbook-storage/src")
 local Storyteller = require("@pkg/Storyteller")
 
 local TreeView = require("@root/TreeView")
 local createTreeNodeForStoryModule = require("@root/Storybook/createTreeNodeForStoryModule")
-local getAncestors = require("@root/Common/getAncestors")
+
+local getAncestors = FlipbookStorage.getAncestors
 
 type TreeNodeStore = TreeView.TreeNodeStore
 type LoadedStorybook = Storyteller.LoadedStorybook

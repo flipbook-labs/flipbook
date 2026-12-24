@@ -26,7 +26,7 @@ If Studio MCP reports `Not connected to the WS host`, ask the user to enable Stu
 
 ## Drive Flipbook
 
-Find the gateway named `FlipbookAgentGateway` and follow the protocol in the shared `agent-gateway/use-agent-gateway` skill. The plugin puts it in `CoreGui` in the Edit data model. Embedded Flipbook puts one in `LocalPlayer.PlayerGui` in the Client data model during Play mode, with the discovery, navigation, and control actions only. If neither is there, the build you're running predates the gateway, so use the [embedded Play-mode workflow](#input-checks) for navigation as well as capture.
+Find the gateway named `FlipbookAgentGateway` and follow the protocol in the shared `agent-gateway/use-agent-gateway` skill. The plugin puts it in `CoreGui` in the Edit data model. Embedded Flipbook puts one in `LocalPlayer.PlayerGui` in the Client data model during Play mode, with the discovery, navigation, and control actions only. If neither is there, the build you're running predates the gateway, so use the [embedded Play-mode workflow](#embedded-flipbook) for navigation as well as capture.
 
 Call `list` first, then use this order:
 
@@ -101,4 +101,4 @@ grep -n '"Flipbook"' default.project.json
 git grep -n 'screenGui.Name = "Flipbook"' -- src/EmbeddedClientStarterScript.client.luau
 ```
 
-The plugin wires in its gateway with `createAgentGateway` in `workspace/flipbook-core/src/Plugin/createFlipbookPlugin.luau`, and the embedded app with `createEmbeddedAgentGateway` in `workspace/flipbook-core/src/Embedding/createEmbeddedFlipbookApp.luau`.
+The plugin wires in its gateway with `createAgentGateway` in `workspace/flipbook-runtime/src/createFlipbookPlugin.luau`, and the embedded app with `createEmbeddedAgentGateway` in `workspace/flipbook-runtime/src/createEmbeddedFlipbookApp.luau`.

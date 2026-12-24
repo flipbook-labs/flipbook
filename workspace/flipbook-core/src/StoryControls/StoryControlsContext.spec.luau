@@ -1,10 +1,10 @@
+local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
 local ReactRoblox = require("@pkg/ReactRoblox")
 local Storyteller = require("@pkg/Storyteller")
 
 local StoryControlsContext = require("@root/StoryControls/StoryControlsContext")
-local createStoryControlsStore = require("@root/StoryControls/createStoryControlsStore")
 local useStoryControlValue = require("@root/StoryControls/useStoryControlValue")
 local useStoryControlValues = require("@root/StoryControls/useStoryControlValues")
 
@@ -16,7 +16,7 @@ local ControlType = Storyteller.ControlType
 local container = Instance.new("Folder")
 local root = ReactRoblox.createRoot(container)
 
-local currentStore: createStoryControlsStore.StoryControlsStore? = nil
+local currentStore: FlipbookStoryteller.StoryControlsStore? = nil
 local currentValue: unknown = nil
 local currentValues: Storyteller.StoryControls? = nil
 
