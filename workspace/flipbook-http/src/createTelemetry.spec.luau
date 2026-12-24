@@ -22,6 +22,12 @@ local function createStubPlugin(): Pluginlike
 		SetSetting = function(_self: Pluginlike, key: string, value: unknown)
 			settings[key] = value
 		end,
+		GetMouse = function(): PluginMouse
+			-- lute-lint-ignore(no_any)
+			return {
+				Icon = "",
+			} :: any
+		end,
 		OpenScript = function() end,
 	}
 end

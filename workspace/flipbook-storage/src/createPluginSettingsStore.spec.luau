@@ -37,6 +37,12 @@ local function createStubPlugin(): Pluginlike
 			simulateDiskAccess()
 			settings[key] = value
 		end,
+		GetMouse = function(): PluginMouse
+			-- lute-lint-ignore(no_any)
+			return {
+				Icon = "rbxassetid://-1",
+			} :: any
+		end,
 		OpenScript = function() end,
 	}
 

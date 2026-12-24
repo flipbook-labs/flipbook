@@ -31,6 +31,12 @@ function MockPlugin:SetSetting(settingName: string, newValue: unknown)
 	self._settings[settingName] = newValue
 end
 
+function MockPlugin:GetMouse()
+	return {
+		Icon = "rbxassetid://-1",
+	}
+end
+
 function MockPlugin:OpenScript()
 	error("not implemented")
 end

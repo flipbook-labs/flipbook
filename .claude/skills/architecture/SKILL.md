@@ -9,7 +9,7 @@ This skill holds the contracts that the code does not make obvious. For repo lay
 
 ## Pluginlike and embedding
 
-Flipbook runs in two places: as a Studio plugin, and as a client-side app embedded in an experience. Both mount through `createFlipbookApp`, which takes a `Pluginlike` instead of the real `plugin` object. `Pluginlike` is declared in `workspace/flipbook-runtime/src/types.luau` and has three methods: `GetSetting`, `SetSetting`, and `OpenScript`.
+Flipbook runs in two places: as a Studio plugin, and as a client-side app embedded in an experience. Both mount through `createFlipbookApp`, which takes a `Pluginlike` instead of the real `plugin` object. `Pluginlike` is declared in `workspace/flipbook-runtime/src/types.luau` and has four methods: `GetMouse`, `GetSetting`, `SetSetting`, and `OpenScript`.
 
 The type is the decoupling point. Code in `flipbook-core` must not reach for any other member of `plugin`, because the embedded runtime has no plugin to call. When no plugin is passed, `createFlipbookApp` substitutes a stub (`defaultPlugin` from `flipbook-runtime`) whose settings reads return nil and whose `OpenScript` does nothing. If you need a new plugin capability, add it to `Pluginlike`, give the stub a safe default, and decide what the embedded context does without it.
 

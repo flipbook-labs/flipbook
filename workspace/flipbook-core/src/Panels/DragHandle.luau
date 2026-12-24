@@ -1,12 +1,16 @@
 local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
+local ReactCharm = require("@pkg/ReactCharm")
 local Sift = require("@pkg/Sift")
 
+local PluginStore = require("@root/Plugin/PluginStore")
 local types = require("@root/Panels/types")
 local useBrandAccent = require("@root/Common/useBrandAccent")
 
 local useCallback = React.useCallback
+local useEffect = React.useEffect
 local useRef = React.useRef
+local useSignalState = ReactCharm.useSignalState
 local useState = React.useState
 local useTokens = Foundation.Hooks.useTokens
 
@@ -33,6 +37,9 @@ local function DragHandle(providedProps: Props)
 	local brandAccent = useBrandAccent()
 	local tokens = useTokens()
 
+	local pluginStore = useSignalState(PluginStore.get)
+	local plugin = useSignalState(pluginStore.getPlugin)
+
 	local isDragging, setIsDragging = useState(false)
 	local isHovered, setIsHovered = useState(false)
 
@@ -47,6 +54,27 @@ local function DragHandle(providedProps: Props)
 	local isHorizontal = props.handle == types.DragHandle.Left or props.handle == types.DragHandle.Right
 	local dragAxis = if isHorizontal then Vector2.new(1, 0) else Vector2.new(0, 1)
 	local cursorIcon = if isHorizontal then props.hoverIconX else props.hoverIconY
+	local isActive = isHovered or isDragging
+
+	--[[
+		The UIDragDetector rendered below sets CursorIcon and ActivatedCursorIcon
+		to drive the resize cursor in embedded experiences (`ScreenGui`), where
+		`plugin` is a no-op stub. In a Studio plugin widget (`DockWidgetPluginGui`),
+		those properties don't update the widget cursor, so this also writes
+		`cursorIcon` to `plugin:GetMouse().Icon` while the handle is active.
+	]]
+	useEffect(function(): (() -> ())?
+		if not plugin or not isActive then
+			return nil
+		end
+
+		local mouse = plugin:GetMouse()
+		mouse.Icon = cursorIcon
+
+		return function()
+			mouse.Icon = ""
+		end
+	end, { plugin, isActive, cursorIcon } :: { unknown })
 
 	local onDragStart = useCallback(function(_rbx: UIDragDetector, inputPosition: Vector2)
 		dragOriginRef.current = inputPosition
@@ -109,8 +137,6 @@ local function DragHandle(providedProps: Props)
 		anchorPoint = Vector2.new(0, 0.5)
 		position = if props.handle == types.DragHandle.Bottom then UDim2.fromScale(0, 1) else UDim2.fromScale(0, 0)
 	end
-
-	local isActive = isHovered or isDragging
 
 	-- lute-lint-ignore(no_any)
 	local untypedOnMouseEnter, untypedOnMouseLeave = onMouseEnter :: any, onMouseLeave :: any
