@@ -144,22 +144,21 @@ local function createTelemetryClient(options: TelemetryOptions, createAnonymousI
 			return false
 		end
 
-		local previousConsent = getConsent()
 		local previousAnonymousId = anonymousId
 		if consent == ConsentState.Granted then
 			anonymousId = anonymousId or createAnonymousId()
-		else
-			anonymousId = nil
+			local saved = persist(consent)
+			if not saved then
+				anonymousId = previousAnonymousId
+				return false
+			end
+			setConsentSignal(consent)
+			return true
 		end
+
+		anonymousId = nil
 		setConsentSignal(consent)
-
-		local saved = persist(consent)
-		if not saved and consent == ConsentState.Granted then
-			anonymousId = previousAnonymousId
-			setConsentSignal(previousConsent)
-		end
-
-		return saved
+		return persist(consent)
 	end
 
 	local function capture(event: TelemetryEvent): boolean

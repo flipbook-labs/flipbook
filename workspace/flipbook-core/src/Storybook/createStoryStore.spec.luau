@@ -1,12 +1,14 @@
 local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local JestGlobals = require("@pkg/JestGlobals")
+local Telemetry = require("@workspace/flipbook-telemetry/src")
 
 local MockPlugin = require("@root/Testing/MockPlugin")
 local StorySelectionKind = require("@root/Storybook/StorySelectionKind")
 local createStoryStore = require("./createStoryStore")
 
 local AppMode = FlipbookRuntime.AppMode
+local ConsentState = Telemetry.ConsentState
 local createLoadedStorybook = FlipbookStoryteller.createLoadedStorybook
 local createStoryControlsStore = FlipbookStoryteller.createStoryControlsStore
 
@@ -14,11 +16,28 @@ local describe = JestGlobals.describe
 local expect = JestGlobals.expect
 local test = JestGlobals.test
 
-local function createStore()
+local function createStore(telemetry: Telemetry.TelemetryClient?)
 	return createStoryStore({
 		mode = AppMode.PluginWidget,
 		plugin = MockPlugin.new(),
+		telemetry = telemetry,
 	})
+end
+
+local function createTelemetryClient()
+	local sentEvents: { string } = {}
+	local client = Telemetry.create({
+		context = {
+			buildChannel = "test",
+			buildHash = "test",
+			buildVersion = "0.0.0",
+		},
+		transport = function(envelope)
+			table.insert(sentEvents, envelope.eventName)
+		end,
+	})
+	client.setConsent(ConsentState.Granted)
+	return client, sentEvents
 end
 
 local function createStoryModule(): ModuleScript
@@ -80,6 +99,25 @@ describe("story selection", function()
 		expect(store.getSelectionKind()).toBe(StorySelectionKind.UnavailableStorybook)
 		expect(store.getSelectedStory()).toBeUndefined()
 		expect(store.getUnavailableStorybook()).toBe(unavailableStorybook)
+	end)
+
+	test("captures StoryOpened when selecting a story and not when clearing selection", function()
+		local telemetry, sentEvents = createTelemetryClient()
+		local store = createStore(telemetry)
+		local storyModule = createStoryModule()
+
+		store.openStory(storyModule, createLoadedStorybook())
+		task.wait()
+
+		expect(store.getSelectionKind()).toBe(StorySelectionKind.Story)
+		expect(sentEvents).toEqual({ "StoryOpened" })
+
+		store.openStory(nil, nil)
+		task.wait()
+
+		expect(store.getSelectionKind()).toBe(StorySelectionKind.None)
+		expect(store.getSelectedStory()).toBeUndefined()
+		expect(sentEvents).toEqual({ "StoryOpened" })
 	end)
 end)
 

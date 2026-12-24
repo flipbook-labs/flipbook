@@ -110,7 +110,10 @@ local function createStoryStore(options: Options): StoryStore
 				storybook = storybook or defaultStorybook,
 			})
 		end)
-		reportStoryOpened()
+
+		if storyModule ~= nil then
+			reportStoryOpened()
+		end
 	end
 
 	local function showUnavailableStorybook(unavailableStorybook: UnavailableStorybook)

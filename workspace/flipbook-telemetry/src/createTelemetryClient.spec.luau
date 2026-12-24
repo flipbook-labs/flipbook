@@ -1,5 +1,6 @@
 local HttpService = game:GetService("HttpService")
 
+local Charm = require("@pkg/Charm")
 local JestGlobals = require("@pkg/JestGlobals")
 
 local ConsentState = require("@root/ConsentState")
@@ -242,12 +243,18 @@ describe("telemetry consent", function()
 
 	test("reports a grant that fails to save and keeps collection off", function()
 		local harness = createLoadedHarness()
+		local observedConsents: { ConsentState.ConsentState } = {}
+		local unsubscribe = Charm.subscribe(harness.client.getConsent, function(consent)
+			table.insert(observedConsents, consent)
+		end)
 		harness.failWrites()
 
 		expect(harness.client.setConsent(ConsentState.Granted)).toBe(false)
+		unsubscribe()
 
 		expect(harness.client.getConsent()).toBe(ConsentState.Unknown)
 		expect(harness.client.capture({ eventName = "AppOpened" })).toBe(false)
+		expect(observedConsents).toEqual({})
 		expect(#harness.getWarnings()).toBe(1)
 	end)
 
