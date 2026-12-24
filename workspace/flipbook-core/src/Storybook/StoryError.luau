@@ -117,7 +117,7 @@ local function StoryError(props: Props)
 				}),
 
 				Body = e(Foundation.View, {
-					tag = "size-full-0 auto-y padding-y-large padding-right-large",
+					tag = "size-full-0 auto-y padding-y-medium padding-right-medium",
 				}, {
 					LeftInset = e("UIPadding", {
 						PaddingLeft = UDim.new(0, 20),
@@ -138,7 +138,7 @@ local function StoryError(props: Props)
 
 			SourceSection = storySource ~= nil and e(Foundation.View, {
 				LayoutOrder = nextLayoutOrder(),
-				tag = "size-full-0 auto-y col gap-medium",
+				tag = "size-full-0 auto-y col gap-small",
 			}, {
 				Title = e(Foundation.Text, {
 					LayoutOrder = 1,
@@ -154,7 +154,7 @@ local function StoryError(props: Props)
 
 			StackSection = parsed.stackTrace ~= nil and e(Foundation.View, {
 				LayoutOrder = nextLayoutOrder(),
-				tag = "size-full-0 auto-y col gap-medium",
+				tag = "size-full-0 auto-y col gap-small",
 			}, {
 				Toggle = e(Foundation.Button, {
 					LayoutOrder = 1,
@@ -172,7 +172,7 @@ local function StoryError(props: Props)
 
 				StackCard = isStackExpanded and e(Foundation.View, {
 					LayoutOrder = 2,
-					tag = "size-full-0 auto-y bg-surface-100 radius-medium padding-large",
+					tag = "size-full-0 auto-y bg-surface-100 radius-medium padding-medium",
 				}, {
 					StackText = e(SelectableTextLabel, {
 						Size = UDim2.fromScale(1, 0),

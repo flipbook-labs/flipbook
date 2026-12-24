@@ -28,7 +28,7 @@ local function StoryProblemNotice(props: Props)
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
 		ZIndex = 2,
-		tag = "auto-y padding-medium size-full-0",
+		tag = "auto-y padding-small size-full-0",
 	}, {
 		Alert = e(Foundation.Alert, {
 			variant = AlertVariant.Feedback,

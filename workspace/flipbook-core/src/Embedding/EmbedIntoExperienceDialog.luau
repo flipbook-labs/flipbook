@@ -77,7 +77,7 @@ local function EmbedIntoExperienceDialog(props: Props)
 
 	if step == EmbedStep.SelectDestination then
 		content = e(Foundation.View, {
-			tag = "auto-xy col gap-large",
+			tag = "auto-xy col gap-medium",
 		}, {
 			Description = e(Foundation.Dialog.Text, {
 				LayoutOrder = nextLayoutOrder(),
@@ -110,7 +110,7 @@ local function EmbedIntoExperienceDialog(props: Props)
 	elseif step == EmbedStep.ConfirmOverwrite then
 		local existingRuntime = getExistingRuntime()
 		content = e(Foundation.View, {
-			tag = "auto-xy col gap-large",
+			tag = "auto-xy col gap-medium",
 		}, {
 			Description = e(Foundation.Dialog.Text, {
 				tag = "auto-xy text-wrap text-body-medium",
@@ -134,7 +134,7 @@ local function EmbedIntoExperienceDialog(props: Props)
 		}
 	elseif step == EmbedStep.Success then
 		content = e(Foundation.View, {
-			tag = "auto-xy col gap-large",
+			tag = "auto-xy col gap-medium",
 		}, {
 			Description = e(Foundation.Dialog.Text, {
 				tag = "auto-xy text-wrap text-body-medium",

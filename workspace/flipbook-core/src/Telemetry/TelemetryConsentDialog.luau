@@ -64,7 +64,7 @@ local function TelemetryConsentDialog(): React.Node?
 			LayoutOrder = nextLayoutOrder(),
 		}, {
 			Wrapper = React.createElement(Foundation.View, {
-				tag = "auto-xy col gap-large",
+				tag = "auto-xy col gap-medium",
 			}, {
 				MainParagraph = React.createElement(Foundation.Dialog.Text, {
 					tag = "auto-xy text-wrap text-body-medium",
@@ -82,6 +82,7 @@ local function TelemetryConsentDialog(): React.Node?
 					label = "Help improve Flipbook by sending anonymous usage data",
 					isChecked = isOptedIn,
 					onActivated = setIsOptedIn,
+					size = Foundation.Enums.InputSize.Small,
 					LayoutOrder = nextLayoutOrder(),
 				}),
 

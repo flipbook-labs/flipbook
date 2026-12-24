@@ -17,7 +17,7 @@ local function AppErrorFallback(props: Props)
 	local tokens = useTokens()
 
 	return e(Foundation.View, {
-		tag = "size-full col bg-surface-200 gap-medium padding-large align-x-center",
+		tag = "size-full col bg-surface-200 gap-small padding-medium align-x-center",
 	}, {
 		Message = e(Foundation.Text, {
 			tag = "auto-xy text-heading-medium",
@@ -27,6 +27,7 @@ local function AppErrorFallback(props: Props)
 
 		Reload = e(Foundation.Button, {
 			text = "Reload Flipbook",
+			size = Foundation.Enums.InputSize.Small,
 			onActivated = props.onReload,
 			LayoutOrder = nextLayoutOrder(),
 		}),

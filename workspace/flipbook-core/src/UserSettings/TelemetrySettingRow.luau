@@ -42,7 +42,7 @@ local function TelemetrySettingRow(props: Props): React.Node?
 		LayoutOrder = props.layoutOrder,
 	}, {
 		OptionWrapper = React.createElement(Foundation.View, {
-			tag = "auto-xy padding-x-medium",
+			tag = "auto-xy padding-x-small",
 		}, {
 			Option = React.createElement(Foundation.Checkbox, {
 				label = "Help improve Flipbook by sending anonymous usage data",
@@ -50,6 +50,7 @@ local function TelemetrySettingRow(props: Props): React.Node?
 				isChecked = consent == Telemetry.ConsentState.Granted,
 				isDisabled = isLoading,
 				onActivated = onActivated,
+				size = Foundation.Enums.InputSize.Medium,
 			}),
 		}),
 	})

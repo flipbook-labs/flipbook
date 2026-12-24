@@ -138,7 +138,7 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 		}, {
 			TabsWrapper = e(View, {
 				LayoutOrder = 1,
-				tag = "auto-y padding-x-medium size-full-0",
+				tag = "auto-y padding-x-small size-full-0",
 			}, {
 				Tabs = e(Foundation.Tabs, {
 					tabs = tabs,

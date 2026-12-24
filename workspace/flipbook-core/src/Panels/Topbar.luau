@@ -122,7 +122,7 @@ local function Topbar(props: TopbarProps)
 			}, {
 				SidebarToggle = props.onToggleSidebar ~= nil and e(View, {
 					LayoutOrder = 0,
-					tag = "auto-x row size-0-full gap-medium align-y-center",
+					tag = "auto-x row size-0-full gap-small align-y-center",
 				}, {
 					Button = e(Tooltip, {
 						LayoutOrder = 1,
