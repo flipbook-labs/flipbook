@@ -69,10 +69,16 @@ local function extractFrameLocations(errorMessage: string): { FrameLocation }
 		end
 	end
 
-	-- Remove already-parsed bracketed and Script frames before scanning for bare
-	-- `path:line` tokens so partial segments inside them are not matched again.
+	--[[
+		Remove already-parsed bracketed and Script frames before scanning for
+		bare `path:line` tokens so partial segments inside them are not matched
+		again. Keep spaces in bare paths because ModuleLoader strips
+		`[string "..."]` around syntax-error paths and Roblox instance names
+		can contain spaces.
+	]]
 	local remainder = errorMessage:gsub('%[string "[^"]+"%]:%d+', " "):gsub("Script '[^']+', Line %d+", " ")
-	for location, lineStr in remainder:gmatch("([^%s:\"']+):(%d+)") do
+	for rawLocation, lineStr in remainder:gmatch('([^\n:"]+):(%d+)') do
+		local location = rawLocation:match("^%s*(.-)%s*$") or ""
 		local lineNumber = tonumber(lineStr)
 		if lineNumber and location:match("%a") ~= nil then
 			table.insert(frames, {

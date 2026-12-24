@@ -332,6 +332,29 @@ describe("locateErrorInSource", function()
 		})
 	end)
 
+	test("finds bare path:line errors when module names contain spaces", function()
+		local source = table.concat({
+			"return {",
+			"\tstory = function()",
+			"\t\treturn (",
+			"\tend,",
+			"}",
+		}, "\n")
+
+		for _, errorMessage in
+			{
+				"ReplicatedStorage.My Button.story:3: Expected ')'",
+				"Failed to load story ReplicatedStorage.My Button.story. Error: ReplicatedStorage.My Button.story:3: Expected ')'",
+			}
+		do
+			local result =
+				locateErrorInSource(source, errorMessage, "My Button.story", "ReplicatedStorage.My Button.story")
+
+			expect(result.firstLine).toBe(3)
+			expect(result.lines[3]).toBe(true)
+		end
+	end)
+
 	test("does not match another module whose name merely ends with the current module name", function()
 		local source = table.concat({
 			"return {",
