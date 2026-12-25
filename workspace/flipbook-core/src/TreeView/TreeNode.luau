@@ -218,7 +218,7 @@ local function TreeNode(props: TreeNodeProps)
 
 			Children = isExpanded and e(View, {
 				LayoutOrder = 2,
-				tag = "auto-xy col",
+				tag = "auto-y col size-full-0",
 			}, children),
 		}
 	)

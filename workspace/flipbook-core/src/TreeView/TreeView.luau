@@ -44,7 +44,7 @@ local function TreeView(props: Props)
 	end
 
 	return React.createElement(Foundation.View, {
-		tag = "auto-xy col",
+		tag = "auto-y col size-full-0",
 		LayoutOrder = props.layoutOrder,
 	}, children)
 end
