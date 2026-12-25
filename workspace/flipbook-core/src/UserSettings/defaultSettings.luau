@@ -4,12 +4,13 @@ local constants = require("@root/constants")
 
 local ThemeName = Foundation.Enums.ThemeName
 
-export type SettingType = "checkbox" | "dropdown" | "number"
+export type SettingType = "checkbox" | "dropdown" | "number" | "pathList"
 
 local SettingType = table.freeze({
 	Checkbox = "checkbox" :: "checkbox",
 	Dropdown = "dropdown" :: "dropdown",
 	Number = "number" :: "number",
+	PathList = "pathList" :: "pathList",
 })
 
 export type SettingGroup = "UI" | "Stories"
@@ -49,7 +50,12 @@ type NumberSetting = BaseSetting & {
 	value: number,
 }
 
-export type Setting = CheckboxSetting | DropdownSetting | NumberSetting
+type PathListSetting = BaseSetting & {
+	settingType: "pathList",
+	value: { string },
+}
+
+export type Setting = CheckboxSetting | DropdownSetting | NumberSetting | PathListSetting
 
 --[[
 	local expandNodesOnStart: Setting = {
@@ -81,6 +87,23 @@ local rememberLastOpenedStory: CheckboxSetting = {
 	description = "Open the last viewed story when starting",
 	settingType = SettingType.Checkbox,
 	value = true,
+}
+
+local discoveryPaths: PathListSetting = {
+	name = "discoveryPaths",
+	group = SettingGroup.Stories,
+	displayName = "Storybook discovery paths",
+	description = "DataModel paths Flipbook searches for Storybooks and Stories. Separate nested children with '/'.",
+	settingType = SettingType.PathList,
+	value = {
+		"ReplicatedStorage",
+		"ReplicatedFirst",
+		"StarterGui",
+		"StarterPlayer",
+		"ServerStorage",
+		"ServerScriptService",
+		"Workspace",
+	},
 }
 
 local colorMode: DropdownSetting = {
@@ -167,6 +190,7 @@ local controlsHeight: NumberSetting = {
 
 local settings = {
 	-- expandNodesOnStart = expandNodesOnStart,
+	discoveryPaths = discoveryPaths,
 	rememberLastOpenedStory = rememberLastOpenedStory,
 	colorMode = colorMode,
 	themeName = themeName,

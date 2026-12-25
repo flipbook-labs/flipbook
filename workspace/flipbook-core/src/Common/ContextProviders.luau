@@ -10,6 +10,7 @@ local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local PluginStore = require("@root/Plugin/PluginStore")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
 local useColorMode = require("@root/Common/useColorMode")
+local useDiscoveryRoots = require("@root/Storybook/useDiscoveryRoots")
 local useThemeName = require("@root/Common/useThemeName")
 
 local AppMode = FlipbookRuntime.AppMode
@@ -29,12 +30,15 @@ export type Props = {
 	mode: AppMode?,
 	store: FlipbookStore?,
 	agentController: AgentController?,
+	discoveryRoots: { Instance }?,
 	children: React.Node?,
 }
 
 local function ContextProviders(props: Props)
 	local colorMode: Foundation.ColorMode = useColorMode()
 	local themeName: Foundation.ThemeName = useThemeName()
+	local defaultDiscoveryRoots = useDiscoveryRoots()
+	local discoveryRoots = props.discoveryRoots or defaultDiscoveryRoots
 	local store = useMemo(function()
 		return props.store
 			or createFlipbookStore({
@@ -60,7 +64,9 @@ local function ContextProviders(props: Props)
 			React.createElement(FlipbookStoreContext.Provider, {
 				store = store,
 			}),
-			React.createElement(Storyteller.StorytellerProvider),
+			React.createElement(Storyteller.StorytellerProvider, {
+				roots = discoveryRoots,
+			}),
 		},
 	}, props.children)
 end

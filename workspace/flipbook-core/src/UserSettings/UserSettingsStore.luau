@@ -8,6 +8,7 @@ local defaultSettings = require("@root/UserSettings/defaultSettings")
 local logCallbacks = require("@root/Common/logCallbacks")
 
 export type UserSettings = {
+	discoveryPaths: { string },
 	rememberLastOpenedStory: boolean,
 	colorMode: string,
 	themeName: string,
@@ -16,6 +17,7 @@ export type UserSettings = {
 }
 
 local defaultValue: UserSettings = {
+	discoveryPaths = defaultSettings.discoveryPaths.value,
 	rememberLastOpenedStory = defaultSettings.rememberLastOpenedStory.value,
 	colorMode = defaultSettings.colorMode.choices[1].name,
 	themeName = defaultSettings.themeName.choices[1].name,
@@ -24,6 +26,7 @@ local defaultValue: UserSettings = {
 }
 
 local validate = t.interface({
+	discoveryPaths = t.array(t.string),
 	rememberLastOpenedStory = t.boolean,
 	colorMode = t.string,
 	themeName = t.string,
