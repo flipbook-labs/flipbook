@@ -77,8 +77,8 @@ local function SettingRow(props: Props)
 				return React.createElement(PathListSetting, {
 					label = props.setting.displayName,
 					hint = props.setting.description,
-					paths = value,
-					defaultPaths = props.setting.value,
+					value = value,
+					defaultPaths = props.setting.defaultPaths,
 					isDefault = not hasBeenChanged,
 					onChanged = setSetting,
 				})

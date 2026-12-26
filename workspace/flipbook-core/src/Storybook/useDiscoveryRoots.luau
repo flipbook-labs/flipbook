@@ -5,12 +5,15 @@ local ReactCharm = require("@pkg/ReactCharm")
 local Sift = require("@pkg/Sift")
 
 local UserSettingsStore = require("@root/UserSettings/UserSettingsStore")
+local defaultSettings = require("@root/UserSettings/defaultSettings")
+local getActiveDiscoveryPaths = require("@root/Storybook/getActiveDiscoveryPaths")
 local resolveDiscoveryRoots = require("@root/Storybook/resolveDiscoveryRoots")
 local trim = require("@root/Common/trim")
 
 local BuildChannel = FlipbookRuntime.BuildChannel
 local tryGetService = FlipbookStorage.tryGetService
 local useEffect = React.useEffect
+local useMemo = React.useMemo
 local useSignalState = ReactCharm.useSignalState
 local useState = React.useState
 
@@ -43,10 +46,13 @@ local function useDiscoveryRoots(): { Instance }
 	local userSettingsStore = useSignalState(UserSettingsStore.get)
 	local userSettings = useSignalState(userSettingsStore.getStorage)
 	local discoveryPaths = userSettings.discoveryPaths
+	local activePaths = useMemo(function()
+		return getActiveDiscoveryPaths(defaultSettings.discoveryPaths.defaultPaths, discoveryPaths)
+	end, { discoveryPaths })
 	local includeRuntimeRoot = FlipbookRuntime.getBuildInfo().channel == BuildChannel.Development
 
 	local roots, setRoots = useState(function(): { Instance }
-		return resolveDiscoveryRoots(discoveryPaths, {
+		return resolveDiscoveryRoots(activePaths, {
 			includeRuntimeRoot = includeRuntimeRoot,
 		})
 	end)
@@ -64,7 +70,7 @@ local function useDiscoveryRoots(): { Instance }
 		local function refresh()
 			clearConnections()
 
-			local nextRoots = resolveDiscoveryRoots(discoveryPaths, {
+			local nextRoots = resolveDiscoveryRoots(activePaths, {
 				includeRuntimeRoot = includeRuntimeRoot,
 			})
 
@@ -86,7 +92,7 @@ local function useDiscoveryRoots(): { Instance }
 				end
 			end
 
-			for _, path in discoveryPaths do
+			for _, path in activePaths do
 				local ancestor, expectedName = findWatchTarget(path)
 				if ancestor and expectedName then
 					table.insert(
@@ -104,7 +110,7 @@ local function useDiscoveryRoots(): { Instance }
 		refresh()
 
 		return clearConnections
-	end, { discoveryPaths, includeRuntimeRoot } :: { unknown })
+	end, { activePaths, includeRuntimeRoot } :: { unknown })
 
 	return roots
 end

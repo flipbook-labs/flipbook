@@ -31,3 +31,26 @@ test("leave settings without theme unchanged", function()
 
 	expect(UserSettingsStore.migrate(saved)).toBe(saved)
 end)
+
+test("migrates a legacy discoveryPaths array into disabled defaults and custom paths", function()
+	local migrated = UserSettingsStore.migrate({
+		discoveryPaths = {
+			"ReplicatedStorage",
+			"Workspace",
+			"PluginDebugService",
+		},
+	})
+
+	expect(migrated.discoveryPaths).toEqual({
+		disabledDefaults = {
+			"ReplicatedFirst",
+			"StarterGui",
+			"StarterPlayer",
+			"ServerStorage",
+			"ServerScriptService",
+		},
+		customPaths = {
+			{ path = "PluginDebugService", enabled = true },
+		},
+	})
+end)

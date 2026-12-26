@@ -50,9 +50,20 @@ type NumberSetting = BaseSetting & {
 	value: number,
 }
 
+export type CustomDiscoveryPath = {
+	path: string,
+	enabled: boolean,
+}
+
+export type PathListValue = {
+	disabledDefaults: { string },
+	customPaths: { CustomDiscoveryPath },
+}
+
 type PathListSetting = BaseSetting & {
 	settingType: "pathList",
-	value: { string },
+	defaultPaths: { string },
+	value: PathListValue,
 }
 
 export type Setting = CheckboxSetting | DropdownSetting | NumberSetting | PathListSetting
@@ -95,7 +106,7 @@ local discoveryPaths: PathListSetting = {
 	displayName = "Storybook discovery paths",
 	description = "DataModel paths Flipbook searches for Storybooks and Stories. Separate nested children with '/'.",
 	settingType = SettingType.PathList,
-	value = {
+	defaultPaths = {
 		"ReplicatedStorage",
 		"ReplicatedFirst",
 		"StarterGui",
@@ -103,6 +114,10 @@ local discoveryPaths: PathListSetting = {
 		"ServerStorage",
 		"ServerScriptService",
 		"Workspace",
+	},
+	value = {
+		disabledDefaults = {},
+		customPaths = {},
 	},
 }
 

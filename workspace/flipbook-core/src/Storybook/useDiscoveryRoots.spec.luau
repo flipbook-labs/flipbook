@@ -8,6 +8,7 @@ local Sift = require("@pkg/Sift")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local PluginStore = require("@root/Plugin/PluginStore")
 local UserSettingsStore = require("@root/UserSettings/UserSettingsStore")
+local defaultSettings = require("@root/UserSettings/defaultSettings")
 local useDiscoveryRoots = require("./useDiscoveryRoots")
 
 local act = ReactRoblox.act
@@ -18,7 +19,7 @@ local test = JestGlobals.test
 
 local container: Folder
 local root: ReactRoblox.RootType
-local originalPaths: { string }
+local originalPaths: defaultSettings.PathListValue
 
 beforeEach(function()
 	container = Instance.new("Folder")
@@ -26,7 +27,7 @@ beforeEach(function()
 	PluginStore.get().setPlugin(MockPlugin.new())
 	local settingsStore = UserSettingsStore.get()
 	settingsStore.waitForLoaded()
-	originalPaths = table.clone(settingsStore.getStorage().discoveryPaths)
+	originalPaths = settingsStore.getStorage().discoveryPaths
 end)
 
 afterEach(function()
@@ -50,7 +51,12 @@ test("updates resolved roots when settings change or a configured folder is adde
 
 	UserSettingsStore.get().setStorage(function(prev)
 		return Sift.Dictionary.join(prev, {
-			discoveryPaths = { `ReplicatedStorage/{folderName}` },
+			discoveryPaths = {
+				disabledDefaults = defaultSettings.discoveryPaths.defaultPaths,
+				customPaths = {
+					{ path = `ReplicatedStorage/{folderName}`, enabled = true },
+				},
+			},
 		})
 	end)
 
