@@ -16,6 +16,7 @@ local useThemeName = require("@root/Common/useThemeName")
 local AppMode = FlipbookRuntime.AppMode
 local useEffect = React.useEffect
 local useMemo = React.useMemo
+local useRef = React.useRef
 
 type AppMode = FlipbookRuntime.AppMode
 type AgentController = FlipbookAgents.AgentController
@@ -39,6 +40,8 @@ local function ContextProviders(props: Props)
 	local themeName: Foundation.ThemeName = useThemeName()
 	local defaultDiscoveryRoots = useDiscoveryRoots()
 	local discoveryRoots = props.discoveryRoots or defaultDiscoveryRoots
+	local discoveryRootsRef = useRef(discoveryRoots)
+	discoveryRootsRef.current = discoveryRoots
 	local store = useMemo(function()
 		return props.store
 			or createFlipbookStore({
@@ -50,6 +53,14 @@ local function ContextProviders(props: Props)
 	useEffect(function()
 		PluginStore.get().setPlugin(props.plugin)
 	end, { props.plugin })
+
+	useEffect(function()
+		return Storyteller.startDiscovery(discoveryRootsRef.current)
+	end, {})
+
+	useEffect(function()
+		Storyteller.setDiscoveryRoots(discoveryRoots)
+	end, { discoveryRoots })
 
 	return React.createElement(ContextStack, {
 		providers = {
@@ -63,9 +74,6 @@ local function ContextProviders(props: Props)
 			}),
 			React.createElement(FlipbookStoreContext.Provider, {
 				store = store,
-			}),
-			React.createElement(Storyteller.StorytellerProvider, {
-				roots = discoveryRoots,
 			}),
 		},
 	}, props.children)
