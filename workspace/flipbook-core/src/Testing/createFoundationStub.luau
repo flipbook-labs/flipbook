@@ -100,6 +100,8 @@ local function createFoundationStub(): FoundationStub
 				IconName = makeEnumProxy(),
 				IconSize = makeEnumProxy(),
 				InputSize = makeEnumProxy(),
+				ControlState = makeEnumProxy(),
+				StateLayerAffordance = makeEnumProxy(),
 				-- Flipbook's default settings read names from this enum when they
 				-- load. Each value in Foundation's enum is its own name.
 				ThemeName = makeEnumProxy(),
@@ -114,8 +116,10 @@ local function createFoundationStub(): FoundationStub
 				end,
 			},
 			Icon = createComponent("Icon"),
+			IconButton = createComponent("IconButton"),
 			ScrollView = createComponent("ScrollView"),
 			Text = createComponent("Text"),
+			TextInput = createComponent("TextInput"),
 			Utility = {
 				withCommonProps = function(_props: Props, base: Props)
 					return base

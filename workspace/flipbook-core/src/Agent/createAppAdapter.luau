@@ -24,6 +24,7 @@ type Storybooks = {
 export type Dependencies = {
 	embedFlipbook: (destination: Instance) -> Instance,
 	getStorybooks: () -> Storybooks,
+	getOrphanedStoryModules: (() -> { ModuleScript })?,
 	getCurrentStory: () -> (ModuleScript?, LoadedStorybook?),
 	openStory: (storyModule: ModuleScript, storybook: LoadedStorybook?) -> (),
 }
@@ -102,7 +103,10 @@ local function createAppAdapter(dependencies: Dependencies): AppAdapter
 		listStories = function(storybookPath: string?)
 			local result = {}
 			if storybookPath == nil then
-				for _, story in Storyteller.findOrphanedStoryModules(game, dependencies.getStorybooks().available) do
+				local orphans: { ModuleScript } = if dependencies.getOrphanedStoryModules
+					then dependencies.getOrphanedStoryModules()
+					else Storyteller.findOrphanedStoryModules(game, dependencies.getStorybooks().available)
+				for _, story in orphans do
 					table.insert(result, serializeStory(story, nil))
 				end
 			else

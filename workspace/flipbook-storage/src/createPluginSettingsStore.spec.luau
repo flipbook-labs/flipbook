@@ -298,3 +298,37 @@ test("determines if a setting value is the default", function()
 
 	expect(pluginSettingsStore.isSettingDefault("farewell")).toBe(false)
 end)
+
+test("compares table settings by value when checking if they match the default", function()
+	mockPlugin:SetSetting(
+		MOCK_STORAGE_KEY,
+		HttpService:JSONEncode({
+			paths = { "ReplicatedStorage", "Workspace" },
+		})
+	)
+
+	local pluginSettingsStore = createPluginSettingsStore({
+		storageKey = MOCK_STORAGE_KEY,
+		defaultValue = {
+			paths = { "ReplicatedStorage", "Workspace" },
+		},
+		validate = t.interface({
+			paths = t.array(t.string),
+		}),
+		getPlugin = getPlugin,
+	})
+
+	pluginSettingsStore.waitForLoaded()
+
+	expect(pluginSettingsStore.isSettingDefault("paths")).toBe(true)
+
+	pluginSettingsStore.setStorage({
+		paths = { "ReplicatedStorage" },
+	})
+	expect(pluginSettingsStore.isSettingDefault("paths")).toBe(false)
+
+	pluginSettingsStore.setStorage({
+		paths = { "ReplicatedStorage", "Workspace" },
+	})
+	expect(pluginSettingsStore.isSettingDefault("paths")).toBe(true)
+end)

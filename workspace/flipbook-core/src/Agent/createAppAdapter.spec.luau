@@ -117,6 +117,43 @@ test("discovers orphaned Stories without a Storybook path", function()
 	})
 end)
 
+test("uses scoped orphaned stories when getOrphanedStoryModules is provided", function()
+	local includedOrphan = Instance.new("ModuleScript")
+	includedOrphan.Name = "IncludedOrphan.story"
+	includedOrphan.Parent = root
+
+	local excludedOrphan = Instance.new("ModuleScript")
+	excludedOrphan.Name = "ExcludedOrphan.story"
+	excludedOrphan.Parent = root
+
+	local adapter = createAppAdapter({
+		embedFlipbook = function(destination)
+			return destination
+		end,
+		getStorybooks = function()
+			return {
+				available = { storybook },
+				unavailable = {},
+			}
+		end,
+		getOrphanedStoryModules = function()
+			local orphans: { ModuleScript } = { includedOrphan }
+			return orphans
+		end,
+		getCurrentStory = function()
+			return nil, nil
+		end,
+		openStory = function() end,
+	})
+
+	expect(adapter.listStories(nil)).toEqual({
+		{
+			name = "IncludedOrphan",
+			path = getInstancePath(includedOrphan),
+		},
+	})
+end)
+
 test("embeds Flipbook at a discovered destination", function()
 	local adapter = createAdapter()
 

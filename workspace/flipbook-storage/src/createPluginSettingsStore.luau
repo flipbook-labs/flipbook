@@ -207,7 +207,18 @@ local function createPluginSettingsStore<T>(options: PluginSettingsStoreOptions<
 		local settingDefaultValue = options.defaultValue[settingName]
 		local storedValue = storage[settingName]
 
-		return storedValue == nil or storedValue == settingDefaultValue
+		if storedValue == nil then
+			return true
+		end
+
+		if typeof(storedValue) == "table" and typeof(settingDefaultValue) == "table" then
+			return Sift.Dictionary.equalsDeep(
+				storedValue :: { [unknown]: unknown },
+				settingDefaultValue :: { [unknown]: unknown }
+			)
+		end
+
+		return storedValue == settingDefaultValue
 	end
 
 	Charm.effect(function()
