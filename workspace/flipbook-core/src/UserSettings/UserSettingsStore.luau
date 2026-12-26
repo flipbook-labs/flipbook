@@ -8,6 +8,7 @@ local defaultSettings = require("@root/UserSettings/defaultSettings")
 local logCallbacks = require("@root/Common/logCallbacks")
 
 export type UserSettings = {
+	discoveryPaths: defaultSettings.PathListValue,
 	rememberLastOpenedStory: boolean,
 	colorMode: string,
 	themeName: string,
@@ -16,6 +17,7 @@ export type UserSettings = {
 }
 
 local defaultValue: UserSettings = {
+	discoveryPaths = defaultSettings.discoveryPaths.value,
 	rememberLastOpenedStory = defaultSettings.rememberLastOpenedStory.value,
 	colorMode = defaultSettings.colorMode.choices[1].name,
 	themeName = defaultSettings.themeName.choices[1].name,
@@ -24,6 +26,13 @@ local defaultValue: UserSettings = {
 }
 
 local validate = t.interface({
+	discoveryPaths = t.strictInterface({
+		disabledDefaults = t.array(t.string),
+		customPaths = t.array(t.strictInterface({
+			path = t.string,
+			enabled = t.boolean,
+		})),
+	}),
 	rememberLastOpenedStory = t.boolean,
 	colorMode = t.string,
 	themeName = t.string,
@@ -31,15 +40,64 @@ local validate = t.interface({
 	controlsHeight = t.number,
 })
 
+local function migrateDiscoveryPaths(raw: unknown): defaultSettings.PathListValue?
+	if typeof(raw) ~= "table" then
+		return nil
+	end
+	if (raw :: { [unknown]: unknown }).disabledDefaults ~= nil then
+		return nil
+	end
+
+	local pathList: { string } = {}
+	for index, entry in raw :: { [unknown]: unknown } do
+		if typeof(index) ~= "number" or typeof(entry) ~= "string" then
+			return nil
+		end
+		pathList[index] = entry
+	end
+
+	local defaultPaths = defaultSettings.discoveryPaths.defaultPaths
+	local disabledDefaults: { string } = {}
+	for _, defaultPath in defaultPaths do
+		if table.find(pathList, defaultPath) == nil then
+			table.insert(disabledDefaults, defaultPath)
+		end
+	end
+
+	local customPaths: { defaultSettings.CustomDiscoveryPath } = {}
+	for _, path in pathList do
+		if table.find(defaultPaths, path) == nil then
+			table.insert(customPaths, {
+				path = path,
+				enabled = true,
+			})
+		end
+	end
+
+	return {
+		disabledDefaults = disabledDefaults,
+		customPaths = customPaths,
+	}
+end
+
 -- Settings saved by older versions of Flipbook store the color mode as `theme`.
 local function migrate(saved: { [string]: unknown }): { [string]: unknown }
-	if saved.theme ~= nil then
-		return Sift.Dictionary.join(saved, {
-			colorMode = if saved.colorMode ~= nil then saved.colorMode else saved.theme,
+	local nextSaved = saved
+	if nextSaved.theme ~= nil then
+		nextSaved = Sift.Dictionary.join(nextSaved, {
+			colorMode = if nextSaved.colorMode ~= nil then nextSaved.colorMode else nextSaved.theme,
 			theme = Sift.None,
 		})
 	end
-	return saved
+
+	local migratedDiscoveryPaths = migrateDiscoveryPaths(nextSaved.discoveryPaths)
+	if migratedDiscoveryPaths ~= nil then
+		nextSaved = Sift.Dictionary.join(nextSaved, {
+			discoveryPaths = migratedDiscoveryPaths,
+		})
+	end
+
+	return nextSaved
 end
 
 -- defaultValue needs to be kept in sync with the keys in defaultSettings

@@ -28,6 +28,7 @@ local function FlipbookApp()
 	local userSettingsStore = useSignalState(UserSettingsStore.get)
 	local userSettings = useSignalState(userSettingsStore.getStorage)
 	local storybooks = Storyteller.useStorybooks()
+	local orphanedStoryModules = Storyteller.useOrphanedStoryModules()
 
 	local buildInfo = FlipbookRuntime.getBuildInfo()
 	local appRef = React.useRef<<GuiObject?>>(nil)
@@ -62,6 +63,7 @@ local function FlipbookApp()
 			return selectedStory.storyModule, selectedStory.storybook
 		end,
 		storybooks = storybooks,
+		orphanedStoryModules = orphanedStoryModules,
 		openStory = flipbookStore.openStory,
 	})
 

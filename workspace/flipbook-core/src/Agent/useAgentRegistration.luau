@@ -18,6 +18,7 @@ type Storybooks = {
 export type Options = {
 	getCurrentStory: () -> (ModuleScript?, LoadedStorybook?),
 	storybooks: Storybooks,
+	orphanedStoryModules: { ModuleScript }?,
 	openStory: (storyModule: ModuleScript, storybook: LoadedStorybook?) -> (),
 }
 
@@ -36,6 +37,11 @@ local function useAgentRegistration(options: Options)
 			getStorybooks = function()
 				return latest.current.storybooks
 			end,
+			getOrphanedStoryModules = if latest.current.orphanedStoryModules ~= nil
+				then function()
+					return latest.current.orphanedStoryModules or {}
+				end
+				else nil,
 			getCurrentStory = function()
 				return latest.current.getCurrentStory()
 			end,

@@ -102,7 +102,7 @@ local function StoryControlRow(props: Props)
 		})
 	elseif props.control.type == ControlType.Radio then
 		controlElement = e(RadioControl, {
-			controlSchema = props.control :: Storyteller.SelectControl,
+			controlSchema = props.control :: Storyteller.RadioControl,
 			controlValue = controlValue :: Storyteller.StoryControlValue,
 			onChanged = setControl,
 		})

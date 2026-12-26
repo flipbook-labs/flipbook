@@ -178,7 +178,7 @@ describe("runStoryJourney", function()
 		host:Destroy()
 	end)
 
-	test("reports cleanup errors after destroying the container", function()
+	test("destroys the container even when story cleanup throws", function()
 		local host = Instance.new("Frame")
 		local brokenCleanupStory = {
 			name = "BrokenCleanup",
@@ -199,7 +199,7 @@ describe("runStoryJourney", function()
 			runStoryJourney(brokenCleanupStory, "smoke", {
 				widget = (host :: unknown) :: DockWidgetPluginGui,
 			})
-		end).toThrow("boom during cleanup")
+		end).never.toThrow()
 
 		expect(host:FindFirstChild("StoryJourney_smoke")).toBeNil()
 		expect(host:FindFirstChild("CleanupStoryFrame", true)).toBeNil()

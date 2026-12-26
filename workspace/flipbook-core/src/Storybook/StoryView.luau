@@ -54,10 +54,9 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 		`useStory` already returns its problem as `storyError`. Only `Loaded`
 		records are read here, so the error isn't shown twice.
 
-		`getStoryModuleRecord` reads Storyteller's shared runtime, while
-		`useStory` reads the store from the nearest `StorytellerProvider`. They
-		agree because `ContextProviders` mounts that provider without a custom
-		store.
+		Both `getStoryModuleRecord` and `useStory` read Storyteller's shared
+		runtime because `ContextProviders` drives discovery imperatively through
+		`startDiscovery` without mounting a custom store.
 	]]
 	local storyProblem = useSignalState(function()
 		local record = Storyteller.getStoryModuleRecord({
