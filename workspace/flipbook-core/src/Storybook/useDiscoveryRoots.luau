@@ -2,6 +2,7 @@ local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local FlipbookStorage = require("@workspace/flipbook-storage/src")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
+local Sift = require("@pkg/Sift")
 
 local UserSettingsStore = require("@root/UserSettings/UserSettingsStore")
 local resolveDiscoveryRoots = require("@root/Storybook/resolveDiscoveryRoots")
@@ -12,18 +13,6 @@ local tryGetService = FlipbookStorage.tryGetService
 local useEffect = React.useEffect
 local useSignalState = ReactCharm.useSignalState
 local useState = React.useState
-
-local function areRootsEqual(a: { Instance }, b: { Instance }): boolean
-	if #a ~= #b then
-		return false
-	end
-	for index, root in a do
-		if b[index] ~= root then
-			return false
-		end
-	end
-	return true
-end
 
 local function findWatchTarget(rawPath: string): (Instance?, string?)
 	local normalized = trim(rawPath):gsub("^/+", ""):gsub("/+$", "")
@@ -80,7 +69,7 @@ local function useDiscoveryRoots(): { Instance }
 			})
 
 			setRoots(function(prevRoots)
-				if areRootsEqual(prevRoots, nextRoots) then
+				if Sift.Array.equals(prevRoots, nextRoots) then
 					return prevRoots
 				end
 				return nextRoots

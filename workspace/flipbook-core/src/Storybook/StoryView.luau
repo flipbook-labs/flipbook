@@ -53,12 +53,19 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 		A module that has never loaded has an `Unavailable` record instead, and
 		`useStory` already returns its problem as `storyError`. Only `Loaded`
 		records are read here, so the error isn't shown twice.
+
+		`getStoryModuleRecord` reads Storyteller's shared runtime, while
+		`useStory` reads the store from the nearest `StorytellerProvider`. They
+		agree because `ContextProviders` mounts that provider without a custom
+		store.
 	]]
-	local storyRecord = Storyteller.useStoryModuleRecord({
-		storyModule = props.selectedStory.storyModule,
-		storybook = props.selectedStory.storybook,
-	})
-	local storyProblem = if storyRecord and storyRecord.status == "Loaded" then storyRecord.problem else nil
+	local storyProblem = useSignalState(function()
+		local record = Storyteller.getStoryModuleRecord({
+			storyModule = props.selectedStory.storyModule,
+			storybook = props.selectedStory.storybook,
+		})
+		return if record and record.status == "Loaded" then record.problem else nil
+	end, { props.selectedStory.storyModule, props.selectedStory.storybook } :: { unknown })
 	local pluginStore = useSignalState(PluginStore.get)
 	local plugin = useSignalState(pluginStore.getPlugin)
 	local overlayGui = useOverlay()
