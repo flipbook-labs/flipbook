@@ -139,7 +139,7 @@ export type JourneyPlayerOptions = {
 }
 
 export type JourneyPlayerPlayOptions = {
-	widget: DockWidgetPluginGui,
+	widget: LayerCollector,
 	getRoots: () -> { Instance },
 	setControl: ((name: string, value: unknown) -> ())?,
 	shouldCancel: (() -> boolean)?,

@@ -38,14 +38,14 @@ export type StoryJourneysPanelProps = {
 	onResetStory: () -> (),
 }
 
-local function findHostWidget(instance: Instance?): DockWidgetPluginGui?
+local function findHostWidget(instance: Instance?): LayerCollector?
 	if instance == nil then
 		return nil
 	end
-	if instance:IsA("DockWidgetPluginGui") then
+	if instance:IsA("LayerCollector") then
 		return instance
 	end
-	return instance:FindFirstAncestorWhichIsA("DockWidgetPluginGui")
+	return instance:FindFirstAncestorWhichIsA("LayerCollector")
 end
 
 local function formatStatusTag(status: FlipbookJourneys.StepStatus): (string, string)
@@ -66,7 +66,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 	local storyContainer = useSignalState(flipbookStore.story.getStoryContainer)
 	local isMountedInViewport = useSignalState(flipbookStore.story.getIsMountedInViewport)
 	local isPluginWidget = flipbookStore.story.getMode() == AppMode.PluginWidget
-	local widget: DockWidgetPluginGui? = if isPluginWidget
+	local widget: LayerCollector? = if isPluginWidget
 		then findHostWidget(overlayGui) or findHostWidget(storyContainer)
 		else nil
 	local canPlay = widget ~= nil and not isMountedInViewport

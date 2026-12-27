@@ -146,7 +146,7 @@ if not buildOnly then
 		local harness = if isJourneys
 			then ".lute/tasks/run-emulated-journeys.luau"
 			else ".lute/tasks/run-emulated-tests.luau"
-		local secondsBudget = if isJourneys then "60" else "15"
+		local secondsBudget = if isJourneys then "180" else "15"
 
 		local result = process.run({
 			"r-interface",

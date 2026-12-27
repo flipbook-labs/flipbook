@@ -202,14 +202,10 @@ jobs:
       - name: Run emulated unit tests
         run: lute run test --emulated
 
-      # Full-app journeys under workspace/flipbook-journeys are excluded until
-      # the emulated runtime fixes TreeNode.Title collapsing to zero width in
-      # the sidebar.
-      - name: Run emulated component journeys
-        run: lute run test --emulated --journeys --filter "flipbook-core"
-
-      - name: Run emulated example journeys
-        run: lute run test --emulated --journeys --filter "JourneyDemo"
+      # liveEditing.journey stays on `lute run test --studio` until the emulated
+      # runtime implements ScriptEditorService open-document APIs (#815).
+      - name: Run emulated journeys
+        run: lute run test --emulated --journeys --filter "(flipbook-core|JourneyDemo|panels|rojo|stories)"
 
   # Builds everything Flipbook publishes or deploys and reports how big each
   # one is. A pull request from this repository gets the report as a comment,
