@@ -32,11 +32,11 @@ Running `lute run test` executes the suite from your machine when `ROBLOX_API_KE
 - `--emulated` runs the `*.spec.luau` unit suite in the emulated runtime.
 - `--emulated --journeys` runs `*.journey.luau` modules in the emulated runtime (supports `--filter`).
 
-### Studio journeys
+### UI journeys
 
-Tests that end in `.journey.luau` drive Flipbook with real mouse and keyboard input, which only works in a real Studio, so the cloud run skips them. `lute run test --studio` runs them on your machine instead, and takes `--filter` too. It needs Roblox Studio installed and signed in, and no Open Cloud key.
+Tests that end in `.journey.luau` drive Flipbook with real layout and virtual mouse and keyboard input, so the headless Open Cloud run skips them. Most journeys run offline with `lute run test --emulated --journeys`, which renders into a `ScreenGui` in `PlayerGui`, needs no Studio install or Open Cloud key, and accepts `--filter`. Journeys that rely on Studio-only APIs not yet emulated, such as `liveEditing.journey` (`ScriptEditorService` open documents) and `InstancePicker.journey` (`StudioService:GetClassIcon`), run with `lute run test --studio` instead.
 
-The run builds the dev plugin into Studio's Plugins folder, opens an empty place in a new Studio with `--task RunScript`, and calls the dev plugin's `FlipbookTestGateway` to run Jest. Studio quits when the journeys finish, or is killed after five minutes. The journeys render into a `FlipbookTests` plugin widget and use the shared input helpers from `workspace/flipbook-journeys/src/input`, which wait for targets to be laid out first.
+`lute run test --studio` needs Roblox Studio installed and signed in, needs no Open Cloud key, and also accepts `--filter`. The run builds the dev plugin into Studio's Plugins folder, opens an empty place in a new Studio with `--task RunScript`, and calls the dev plugin's `FlipbookTestGateway` to run Jest. Studio quits when the journeys finish, or is killed after five minutes. In Studio, journeys render into a `FlipbookTests` plugin widget and use the shared input helpers from `workspace/flipbook-journeys/src/input`, which wait for targets to be laid out first.
 
 Only macOS has been tried. The Windows path finds Studio under `%LOCALAPPDATA%\Roblox\Versions` but hasn't been run.
 
