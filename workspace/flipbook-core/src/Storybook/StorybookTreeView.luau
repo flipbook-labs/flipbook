@@ -27,8 +27,6 @@ local useEffect = React.useEffect
 local useMemo = React.useMemo
 local useRef = React.useRef
 local useSignalState = ReactCharm.useSignalState
-local useStorybooks = Storyteller.useStorybooks
-local useOrphanedStoryModules = Storyteller.useOrphanedStoryModules
 
 export type Props = {
 	searchTerm: string?,
@@ -40,8 +38,9 @@ local function StorybookTreeView(props: Props)
 	local storybookByNodeId = useRef<<{ [string]: LoadedStorybook }>>({})
 	local unavailableStorybookByNodeId = useRef<<{ [string]: UnavailableStorybook }>>({})
 	local lastOpenedStory, setLastOpenedStory = useLastOpenedStory()
-	local storybooks = useStorybooks()
-	local orphanedStoryModules = useOrphanedStoryModules()
+	local loadedStorybooks = useSignalState(Storyteller.getLoadedStorybooks)
+	local unavailableStorybooks = useSignalState(Storyteller.getUnavailableStorybooks)
+	local orphanedStoryModules = useSignalState(Storyteller.getOrphanedStoryModules)
 	local nodesByInstance = useRef<<{ [Instance]: TreeNodeStore }>>({})
 	local stopWatchingByInstance = useRef<<{ [Instance]: () -> () }>>({})
 
@@ -64,7 +63,7 @@ local function StorybookTreeView(props: Props)
 		return node
 	end, { rootNode })
 
-	local unavailableStorybooks = useMemo(function()
+	local unavailableStorybooksNode = useMemo(function()
 		local node = TreeView.createTreeNodeStore()
 		node.setName("Unavailable Storybooks")
 		node.setIcon(TreeView.TreeNodeIcon.Folder)
@@ -135,7 +134,7 @@ local function StorybookTreeView(props: Props)
 	-- Convert available storybooks into nodes
 	useEffect(
 		function()
-			for _, storybook in storybooks.available do
+			for _, storybook in loadedStorybooks do
 				if nodesByInstance.current[storybook.source] then
 					continue
 				end
@@ -159,7 +158,7 @@ local function StorybookTreeView(props: Props)
 			end
 		end,
 		{
-			storybooks.available,
+			loadedStorybooks,
 			pinnedInstanceStore.isPinned,
 			pinned,
 			rootNode,
@@ -168,9 +167,9 @@ local function StorybookTreeView(props: Props)
 
 	-- Convert unavailable storybooks into nodes
 	useEffect(function()
-		unavailableStorybooks.setIsVisible(#storybooks.unavailable > 0)
+		unavailableStorybooksNode.setIsVisible(#unavailableStorybooks > 0)
 
-		for _, unavailableStorybook in storybooks.unavailable do
+		for _, unavailableStorybook in unavailableStorybooks do
 			local source = unavailableStorybook.storybook.source
 
 			if nodesByInstance.current[source] then
@@ -180,12 +179,12 @@ local function StorybookTreeView(props: Props)
 			local node = TreeView.createTreeNodeStore()
 			node.setName(unavailableStorybook.storybook.name)
 			node.setIcon(TreeView.TreeNodeIcon.Alert)
-			node.parentTo(unavailableStorybooks)
+			node.parentTo(unavailableStorybooksNode)
 
 			nodesByInstance.current[source] = node
 			unavailableStorybookByNodeId.current[node.id] = unavailableStorybook
 		end
-	end, { storybooks.unavailable, unavailableStorybooks })
+	end, { unavailableStorybooks, unavailableStorybooksNode } :: { unknown })
 
 	-- Convert orphaned stories into nodes
 	useEffect(function()
@@ -206,10 +205,10 @@ local function StorybookTreeView(props: Props)
 	-- Handle the removal of any nodes when instances get removed
 	useEffect(function()
 		local instances: { Instance } = Sift.List.join(
-			Sift.List.map(storybooks.available, function(storybook)
+			Sift.List.map(loadedStorybooks, function(storybook)
 				return storybook.source
 			end),
-			Sift.List.map(storybooks.unavailable, function(unavailableStorybook)
+			Sift.List.map(unavailableStorybooks, function(unavailableStorybook)
 				return unavailableStorybook.storybook.source
 			end),
 			orphanedStoryModules
@@ -227,7 +226,7 @@ local function StorybookTreeView(props: Props)
 				end
 			end
 		end
-	end, { storybooks.available, storybooks.unavailable, orphanedStoryModules } :: { unknown })
+	end, { loadedStorybooks, unavailableStorybooks, orphanedStoryModules } :: { unknown })
 
 	useEffect(function()
 		return function()

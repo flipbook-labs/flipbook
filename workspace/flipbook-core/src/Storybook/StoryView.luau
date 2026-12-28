@@ -30,7 +30,6 @@ local useEffect = React.useEffect
 local useMemo = React.useMemo
 local useSignalState = ReactCharm.useSignalState
 local useState = React.useState
-local useStory = Storyteller.useStory
 local useOverlay = Foundation.Hooks.useOverlay
 
 type SelectedStory = types.SelectedStory
@@ -42,30 +41,33 @@ type SelectedStoryViewProps = {
 
 local function SelectedStoryView(props: SelectedStoryViewProps)
 	local flipbookStore = FlipbookStoreContext.use()
-	local story, storyError = useStory(props.selectedStory.storyModule, props.selectedStory.storybook)
-	--[[
-		When an edit to a Story module fails to load, Storyteller keeps the
-		module's record `Loaded` with the last version that loaded, and puts the
-		error in the record's `problem`. `useStory` returns that last version
-		without the error, so the record is read here to show the error above
-		the preview.
 
-		A module that has never loaded has an `Unavailable` record instead, and
-		`useStory` already returns its problem as `storyError`. Only `Loaded`
-		records are read here, so the error isn't shown twice.
+	useEffect(function()
+		return Storyteller.requestStoryModule({
+			storyModule = props.selectedStory.storyModule,
+			storybook = props.selectedStory.storybook,
+			priority = Storyteller.RequestPriority.Interactive,
+		})
+	end, { props.selectedStory.storyModule, props.selectedStory.storybook } :: { unknown })
 
-		`getStoryModuleRecord` reads Storyteller's shared runtime, while
-		`useStory` reads the store from the nearest `StorytellerProvider`. They
-		agree because `ContextProviders` mounts that provider without a custom
-		store.
-	]]
-	local storyProblem = useSignalState(function()
-		local record = Storyteller.getStoryModuleRecord({
+	local storyRecord = useSignalState(function()
+		return Storyteller.getStoryModuleRecord({
 			storyModule = props.selectedStory.storyModule,
 			storybook = props.selectedStory.storybook,
 		})
-		return if record and record.status == "Loaded" then record.problem else nil
 	end, { props.selectedStory.storyModule, props.selectedStory.storybook } :: { unknown })
+
+	--[[
+		When a Story module fails to load with no prior working version,
+		Storyteller marks the record "Unavailable" and puts the error in
+		`problem`, which becomes `storyError`. When an edit to a loaded module
+		fails to load, Storyteller keeps the record "Loaded" with the last
+		working version and puts the error in `problem`, which becomes
+		`storyProblem`.
+	]]
+	local story = if storyRecord and storyRecord.status == "Loaded" then storyRecord.stories[1] else nil
+	local storyError = if storyRecord and storyRecord.status == "Unavailable" then storyRecord.problem else nil
+	local storyProblem = if storyRecord and storyRecord.status == "Loaded" then storyRecord.problem else nil
 	local pluginStore = useSignalState(PluginStore.get)
 	local plugin = useSignalState(pluginStore.getPlugin)
 	local overlayGui = useOverlay()

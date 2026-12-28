@@ -9,6 +9,7 @@ local ReactRoblox = require("@pkg/ReactRoblox")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
 local createFoundationStub = require("@root/Testing/createFoundationStub")
+local waitUntil = require("@root/Testing/waitUntil")
 
 local AppMode = FlipbookRuntime.AppMode
 
@@ -84,16 +85,6 @@ local function findButton(text: string): typeof(foundation.getMountedProps("Butt
 		end
 	end
 	return nil
-end
-
-local function waitUntil(predicate: () -> boolean)
-	local elapsed = 0
-	while not predicate() and elapsed < 3 do
-		act(function()
-			task.wait(0.05)
-		end)
-		elapsed += 0.05
-	end
 end
 
 local function renderPanel(journeys: StoryJourneys)
