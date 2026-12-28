@@ -45,7 +45,7 @@ local function StoryContainer(props: Props): React.ReactNode
 			end
 
 			local session = sessionRef.current
-			local errMessage: string?
+			local problem: string?
 
 			if session and session.story == props.story then
 				if session.controls == props.controls and session.extraProps == props.extraProps then
@@ -55,14 +55,14 @@ local function StoryContainer(props: Props): React.ReactNode
 				local success = xpcall(function()
 					session.mounted.update(props.controls, props.extraProps)
 				end, function(err: unknown)
-					errMessage = debug.traceback(tostring(err), 2)
+					problem = debug.traceback(tostring(err), 2)
 				end)
 
 				if success then
 					session.controls = props.controls
 					session.extraProps = props.extraProps
 				elseif props.onError then
-					props.onError(errMessage or "Unknown error")
+					props.onError(problem or "Unknown error")
 				end
 				return
 			end
@@ -79,7 +79,7 @@ local function StoryContainer(props: Props): React.ReactNode
 					extraProps = props.extraProps,
 				})
 			end, function(err: unknown)
-				errMessage = debug.traceback(tostring(err), 2)
+				problem = debug.traceback(tostring(err), 2)
 			end)
 
 			if success and mounted then
@@ -90,7 +90,7 @@ local function StoryContainer(props: Props): React.ReactNode
 					extraProps = props.extraProps,
 				}
 			elseif props.onError then
-				props.onError(errMessage or "Unknown error")
+				props.onError(problem or "Unknown error")
 			end
 		end,
 		{
