@@ -150,6 +150,22 @@ test("opens a discovered Story and reports it as current", function()
 	expect(adapter.getCurrentStory()).toEqual(result)
 end)
 
+test("opens a discovered orphaned Story when no Storybook path is given", function()
+	local orphan = Instance.new("ModuleScript")
+	orphan.Name = "Orphan.story"
+	orphan.Parent = root
+
+	local adapter = createAdapter()
+
+	local result = adapter.openStory(getInstancePath(orphan), nil)
+
+	expect(result).toEqual({
+		name = "Orphan",
+		path = getInstancePath(orphan),
+	})
+	expect(openedStory).toBe(orphan)
+end)
+
 test("rejects a non-Story module", function()
 	local helper = Instance.new("ModuleScript")
 	helper.Name = "Helper"

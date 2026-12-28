@@ -9,6 +9,7 @@ local Storyteller = require("@pkg/Storyteller")
 
 local ErrorBoundary = require("@root/Common/ErrorBoundary")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
+local StoryContainer = require("@root/Storybook/StoryContainer")
 local StoryError = require("@root/Storybook/StoryError")
 local types = require("@root/Storybook/types")
 local useStoryControlValues = require("@root/StoryControls/useStoryControlValues")
@@ -69,7 +70,7 @@ local function StoryPreview(props: Props): React.Node
 	local storyInstanceKey = `StoryContainer_{props.resetVersion or 0}`
 
 	local storyChildren: { [string]: React.Node } = {
-		[storyInstanceKey] = e(Storyteller.StoryContainer, {
+		[storyInstanceKey] = e(StoryContainer, {
 			story = props.story,
 			controls = controls,
 			extraProps = props.extraProps,
@@ -120,16 +121,6 @@ local function StoryPreview(props: Props): React.Node
 	})
 end
 
---[[
-	Memoized so the preview renders again only when its own props change. The
-	Story view around it renders again for other reasons, such as the problem
-	notice appearing or clearing while someone edits a Story that fails to
-	load.
-
-	That matters because Storyteller's StoryContainer updates the Story the
-	first time it renders again after mounting, even when nothing changed.
-	Most renderers update in place. The manual renderer, used for Stories
-	that are a function or an Instance, updates by tearing the Story down and
-	running it again, so the Story would lose whatever state it had.
-]]
+-- Memoized so parent re-renders (such as toggling `StoryProblemNotice` in
+-- `StoryView`) skip reconciling the preview when its props are unchanged.
 return React.memo(StoryPreview)
