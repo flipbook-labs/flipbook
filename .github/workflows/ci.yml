@@ -202,10 +202,11 @@ jobs:
       - name: Run emulated unit tests
         run: lute run test --emulated
 
-      # liveEditing.journey stays on `lute run test --studio` until the emulated
-      # runtime implements ScriptEditorService open-document APIs (#815).
+      # Drop --filter so this becomes `lute run test --emulated --journeys` once
+      # the emulated runtime implements ScriptEditorService open-document APIs
+      # (liveEditing.journey) and StudioService:GetClassIcon (InstancePicker.journey) (#815).
       - name: Run emulated journeys
-        run: lute run test --emulated --journeys --filter "(flipbook-core|JourneyDemo|panels|rojo|stories)"
+        run: lute run test --emulated --journeys --filter "^(?!.*(liveEditing|InstancePicker))"
 
   # Builds everything Flipbook publishes or deploys and reports how big each
   # one is. A pull request from this repository gets the report as a comment,

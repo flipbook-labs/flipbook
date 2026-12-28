@@ -15,7 +15,7 @@ local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
 local test = JestGlobals.test
 
-local widget: DockWidgetPluginGui
+local widget: LayerCollector
 local container: Frame
 local root: ReactRoblox.RootType
 
