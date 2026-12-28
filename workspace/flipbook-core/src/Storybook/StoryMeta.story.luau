@@ -3,25 +3,25 @@ local Storyteller = require("@pkg/Storyteller")
 
 local StoryMeta = require("./StoryMeta")
 
+type LoadedStory = Storyteller.LoadedStory<unknown>
+
 return {
+	summary = "Displays the title and summary metadata for a loaded story",
 	story = function()
-		local storybooks = Storyteller.useStorybooks(game)
-		local story, setStory = React.useState<<Storyteller.LoadedStory<unknown>?>>(nil)
-
-		React.useEffect(function()
-			local storybook = storybooks.available[1]
-
-			if storybook then
-				local storyModule = Storyteller.findStoryModulesForStorybook(storybook)[1]
-				if storyModule then
-					setStory(Storyteller.loadStoryModule(storyModule, storybook))
-				end
-			end
-		end, { storybooks.available })
-
-		if not story then
-			return
-		end
+		local story: LoadedStory = {
+			id = "Button",
+			name = "Button",
+			summary = "A clickable button supporting primary, secondary, and disabled states.",
+			source = script,
+			storybook = {
+				name = "Storybook",
+				source = script,
+				storyRoots = {},
+			},
+			story = function()
+				return Instance.new("Frame")
+			end,
+		}
 
 		return React.createElement(StoryMeta, {
 			story = story,

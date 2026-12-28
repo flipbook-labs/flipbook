@@ -20,6 +20,8 @@ local useTopbarInset = require("@root/Embedding/useTopbarInset")
 local AppMode = FlipbookRuntime.AppMode
 local BuildChannel = FlipbookRuntime.BuildChannel
 local BuildTarget = FlipbookRuntime.BuildTarget
+local getLoadedStorybooks = Storyteller.getLoadedStorybooks
+local getUnavailableStorybooks = Storyteller.getUnavailableStorybooks
 local useEffect = React.useEffect
 local useSignalState = ReactCharm.useSignalState
 
@@ -27,7 +29,8 @@ local function FlipbookApp()
 	local flipbookStore = FlipbookStoreContext.use()
 	local userSettingsStore = useSignalState(UserSettingsStore.get)
 	local userSettings = useSignalState(userSettingsStore.getStorage)
-	local storybooks = Storyteller.useStorybooks()
+	local loadedStorybooks = useSignalState(getLoadedStorybooks)
+	local unavailableStorybooks = useSignalState(getUnavailableStorybooks)
 
 	local buildInfo = FlipbookRuntime.getBuildInfo()
 	local appRef = React.useRef<<GuiObject?>>(nil)
@@ -61,7 +64,10 @@ local function FlipbookApp()
 			end
 			return selectedStory.storyModule, selectedStory.storybook
 		end,
-		storybooks = storybooks,
+		storybooks = {
+			available = loadedStorybooks,
+			unavailable = unavailableStorybooks,
+		},
 		openStory = flipbookStore.openStory,
 	})
 
