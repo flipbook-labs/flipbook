@@ -81,7 +81,7 @@ end
 	being selected or expanded.
 ]]
 local function syncStoryNodes(storybookNode: TreeNodeStore, storybook: LoadedStorybook)
-	local storyModules = Storyteller.findStoryModulesForStorybook(storybook)
+	local storyModules = Storyteller.findStoryModules(storybook)
 
 	local storyNodes: { [Instance]: TreeNodeStore } = {}
 	local folderNodes: { [Instance]: TreeNodeStore } = {}

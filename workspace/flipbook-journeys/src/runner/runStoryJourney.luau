@@ -53,7 +53,7 @@ local function buildLoadedStory(
 		end,
 	}
 
-	local loadedStory = Storyteller.loadStoryModule(sourceModule, storybook, (stubLoader :: unknown) :: never)
+	local loadedStory = Storyteller.loadStories(sourceModule, storybook, (stubLoader :: unknown) :: never)[1]
 
 	local function cleanupModules()
 		sourceModule:Destroy()
@@ -105,15 +105,17 @@ local function runStoryJourney(story: unknown, journeyName: string, options: Run
 	local unmountStory: (() -> ())? = nil
 
 	local ok, resultOrErr = pcall(function(): JourneyRunResult
-		local lifecycle = Storyteller.render(container, loadedStory, extraProps)
-		unmountStory = lifecycle.unmount
+		local mounted = Storyteller.mountStory(container, loadedStory, {
+			extraProps = extraProps,
+		})
+		unmountStory = mounted.unmount
 
 		local function setControl(name: string, value: unknown)
 			if loadedStory.controls == nil or loadedStory.controls[name] == nil then
 				error(`Unknown Story control "{name}"`, 0)
 			end
 			controlOverrides[name] = value
-			lifecycle.update(controlOverrides :: Storyteller.StoryControls, extraProps)
+			mounted.update(controlOverrides :: Storyteller.StoryControls, extraProps)
 		end
 
 		-- Wait two Heartbeats so React / UI frameworks commit and Studio lays

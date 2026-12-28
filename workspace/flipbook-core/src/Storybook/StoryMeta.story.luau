@@ -12,9 +12,9 @@ return {
 			local storybook = storybooks.available[1]
 
 			if storybook then
-				local storyModule = Storyteller.findStoryModulesForStorybook(storybook)[1]
+				local storyModule = Storyteller.findStoryModules(storybook)[1]
 				if storyModule then
-					setStory(Storyteller.loadStoryModule(storyModule, storybook))
+					setStory(Storyteller.loadStories(storyModule, storybook)[1])
 				end
 			end
 		end, { storybooks.available })

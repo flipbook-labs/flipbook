@@ -47,7 +47,7 @@ describeEach({
 	local storybook = Storyteller.loadStorybookModule(storybookModule, mockModuleLoader)
 
 	describeEach({
-		Storyteller.findStoryModulesForStorybook(storybook),
+		Storyteller.findStoryModules(storybook),
 	})("%s", function(storyModule)
 		local testOrSkip = test
 		if storyModule.Name == "ArrayControls.story" or storyModule.Name == "AboutView.story" then
@@ -57,7 +57,7 @@ describeEach({
 		end
 
 		testOrSkip("basic mount/unmount lifecycle", function()
-			local story = Storyteller.loadStoryModule(storyModule, storybook)
+			local story = Storyteller.loadStories(storyModule, storybook)[1]
 
 			if story.packages then
 				story.packages = Sift.Dictionary.join(story.packages, {
@@ -66,11 +66,11 @@ describeEach({
 				})
 			end
 
-			local lifecycle = Storyteller.render(container, story)
+			local mounted = Storyteller.mountStory(container, story)
 
 			expect(#container:GetChildren()).toBe(1)
 
-			lifecycle.unmount()
+			mounted.unmount()
 
 			expect(#container:GetChildren()).toBe(0)
 		end)

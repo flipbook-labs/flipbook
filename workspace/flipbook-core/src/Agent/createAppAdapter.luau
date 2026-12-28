@@ -50,7 +50,7 @@ end
 
 local function createAppAdapter(dependencies: Dependencies): AppAdapter
 	local function isDiscoveredStory(story: ModuleScript, storybook: LoadedStorybook): boolean
-		return table.find(Storyteller.findStoryModulesForStorybook(storybook), story) ~= nil
+		return table.find(Storyteller.findStoryModules(storybook), story) ~= nil
 	end
 
 	local function findStorybook(storybookPath: string): LoadedStorybook
@@ -107,7 +107,7 @@ local function createAppAdapter(dependencies: Dependencies): AppAdapter
 				end
 			else
 				local storybook = findStorybook(storybookPath)
-				for _, story in Storyteller.findStoryModulesForStorybook(storybook) do
+				for _, story in Storyteller.findStoryModules(storybook) do
 					table.insert(result, serializeStory(story, storybook))
 				end
 			end
