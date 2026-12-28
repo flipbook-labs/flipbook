@@ -10,6 +10,13 @@ type LoadedStory<T> = Storyteller.LoadedStory<T>
 type MountedStory = Storyteller.MountedStory
 type StoryControls = Storyteller.StoryControls
 
+type MountedSession = {
+	story: LoadedStory<unknown>,
+	mounted: MountedStory,
+	controls: StoryControls?,
+	extraProps: ExtraStoryProps?,
+}
+
 export type Props = {
 	story: LoadedStory<unknown>,
 	controls: StoryControls?,
@@ -19,77 +26,80 @@ export type Props = {
 
 local function StoryContainer(props: Props): React.ReactNode
 	local containerRef = useRef<<Frame?>>(nil)
-	local mountedRef = useRef<<MountedStory?>>(nil)
-	local latestControlsRef = useRef(props.controls)
-	local latestExtraPropsRef = useRef(props.extraProps)
-	local latestOnErrorRef = useRef(props.onError)
-	local appliedControlsRef = useRef<<StoryControls?>>(nil)
-	local appliedExtraPropsRef = useRef<<ExtraStoryProps?>>(nil)
-
-	latestControlsRef.current = props.controls
-	latestExtraPropsRef.current = props.extraProps
-	latestOnErrorRef.current = props.onError
+	local sessionRef = useRef<<MountedSession?>>(nil)
 
 	useEffect(function()
-		local container = containerRef.current
-		if not container then
-			return
-		end
-
-		local initialControls = latestControlsRef.current
-		local initialExtraProps = latestExtraPropsRef.current
-		local errMessage: string?
-		local success = xpcall(function()
-			mountedRef.current = mountStory(container, props.story, {
-				controls = initialControls,
-				extraProps = initialExtraProps,
-			})
-		end, function(err: unknown)
-			errMessage = debug.traceback(tostring(err), 2)
-		end)
-
-		if success then
-			appliedControlsRef.current = initialControls
-			appliedExtraPropsRef.current = initialExtraProps
-		elseif latestOnErrorRef.current then
-			latestOnErrorRef.current(errMessage or "Unknown error")
-		end
-
 		return function()
-			local currentMounted = mountedRef.current
-			mountedRef.current = nil
-			appliedControlsRef.current = nil
-			appliedExtraPropsRef.current = nil
-
-			if currentMounted then
-				currentMounted.unmount()
+			if sessionRef.current then
+				sessionRef.current.mounted.unmount()
+				sessionRef.current = nil
 			end
 		end
-	end, { props.story } :: { unknown })
+	end, {})
 
-	useEffect(function()
-		local currentMounted = mountedRef.current
-		if not currentMounted then
-			return
-		end
-		if props.controls == appliedControlsRef.current and props.extraProps == appliedExtraPropsRef.current then
-			return
-		end
+	useEffect(
+		function()
+			local container = containerRef.current
+			if not container then
+				return
+			end
 
-		local errMessage: string?
-		local success = xpcall(function()
-			currentMounted.update(props.controls, props.extraProps)
-		end, function(err: unknown)
-			errMessage = debug.traceback(tostring(err), 2)
-		end)
+			local session = sessionRef.current
+			local errMessage: string?
 
-		if success then
-			appliedControlsRef.current = props.controls
-			appliedExtraPropsRef.current = props.extraProps
-		elseif latestOnErrorRef.current then
-			latestOnErrorRef.current(errMessage or "Unknown error")
-		end
-	end, { props.controls, props.extraProps } :: { unknown })
+			if session and session.story == props.story then
+				if session.controls == props.controls and session.extraProps == props.extraProps then
+					return
+				end
+
+				local success = xpcall(function()
+					session.mounted.update(props.controls, props.extraProps)
+				end, function(err: unknown)
+					errMessage = debug.traceback(tostring(err), 2)
+				end)
+
+				if success then
+					session.controls = props.controls
+					session.extraProps = props.extraProps
+				elseif props.onError then
+					props.onError(errMessage or "Unknown error")
+				end
+				return
+			end
+
+			if session then
+				session.mounted.unmount()
+				sessionRef.current = nil
+			end
+
+			local mounted: MountedStory?
+			local success = xpcall(function()
+				mounted = mountStory(container, props.story, {
+					controls = props.controls,
+					extraProps = props.extraProps,
+				})
+			end, function(err: unknown)
+				errMessage = debug.traceback(tostring(err), 2)
+			end)
+
+			if success and mounted then
+				sessionRef.current = {
+					story = props.story,
+					mounted = mounted,
+					controls = props.controls,
+					extraProps = props.extraProps,
+				}
+			elseif props.onError then
+				props.onError(errMessage or "Unknown error")
+			end
+		end,
+		{
+			props.story,
+			props.controls,
+			props.extraProps,
+			props.onError,
+		} :: { unknown }
+	)
 
 	return React.createElement("Frame", {
 		Size = UDim2.fromScale(1, 1),

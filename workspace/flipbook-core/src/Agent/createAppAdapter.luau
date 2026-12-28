@@ -120,14 +120,7 @@ local function createAppAdapter(dependencies: Dependencies): AppAdapter
 			if storybook ~= nil and not isDiscoveredStory(story, storybook) then
 				error(`story is not discovered by storybook {storybookPath}: {storyPath}`)
 			end
-			if
-				storybook == nil
-				and table.find(
-						Storyteller.findOrphanedStoryModules(game, dependencies.getStorybooks().available),
-						story
-					)
-					== nil
-			then
+			if storybook == nil and not Storyteller.isStoryModule(story) then
 				error(`story must be a discovered .story ModuleScript: {storyPath}`)
 			end
 			dependencies.openStory(story, storybook)

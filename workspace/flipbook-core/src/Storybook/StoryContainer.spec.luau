@@ -35,25 +35,6 @@ afterEach(function()
 	container:Destroy()
 end)
 
-local function createManualStory(
-	name: string,
-	story: (target: Instance, props: { [string]: unknown }) -> (() -> ())?,
-	controls: Storyteller.StoryControlsSchema?
-): LoadedStory
-	return {
-		id = name,
-		name = name,
-		story = story,
-		controls = controls,
-		source = Instance.new("ModuleScript"),
-		storybook = {
-			name = "Storybook",
-			source = Instance.new("ModuleScript"),
-			storyRoots = {},
-		},
-	} :: LoadedStory
-end
-
 test("mounts with initial controls and extraProps, updates when they change, and skips redundant re-renders", function()
 	local mountCount = 0
 	local observedLabels: { string } = {}
@@ -62,21 +43,32 @@ test("mounts with initial controls and extraProps, updates when they change, and
 	local controlsSchema: Storyteller.StoryControlsSchema = {
 		label = Storyteller.createStringControl("Initial"),
 	}
-	local story = createManualStory("Stateful", function(target, props)
-		mountCount += 1
-		local controls = props.controls :: { label: string }
-		table.insert(observedLabels, controls.label)
-		table.insert(observedModes, props.colorMode)
+	local story: LoadedStory = {
+		id = "Stateful",
+		name = "Stateful",
+		controls = controlsSchema,
+		source = Instance.new("ModuleScript"),
+		storybook = {
+			name = "Storybook",
+			source = Instance.new("ModuleScript"),
+			storyRoots = {},
+		},
+		story = function(target: Instance, props: Storyteller.StoryProps)
+			mountCount += 1
+			local controls = props.controls :: { label: string }
+			table.insert(observedLabels, controls.label)
+			table.insert(observedModes, props.colorMode)
 
-		local label = Instance.new("TextLabel")
-		label.Name = "StoryLabel"
-		label.Text = controls.label
-		label.Parent = target
+			local label = Instance.new("TextLabel")
+			label.Name = "StoryLabel"
+			label.Text = controls.label
+			label.Parent = target
 
-		return function()
-			label:Destroy()
-		end
-	end, controlsSchema)
+			return function()
+				label:Destroy()
+			end
+		end,
+	}
 
 	local controls1: StoryControls = { label = "First" }
 	local extraProps1: ExtraStoryProps = { colorMode = "Dark" }
@@ -141,14 +133,25 @@ test("reports mount and update errors through onError", function()
 	local controlsSchema: Storyteller.StoryControlsSchema = {
 		count = Storyteller.createNumberControl(1),
 	}
-	local story = createManualStory("Failing", function(target, _props)
-		if shouldThrow then
-			error("boom inside story")
-		end
-		local frame = Instance.new("Frame")
-		frame.Parent = target
-		return nil
-	end, controlsSchema)
+	local story: LoadedStory = {
+		id = "Failing",
+		name = "Failing",
+		controls = controlsSchema,
+		source = Instance.new("ModuleScript"),
+		storybook = {
+			name = "Storybook",
+			source = Instance.new("ModuleScript"),
+			storyRoots = {},
+		},
+		story = function(target: Instance, _props: Storyteller.StoryProps)
+			if shouldThrow then
+				error("boom inside story")
+			end
+			local frame = Instance.new("Frame")
+			frame.Parent = target
+			return nil
+		end,
+	}
 
 	local function onError(message: string)
 		table.insert(reportedErrors, message)
