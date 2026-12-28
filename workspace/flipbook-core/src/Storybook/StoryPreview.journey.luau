@@ -1,60 +1,33 @@
-local StarterGui = game:GetService("StarterGui")
-
-local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
-local ReactRoblox = require("@pkg/ReactRoblox")
 local Storyteller = require("@pkg/Storyteller")
 
-local createFoundationStub = require("@root/Testing/createFoundationStub")
+local ContextProviders = require("@root/Common/ContextProviders")
+local MockPlugin = require("@root/Testing/MockPlugin")
+local StoryControlsContext = require("@root/StoryControls/StoryControlsContext")
+local StoryPreview = require("./StoryPreview")
+local createUITestHost = require("@root/Testing/createUITestHost")
 
 type LoadedStory = Storyteller.LoadedStory<unknown>
-type Pluginlike = FlipbookRuntime.Pluginlike
+type UITestHost = createUITestHost.UITestHost
 
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
-local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-local act = ReactRoblox.act
 local e = React.createElement
 
--- Required in beforeEach, after Foundation is mocked.
-local ContextProviders: typeof(require("@root/Common/ContextProviders"))
-local StoryControlsContext: typeof(require("@root/StoryControls/StoryControlsContext"))
-local StoryPreview: typeof(require("./StoryPreview"))
-
-local foundation = createFoundationStub()
-local container: Folder
-local root: ReactRoblox.RootType
-
-local mockPlugin: Pluginlike = {
-	GetSetting = function()
-		return nil
-	end,
-	SetSetting = function() end,
-} :: Pluginlike
+local host: UITestHost
+local mockPlugin: typeof(MockPlugin.new())
 
 beforeEach(function()
-	jest.mock(script.Parent.Parent.Parent.Parent.RobloxPackages.Foundation, function()
-		return foundation.components
-	end)
-
-	ContextProviders = require("@root/Common/ContextProviders")
-	StoryControlsContext = require("@root/StoryControls/StoryControlsContext")
-	StoryPreview = require("./StoryPreview")
-
-	container = Instance.new("Folder")
-	container.Parent = StarterGui
-	root = ReactRoblox.createRoot(container)
+	mockPlugin = MockPlugin.new()
+	host = createUITestHost()
 end)
 
 afterEach(function()
-	act(function()
-		root:unmount()
-	end)
-	container:Destroy()
+	host.destroy()
 end)
 
 local function createManualStory(name: string, story: (container: Instance, props: unknown) -> (() -> ())?): LoadedStory
@@ -72,21 +45,23 @@ local function createManualStory(name: string, story: (container: Instance, prop
 end
 
 local function renderPreview(story: LoadedStory, resetVersion: number?)
-	act(function()
-		root:render(e(ContextProviders, {
-			plugin = mockPlugin,
+	host.render(e(ContextProviders, {
+		plugin = mockPlugin,
+		overlayGui = host.screenGui,
+	}, {
+		App = e("Frame", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
 		}, {
-			App = e("Frame", {}, {
-				Sibling = e("Frame"),
-				Controls = e(StoryControlsContext.StoryControlsProvider, {}, {
-					StoryPreview = e(StoryPreview, {
-						story = story,
-						resetVersion = resetVersion,
-					}),
+			Sibling = e("Frame"),
+			Controls = e(StoryControlsContext.StoryControlsProvider, {}, {
+				StoryPreview = e(StoryPreview, {
+					story = story,
+					resetVersion = resetVersion,
 				}),
 			}),
-		}))
-	end)
+		}),
+	}))
 end
 
 test("keeps the rest of Flipbook mounted when a Story's teardown throws", function()
@@ -108,13 +83,14 @@ test("keeps the rest of Flipbook mounted when a Story's teardown throws", functi
 	end)
 
 	renderPreview(brokenStory)
-	expect(container:FindFirstChild("BrokenStoryFrame", true)).toBeDefined()
+	expect(host.container:FindFirstChild("BrokenStoryFrame", true)).toBeDefined()
 
 	expect(function()
 		renderPreview(nextStory)
 	end).never.toThrow()
 
-	expect(container:FindFirstChild("Sibling", true)).toBeDefined()
+	expect(host.container:FindFirstChild("Sibling", true)).toBeDefined()
+	expect(host.container:FindFirstChild("NextStoryFrame", true)).toBeDefined()
 end)
 
 test("clears a Story error and retries rendering when resetVersion increments", function()
@@ -132,9 +108,10 @@ test("clears a Story error and retries rendering when resetVersion increments", 
 
 	renderPreview(flakyStory, 0)
 	expect(attempts).toBe(1)
-	expect(container:FindFirstChild("RecoveredStoryFrame", true)).toBeNil()
+	expect(host.container:FindFirstChild("RecoveredStoryFrame", true)).toBeNil()
+	expect(host.hasText("transient mount failure")).toBe(true)
 
 	renderPreview(flakyStory, 1)
 	expect(attempts).toBe(2)
-	expect(container:FindFirstChild("RecoveredStoryFrame", true)).toBeDefined()
+	expect(host.container:FindFirstChild("RecoveredStoryFrame", true)).toBeDefined()
 end)

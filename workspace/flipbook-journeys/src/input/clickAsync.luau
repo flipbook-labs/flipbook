@@ -49,7 +49,7 @@ end
 	input so Studio performs hit-testing, hover transitions, and clipping just
 	as it would for a person's mouse.
 ]]
-local function clickAsync(widget: DockWidgetPluginGui, target: GuiObject, options: ClickOptions?)
+local function clickAsync(widget: LayerCollector, target: GuiObject, options: ClickOptions?)
 	local isCancelled = if options then options.isCancelled else nil
 	if isCancelled and isCancelled() then
 		return

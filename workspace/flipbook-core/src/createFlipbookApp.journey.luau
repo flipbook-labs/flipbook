@@ -1,10 +1,8 @@
-local StarterGui = game:GetService("StarterGui")
-
 local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
-local ReactRoblox = require("@pkg/ReactRoblox")
 
-local act = ReactRoblox.act
+local createUITestHost = require("@root/Testing/createUITestHost")
+
 local afterEach = JestGlobals.afterEach
 local beforeEach = JestGlobals.beforeEach
 local expect = JestGlobals.expect
@@ -12,19 +10,16 @@ local jest = JestGlobals.jest
 local test = JestGlobals.test
 
 type Pluginlike = FlipbookRuntime.Pluginlike
+type UITestHost = createUITestHost.UITestHost
 
 -- Required in beforeEach, after it mocks the modules the app depends on.
 local createFlipbookApp: typeof(require("./createFlipbookApp"))
 
-local container: ScreenGui
+local host: UITestHost
 local shouldAppThrow: boolean
-local fallbackProblem: string?
-local reloadApp: (() -> ())?
 
 beforeEach(function()
 	shouldAppThrow = false
-	fallbackProblem = nil
-	reloadApp = nil
 
 	jest.mock(script.Parent.Parent["flipbook-http"].requestAsync, function()
 		return function()
@@ -46,36 +41,27 @@ beforeEach(function()
 		end
 	end)
 
-	-- Stands in for the fallback, and keeps the callback its Reload Flipbook
-	-- button calls. Specs run with no mouse, so they can't press the button.
-	jest.mock(script.Parent.Common.AppErrorFallback, function()
-		local React = require("@pkg/React")
-
-		return function(props: { problem: string, onReload: () -> () })
-			fallbackProblem = props.problem
-			reloadApp = props.onReload
-			return React.createElement("Frame", {
-				Name = "AppErrorFallback",
-			})
-		end
-	end)
-
 	createFlipbookApp = require("./createFlipbookApp")
 
-	container = Instance.new("ScreenGui")
-	container.Parent = StarterGui
+	host = createUITestHost()
 end)
 
 afterEach(function()
-	container:Destroy()
+	host.destroy()
 end)
 
 local function createPlugin(): Pluginlike
 	local settings: { [string]: unknown } = {}
 	return {
+		GetMouse = function()
+			return ({
+				Icon = "",
+			} :: unknown) :: PluginMouse
+		end,
 		GetSetting = function(_self, key: string)
 			return settings[key]
 		end,
+		OpenScript = function() end,
 		SetSetting = function(_self, key: string, value: unknown)
 			settings[key] = value
 		end,
@@ -84,31 +70,28 @@ end
 
 test("shows a way to reload when an error escapes the app, and reloads it", function()
 	shouldAppThrow = true
-	local app = createFlipbookApp(container, {
+	local app = createFlipbookApp(host.container, {
 		plugin = createPlugin(),
+		overlayGui = host.screenGui,
 		trackLifecycleTelemetry = false,
 	})
 
-	act(function()
-		app.mount()
-	end)
+	app.mount()
+	host.settle()
 
-	expect(container:FindFirstChild("App", true)).toBeUndefined()
-	expect(container:FindFirstChild("AppErrorFallback", true)).toBeDefined()
-	local problemStart = (fallbackProblem or ""):find("app failed", 1, true)
-	expect(problemStart).toBeDefined()
+	expect(host.container:FindFirstChild("App", true)).toBeUndefined()
+	expect(host.hasText("Flipbook ran into a problem")).toBe(true)
+	expect(host.hasText("app failed")).toBe(true)
 
-	local reload = reloadApp
-	assert(reload, "expected the fallback to get a reload callback")
+	local reloadButton = host.findButton("Reload Flipbook")
+	assert(reloadButton, 'expected a "Reload Flipbook" button')
+
 	shouldAppThrow = false
-	act(function()
-		reload()
-	end)
+	host.click(reloadButton)
 
-	expect(container:FindFirstChild("App", true)).toBeDefined()
-	expect(container:FindFirstChild("AppErrorFallback", true)).toBeUndefined()
+	expect(host.container:FindFirstChild("App", true)).toBeDefined()
+	expect(host.hasText("Flipbook ran into a problem")).toBe(false)
 
-	act(function()
-		app.destroy()
-	end)
+	app.destroy()
+	host.settle(1)
 end)

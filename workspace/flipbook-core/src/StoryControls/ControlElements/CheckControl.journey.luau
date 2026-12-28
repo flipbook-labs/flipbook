@@ -1,5 +1,6 @@
 local RunService = game:GetService("RunService")
 
+local FlipbookJourneys = require("@workspace/flipbook-journeys/src")
 local Foundation = require("@rbxpkg/Foundation")
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
@@ -16,7 +17,7 @@ local expect = JestGlobals.expect
 local jest = JestGlobals.jest
 local test = JestGlobals.test
 
-local widget: DockWidgetPluginGui
+local widget: LayerCollector
 local container: Frame
 local root: ReactRoblox.RootType
 
@@ -28,13 +29,26 @@ beforeEach(function()
 	container.BackgroundTransparency = 1
 	container.Parent = widget
 
+	if _G.__FLIPBOOK_PREVIEW_MODE__ == true then
+		local padding = Instance.new("UIPadding")
+		padding.PaddingTop = UDim.new(0, 24)
+		padding.PaddingBottom = UDim.new(0, 64)
+		padding.PaddingLeft = UDim.new(0, 24)
+		padding.PaddingRight = UDim.new(0, 24)
+		padding.Parent = container
+	end
+
 	root = ReactRoblox.createRoot(container)
 end)
 
 afterEach(function()
+	if _G.__FLIPBOOK_PREVIEW_MODE__ == true then
+		task.wait(0.35)
+	end
 	root:unmount()
 	RunService.Heartbeat:Wait()
 	container:Destroy()
+	FlipbookJourneys.virtualCursor.reset(widget)
 end)
 
 local function waitFrames(count: number)
@@ -55,6 +69,9 @@ local function renderCheckControl(
 		}),
 	}))
 	waitFrames(3)
+	if _G.__FLIPBOOK_PREVIEW_MODE__ == true then
+		task.wait(0.35)
+	end
 end
 
 local function getByText(text: string): GuiObject
@@ -68,8 +85,13 @@ end
 
 local function clickText(text: string)
 	local label = getByText(text)
-	clickAsync(widget, label)
+	clickAsync(widget, label, {
+		isFastForward = _G.__FLIPBOOK_PREVIEW_MODE__ ~= true,
+	})
 	waitFrames(2)
+	if _G.__FLIPBOOK_PREVIEW_MODE__ == true then
+		task.wait(0.45)
+	end
 end
 
 test("clicking an unchecked item's label adds it to the value", function()
