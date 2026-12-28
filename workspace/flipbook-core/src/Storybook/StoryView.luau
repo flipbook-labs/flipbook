@@ -25,8 +25,6 @@ local AppMode = FlipbookRuntime.AppMode
 local createStoryControlsStore = FlipbookStoryteller.createStoryControlsStore
 
 local e = React.createElement
-local getStoryModuleRecord = Storyteller.getStoryModuleRecord
-local requestStoryModule = Storyteller.requestStoryModule
 local useCallback = React.useCallback
 local useEffect = React.useEffect
 local useMemo = React.useMemo
@@ -45,7 +43,7 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 	local flipbookStore = FlipbookStoreContext.use()
 
 	useEffect(function()
-		return requestStoryModule({
+		return Storyteller.requestStoryModule({
 			storyModule = props.selectedStory.storyModule,
 			storybook = props.selectedStory.storybook,
 			priority = "Interactive",
@@ -53,7 +51,7 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 	end, { props.selectedStory.storyModule, props.selectedStory.storybook } :: { unknown })
 
 	local storyRecord = useSignalState(function()
-		return getStoryModuleRecord({
+		return Storyteller.getStoryModuleRecord({
 			storyModule = props.selectedStory.storyModule,
 			storybook = props.selectedStory.storybook,
 		})

@@ -10,6 +10,7 @@ local ContextProviders = require("@root/Common/ContextProviders")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local StoryView = require("./StoryView")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
+local waitUntil = require("@root/Testing/waitUntil")
 
 local AppMode = FlipbookRuntime.AppMode
 local createLoadedStorybook = FlipbookStoryteller.createLoadedStorybook
@@ -21,16 +22,6 @@ local test = JestGlobals.test
 
 local act = ReactRoblox.act
 local e = React.createElement
-
---[[
-	Storyteller loads Story modules asynchronously, and after an edit it waits
-	for a short quiet period (0.3 seconds) before it reloads. The test polls
-	for each expected change instead of waiting a fixed time. The timeout is
-	well past the quiet period, and if it passes, the `expect` after the poll
-	reports the failure.
-]]
-local POLL_INTERVAL_SECONDS = 0.1
-local POLL_TIMEOUT_SECONDS = 3
 
 local container: Folder
 local root: ReactRoblox.RootType
@@ -77,16 +68,6 @@ local function findNotice(): GuiObject?
 		end
 	end
 	return nil
-end
-
-local function waitUntil(predicate: () -> boolean)
-	local elapsed = 0
-	while not predicate() and elapsed < POLL_TIMEOUT_SECONDS do
-		act(function()
-			task.wait(POLL_INTERVAL_SECONDS)
-		end)
-		elapsed += POLL_INTERVAL_SECONDS
-	end
 end
 
 local function renderStory(storyModule: ModuleScript)

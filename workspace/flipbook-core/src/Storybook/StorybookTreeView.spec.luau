@@ -10,6 +10,8 @@ local ContextProviders = require("@root/Common/ContextProviders")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local StorybookTreeView = require("./StorybookTreeView")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
+local dedent = require("@root/Testing/dedent")
+local waitUntil = require("@root/Testing/waitUntil")
 
 local AppMode = FlipbookRuntime.AppMode
 
@@ -20,9 +22,6 @@ local test = JestGlobals.test
 
 local act = ReactRoblox.act
 local e = React.createElement
-
-local POLL_INTERVAL_SECONDS = 0.1
-local POLL_TIMEOUT_SECONDS = 3
 
 local container: Folder
 local fixtureRoot: Folder
@@ -45,25 +44,6 @@ afterEach(function()
 	container:Destroy()
 end)
 
-local function findTreeTitle(title: string): TextLabel?
-	for _, descendant in container:GetDescendants() do
-		if descendant:IsA("TextLabel") and descendant.Name == "Title" and descendant.Text == title then
-			return descendant
-		end
-	end
-	return nil
-end
-
-local function waitUntil(predicate: () -> boolean)
-	local elapsed = 0
-	while not predicate() and elapsed < POLL_TIMEOUT_SECONDS do
-		act(function()
-			task.wait(POLL_INTERVAL_SECONDS)
-		end)
-		elapsed += POLL_INTERVAL_SECONDS
-	end
-end
-
 local function renderTree(searchTerm: string)
 	local plugin = MockPlugin.new()
 	local store = createFlipbookStore({
@@ -85,35 +65,38 @@ end
 
 test("updates when a loaded storybook is added and removed", function()
 	local storybookName = "GetterSpecStorybook"
+	local selector = `TextLabel#Title[Text = "{storybookName}"]`
 	renderTree(storybookName)
 
 	local storybookModule = Instance.new("ModuleScript")
 	storybookModule.Name = `{storybookName}.storybook`
-	storybookModule.Source = string.format(
+	storybookModule.Source = dedent(string.format(
 		[[
-return {
-	name = "%s",
-	storyRoots = { script.Parent },
-}
-]],
+			return {
+				name = "%s",
+				storyRoots = { script.Parent },
+			}
+		]],
 		storybookName
-	)
+	))
 	storybookModule.Parent = fixtureRoot
 
 	waitUntil(function()
-		return findTreeTitle(storybookName) ~= nil
+		return #container:QueryDescendants(selector) > 0
 	end)
-	expect(findTreeTitle(storybookName)).toBeDefined()
+	expect(#container:QueryDescendants(selector)).toBe(1)
 
 	storybookModule:Destroy()
 	waitUntil(function()
-		return findTreeTitle(storybookName) == nil
+		return #container:QueryDescendants(selector) == 0
 	end)
-	expect(findTreeTitle(storybookName)).toBeUndefined()
+	expect(#container:QueryDescendants(selector)).toBe(0)
 end)
 
 test("updates when an unavailable storybook is added and removed", function()
 	local storybookName = "BrokenGetterSpecStorybook"
+	local storybookSelector = `TextLabel#Title[Text = "{storybookName}.storybook"]`
+	local groupSelector = 'TextLabel#Title[Text = "Unavailable Storybooks"]'
 	renderTree(storybookName)
 
 	local storybookModule = Instance.new("ModuleScript")
@@ -122,42 +105,44 @@ test("updates when an unavailable storybook is added and removed", function()
 	storybookModule.Parent = fixtureRoot
 
 	waitUntil(function()
-		return findTreeTitle(`{storybookName}.storybook`) ~= nil
+		return #container:QueryDescendants(storybookSelector) > 0
 	end)
-	expect(findTreeTitle("Unavailable Storybooks")).toBeDefined()
-	expect(findTreeTitle(`{storybookName}.storybook`)).toBeDefined()
+	expect(#container:QueryDescendants(groupSelector)).toBe(1)
+	expect(#container:QueryDescendants(storybookSelector)).toBe(1)
 
 	storybookModule:Destroy()
 	waitUntil(function()
-		return findTreeTitle(`{storybookName}.storybook`) == nil
+		return #container:QueryDescendants(storybookSelector) == 0
 	end)
-	expect(findTreeTitle(`{storybookName}.storybook`)).toBeUndefined()
+	expect(#container:QueryDescendants(storybookSelector)).toBe(0)
 end)
 
 test("updates when an orphaned story module is added and removed", function()
 	local orphanName = "OrphanGetterSpec"
+	local orphanSelector = `TextLabel#Title[Text = "{orphanName}"]`
+	local groupSelector = 'TextLabel#Title[Text = "Unknown Stories"]'
 	renderTree(orphanName)
 
 	local orphanStory = Instance.new("ModuleScript")
 	orphanStory.Name = `{orphanName}.story`
-	orphanStory.Source = [[
-return {
-	story = function()
-		return Instance.new("Frame")
-	end,
-}
-]]
+	orphanStory.Source = dedent([[
+		return {
+			story = function()
+				return Instance.new("Frame")
+			end,
+		}
+	]])
 	orphanStory.Parent = fixtureRoot
 
 	waitUntil(function()
-		return findTreeTitle(orphanName) ~= nil
+		return #container:QueryDescendants(orphanSelector) > 0
 	end)
-	expect(findTreeTitle("Unknown Stories")).toBeDefined()
-	expect(findTreeTitle(orphanName)).toBeDefined()
+	expect(#container:QueryDescendants(groupSelector)).toBe(1)
+	expect(#container:QueryDescendants(orphanSelector)).toBe(1)
 
 	orphanStory:Destroy()
 	waitUntil(function()
-		return findTreeTitle(orphanName) == nil
+		return #container:QueryDescendants(orphanSelector) == 0
 	end)
-	expect(findTreeTitle(orphanName)).toBeUndefined()
+	expect(#container:QueryDescendants(orphanSelector)).toBe(0)
 end)

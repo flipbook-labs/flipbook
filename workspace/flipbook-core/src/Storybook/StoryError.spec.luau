@@ -10,6 +10,7 @@ local Storyteller = require("@pkg/Storyteller")
 local MockPlugin = require("@root/Testing/MockPlugin")
 local createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
 local createFoundationStub = require("@root/Testing/createFoundationStub")
+local waitUntil = require("@root/Testing/waitUntil")
 
 type AppMode = FlipbookRuntime.AppMode
 type LoadedStory = Storyteller.LoadedStory<unknown>
@@ -190,16 +191,6 @@ local function findButton(text: string): typeof(foundation.getMountedProps("Butt
 		end
 	end
 	return nil
-end
-
-local function waitUntil(predicate: () -> boolean)
-	local elapsed = 0
-	while not predicate() and elapsed < 3 do
-		act(function()
-			task.wait(0.1)
-		end)
-		elapsed += 0.1
-	end
 end
 
 test("StoryPreview shows a working script button in plugin mode and hides it in embedded mode", function()

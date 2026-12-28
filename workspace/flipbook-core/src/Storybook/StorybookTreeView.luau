@@ -22,9 +22,6 @@ type LoadedStorybook = Storyteller.LoadedStorybook
 type UnavailableStorybook = Storyteller.UnavailableStorybook
 type LoadedStory<T> = Storyteller.LoadedStory<T>
 
-local getLoadedStorybooks = Storyteller.getLoadedStorybooks
-local getOrphanedStoryModules = Storyteller.getOrphanedStoryModules
-local getUnavailableStorybooks = Storyteller.getUnavailableStorybooks
 local useCallback = React.useCallback
 local useEffect = React.useEffect
 local useMemo = React.useMemo
@@ -41,9 +38,9 @@ local function StorybookTreeView(props: Props)
 	local storybookByNodeId = useRef<<{ [string]: LoadedStorybook }>>({})
 	local unavailableStorybookByNodeId = useRef<<{ [string]: UnavailableStorybook }>>({})
 	local lastOpenedStory, setLastOpenedStory = useLastOpenedStory()
-	local loadedStorybooks = useSignalState(getLoadedStorybooks)
-	local unavailableStorybooks = useSignalState(getUnavailableStorybooks)
-	local orphanedStoryModules = useSignalState(getOrphanedStoryModules)
+	local loadedStorybooks = useSignalState(Storyteller.getLoadedStorybooks)
+	local unavailableStorybooks = useSignalState(Storyteller.getUnavailableStorybooks)
+	local orphanedStoryModules = useSignalState(Storyteller.getOrphanedStoryModules)
 	local nodesByInstance = useRef<<{ [Instance]: TreeNodeStore }>>({})
 	local stopWatchingByInstance = useRef<<{ [Instance]: () -> () }>>({})
 
