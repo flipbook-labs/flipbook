@@ -178,6 +178,7 @@ test("refreshes the source preview when module Source changes with the same erro
 
 	act(function()
 		storyModule.Source = 'return { name = "AfterEdit" }'
+		task.wait()
 	end)
 
 	expect(hasMountedText("AfterEdit")).toBe(true)

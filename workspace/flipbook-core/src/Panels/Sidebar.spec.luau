@@ -1,4 +1,4 @@
-local CoreGui = game:GetService("CoreGui")
+local StarterGui = game:GetService("StarterGui")
 
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
@@ -21,7 +21,7 @@ local root: ReactRoblox.RootType
 
 beforeEach(function()
 	container = Instance.new("Folder")
-	container.Parent = CoreGui
+	container.Parent = StarterGui
 	root = ReactRoblox.createRoot(container)
 end)
 

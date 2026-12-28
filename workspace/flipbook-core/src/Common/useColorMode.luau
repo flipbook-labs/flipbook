@@ -23,11 +23,19 @@ local function useColorMode(): ColorMode
 
 	local studio: Studio = useMemo(function()
 		local success, result = pcall(function()
-			-- Outside Studio, settings() errors and MOCK_STUDIO is used instead.
-			-- The mock isn't a real Studio object, so Studio is read untyped to
-			-- let either one fit the `studio: Studio` annotation.
+			--[[
+				Outside Studio, `settings()` errors, and in emulated runtimes
+				`settings().Studio` can exist with a nil `Theme`. Either case
+				falls back to `MOCK_STUDIO`. Reading `Studio` through `any`
+				widens the result so `MOCK_STUDIO` fits the `studio: Studio`
+				annotation.
+			]]
 			-- lute-lint-ignore(no_any)
-			return (settings() :: any).Studio
+			local studioSettings = (settings() :: any).Studio
+			if studioSettings and studioSettings.Theme then
+				return studioSettings
+			end
+			return MOCK_STUDIO
 		end)
 
 		return if success then result else MOCK_STUDIO

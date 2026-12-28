@@ -1,4 +1,4 @@
-local CoreGui = game:GetService("CoreGui")
+local StarterGui = game:GetService("StarterGui")
 
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
@@ -25,7 +25,7 @@ local root: ReactRoblox.RootType
 beforeEach(function()
 	screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "ResizablePanelSpec"
-	screenGui.Parent = CoreGui
+	screenGui.Parent = StarterGui
 
 	hostFrame = Instance.new("Frame")
 	hostFrame.Name = "Host"

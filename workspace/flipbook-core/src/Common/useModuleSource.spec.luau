@@ -48,6 +48,7 @@ test("reads a module's Source and updates when Source changes", function()
 
 	act(function()
 		storyModule.Source = "return { name = 'Updated' }"
+		task.wait()
 	end)
 
 	expect(latestSource).toBe("return { name = 'Updated' }")

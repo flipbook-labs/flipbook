@@ -1,4 +1,4 @@
-local CoreGui = game:GetService("CoreGui")
+local StarterGui = game:GetService("StarterGui")
 
 local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local JestGlobals = require("@pkg/JestGlobals")
@@ -63,7 +63,7 @@ beforeEach(function()
 	createFlipbookApp = require("./createFlipbookApp")
 
 	container = Instance.new("ScreenGui")
-	container.Parent = CoreGui
+	container.Parent = StarterGui
 end)
 
 afterEach(function()
