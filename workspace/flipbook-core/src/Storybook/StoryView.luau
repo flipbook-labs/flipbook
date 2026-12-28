@@ -46,7 +46,7 @@ local function SelectedStoryView(props: SelectedStoryViewProps)
 		return Storyteller.requestStoryModule({
 			storyModule = props.selectedStory.storyModule,
 			storybook = props.selectedStory.storybook,
-			priority = "Interactive",
+			priority = Storyteller.RequestPriority.Interactive,
 		})
 	end, { props.selectedStory.storyModule, props.selectedStory.storybook } :: { unknown })
 

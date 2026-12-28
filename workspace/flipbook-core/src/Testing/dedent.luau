@@ -1,3 +1,20 @@
+--[=[
+	Removes the shortest leading space/tab indentation shared across non-blank
+	lines, and trims a blank first or last line. Keeps inline
+	`ModuleScript.Source` fixtures indented alongside surrounding test code.
+
+	Before:
+		dedent([[
+			return {
+				name = "Example",
+			}
+		]])
+
+	After:
+		return {
+			name = "Example",
+		}
+]=]
 local function dedent(source: string): string
 	local lines = source:split("\n")
 
