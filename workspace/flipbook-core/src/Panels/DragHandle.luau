@@ -52,6 +52,29 @@ local function DragHandle(providedProps: Props)
 	onDragEndRef.current = props.onDragEnd
 
 	local isHorizontal = props.handle == types.DragHandle.Left or props.handle == types.DragHandle.Right
+	local dragAxis = if isHorizontal then Vector2.new(1, 0) else Vector2.new(0, 1)
+	local cursorIcon = if isHorizontal then props.hoverIconX else props.hoverIconY
+	local isActive = isHovered or isDragging
+
+	--[[
+		The UIDragDetector rendered below sets CursorIcon and ActivatedCursorIcon
+		to drive the resize cursor in embedded experiences (`ScreenGui`), where
+		`plugin` is a no-op stub. In a Studio plugin widget (`DockWidgetPluginGui`),
+		those properties don't update the widget cursor, so this also writes
+		`cursorIcon` to `plugin:GetMouse().Icon` while the handle is active.
+	]]
+	useEffect(function(): (() -> ())?
+		if not plugin or not isActive then
+			return nil
+		end
+
+		local mouse = plugin:GetMouse()
+		mouse.Icon = cursorIcon
+
+		return function()
+			mouse.Icon = ""
+		end
+	end, { plugin, isActive, cursorIcon } :: { unknown })
 
 	local onDragStart = useCallback(function(_rbx: UIDragDetector, inputPosition: Vector2)
 		dragOriginRef.current = inputPosition
@@ -61,19 +84,26 @@ local function DragHandle(providedProps: Props)
 		end
 	end, {})
 
-	local onDragContinue = useCallback(function(_rbx: UIDragDetector, inputPosition: Vector2)
+	local onDragContinue = useCallback(function(rbx: UIDragDetector, inputPosition: Vector2)
 		local origin = dragOriginRef.current
 		if origin == nil then
 			return
 		end
-		onDragRef.current(inputPosition - origin)
-	end, {})
 
-	local onDragEnd = useCallback(function(_rbx: UIDragDetector, _inputPosition: Vector2)
+		local pointerDelta = inputPosition - origin
+		local projectedDelta = if pointerDelta ~= Vector2.zero
+			then Vector2.new(pointerDelta.X * dragAxis.X, pointerDelta.Y * dragAxis.Y)
+			else Vector2.new(rbx.DragUDim2.X.Offset, rbx.DragUDim2.Y.Offset)
+
+		onDragRef.current(projectedDelta)
+	end, { dragAxis })
+
+	local onDragEnd = useCallback(function(rbx: UIDragDetector, _inputPosition: Vector2)
 		if dragOriginRef.current == nil then
 			return
 		end
 		dragOriginRef.current = nil
+		rbx.DragUDim2 = UDim2.new()
 		setIsDragging(false)
 		if onDragEndRef.current then
 			onDragEndRef.current()
@@ -87,35 +117,6 @@ local function DragHandle(providedProps: Props)
 	local onMouseLeave = useCallback(function()
 		setIsHovered(false)
 	end, {})
-
-	useEffect(
-		function(): (() -> ())?
-			if not plugin then
-				return nil
-			end
-
-			local mouse = plugin:GetMouse()
-			if isHovered or isDragging then
-				mouse.Icon = if isHorizontal then props.hoverIconX else props.hoverIconY
-			else
-				mouse.Icon = ""
-			end
-
-			return function()
-				if isHovered or isDragging then
-					mouse.Icon = ""
-				end
-			end
-		end,
-		{
-			plugin,
-			isDragging,
-			isHovered,
-			isHorizontal,
-			props.hoverIconX,
-			props.hoverIconY,
-		} :: { unknown }
-	)
 
 	local hitboxSize: UDim2
 	local restingLineSize: UDim2
@@ -137,8 +138,6 @@ local function DragHandle(providedProps: Props)
 		position = if props.handle == types.DragHandle.Bottom then UDim2.fromScale(0, 1) else UDim2.fromScale(0, 0)
 	end
 
-	local isActive = isHovered or isDragging
-
 	-- lute-lint-ignore(no_any)
 	local untypedOnMouseEnter, untypedOnMouseLeave = onMouseEnter :: any, onMouseLeave :: any
 	-- lute-lint-ignore(no_any)
@@ -158,7 +157,11 @@ local function DragHandle(providedProps: Props)
 		[React.Event.MouseLeave] = untypedOnMouseLeave,
 	}, {
 		DragDetector = React.createElement("UIDragDetector", {
-			DragStyle = Enum.UIDragDetectorDragStyle.Scriptable,
+			DragStyle = Enum.UIDragDetectorDragStyle.TranslateLine,
+			DragAxis = dragAxis,
+			ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset,
+			CursorIcon = cursorIcon,
+			ActivatedCursorIcon = cursorIcon,
 			[React.Event.DragStart] = untypedOnDragStart,
 			[React.Event.DragContinue] = untypedOnDragContinue,
 			[React.Event.DragEnd] = untypedOnDragEnd,
