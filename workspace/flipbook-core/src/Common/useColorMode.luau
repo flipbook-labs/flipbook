@@ -17,21 +17,22 @@ local MOCK_STUDIO = {
 	},
 }
 
-local function useColorMode(): ColorMode
+local function useColorMode(getSettings: (() -> unknown)?): ColorMode
 	local userSettingsStore = useSignalState(UserSettingsStore.get)
 	local userSettings = useSignalState(userSettingsStore.getStorage)
+	local readSettings: () -> unknown = getSettings or settings
 
 	local studio: Studio = useMemo(function()
 		--[[
 			Outside Studio, `settings()` errors, and in emulated runtimes
 			`settings().Studio` or its `Theme` can be nil. Both cases fall back
-			to `MOCK_STUDIO`. Casting `settings()` to `any` allows reading its
-			untyped `Studio` property and widens the `pcall` result so
+			to `MOCK_STUDIO`. Casting `readSettings()` to `any` allows reading
+			its untyped `Studio` property and widens the `pcall` result so
 			`MOCK_STUDIO` satisfies the `studio: Studio` annotation.
 		]]
 		local success, result = pcall(function()
 			-- lute-lint-ignore(no_any)
-			local studioSettings = (settings() :: any).Studio
+			local studioSettings = (readSettings() :: any).Studio
 			if studioSettings and studioSettings.Theme then
 				return studioSettings
 			end
@@ -39,7 +40,7 @@ local function useColorMode(): ColorMode
 		end)
 
 		return if success then result else MOCK_STUDIO
-	end, {})
+	end, { readSettings })
 
 	local studioTheme, setStudioTheme = useState(studio.Theme.Name)
 
