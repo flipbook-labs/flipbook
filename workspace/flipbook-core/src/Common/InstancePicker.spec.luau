@@ -1,4 +1,4 @@
-local CoreGui = game:GetService("CoreGui")
+local StarterGui = game:GetService("StarterGui")
 
 local JestGlobals = require("@pkg/JestGlobals")
 local React = require("@pkg/React")
@@ -25,7 +25,7 @@ local root: ReactRoblox.RootType
 
 beforeEach(function()
 	container = Instance.new("Folder")
-	container.Parent = CoreGui
+	container.Parent = StarterGui
 	root = ReactRoblox.createRoot(container)
 end)
 
@@ -149,7 +149,7 @@ end)
 test("applies filling, clipping, and end-truncation tags for long names and nested paths", function()
 	local nestedRoot = Instance.new("Folder")
 	nestedRoot.Name = "VeryLongWorkspaceNamespaceFolderForTruncation"
-	nestedRoot.Parent = CoreGui
+	nestedRoot.Parent = StarterGui
 
 	local nestedChild = Instance.new("Folder")
 	nestedChild.Name = "DeeplyNestedComponentsDirectoryForTesting"
