@@ -3,6 +3,7 @@ local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Storyteller = require("@pkg/Storyteller")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
+local QuickstartTypes = require("@root/Quickstart/types")
 local createNavigationStore = require("@root/Navigation/createNavigationStore")
 local createStoryStore = require("@root/Storybook/createStoryStore")
 local logCallbacks = require("@root/Common/logCallbacks")
@@ -16,6 +17,7 @@ type Pluginlike = FlipbookRuntime.Pluginlike
 type StoryStore = createStoryStore.StoryStore
 type TelemetryClient = Telemetry.TelemetryClient
 type UnavailableStorybook = Storyteller.UnavailableStorybook
+type VirtualStoryDefinition = QuickstartTypes.VirtualStoryDefinition
 
 export type Options = {
 	mode: AppMode,
@@ -30,6 +32,7 @@ export type FlipbookStore = {
 	telemetry: TelemetryClient,
 	getLaunchData: () -> LaunchData?,
 	openStory: (storyModule: ModuleScript?, storybook: LoadedStorybook?) -> (),
+	openVirtualStory: (story: VirtualStoryDefinition) -> (),
 	showUnavailableStorybook: (unavailableStorybook: UnavailableStorybook) -> (),
 }
 
@@ -54,12 +57,18 @@ local function createFlipbookStore(options: Options): FlipbookStore
 		story.openStory(storyModule, storybook)
 	end
 
+	local function openVirtualStory(virtualStory: VirtualStoryDefinition)
+		navigation.navigateTo(navigationEnums.Screen.Home)
+		story.openVirtualStory(virtualStory)
+	end
+
 	return {
 		navigation = navigation,
 		story = story,
 		telemetry = telemetry,
 		getLaunchData = getLaunchData,
 		openStory = openStory,
+		openVirtualStory = openVirtualStory,
 		showUnavailableStorybook = story.showUnavailableStorybook,
 	}
 end

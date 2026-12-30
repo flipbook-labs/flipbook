@@ -6,6 +6,7 @@ local Sift = require("@pkg/Sift")
 local CharmTypes = require("@root/Common/CharmTypes")
 local types = require("@root/TreeView/types")
 
+type TreeNodeContextAction = types.TreeNodeContextAction
 type TreeNodeStore = types.TreeNodeStore
 type TreeNodeSnapshot = types.TreeNodeSnapshot
 type TreeNodeIcon = types.TreeNodeIcon
@@ -23,6 +24,7 @@ local function createTreeNodeStore(): TreeNodeStore
 	local getIsPinned, setIsPinned = Charm.signal(false)
 
 	local getInstance, setInstance = Charm.signal<<Instance?>>(nil)
+	local getContextActions, setContextActions = Charm.signal<<{ TreeNodeContextAction }>>({})
 
 	local getParent, setParent = Charm.signal<<TreeNodeStore?>>(nil)
 	local getUnsortedChildren, setUnsortedChildren = Charm.signal<<{ TreeNodeStore }>>({})
@@ -288,6 +290,10 @@ local function createTreeNodeStore(): TreeNodeStore
 		-- DataModel
 		getInstance = getInstance,
 		setInstance = setInstance,
+
+		-- Context actions
+		getContextActions = getContextActions,
+		setContextActions = setContextActions,
 
 		-- Other
 		snapshot = snapshot,

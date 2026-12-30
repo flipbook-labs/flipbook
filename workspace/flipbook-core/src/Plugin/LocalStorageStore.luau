@@ -8,6 +8,7 @@ local logCallbacks = require("@root/Common/logCallbacks")
 export type LocalStorageStore = {
 	lastOpenedStoryPath: string?,
 	pinnedInstancePaths: { string }?,
+	isQuickstartDismissed: boolean?,
 }
 
 local defaultValue: LocalStorageStore = {}
@@ -15,6 +16,7 @@ local defaultValue: LocalStorageStore = {}
 local validate = t.interface({
 	lastOpenedStoryPath = t.optional(t.string),
 	pinnedInstancePaths = t.optional(t.array(t.string)),
+	isQuickstartDismissed = t.optional(t.boolean),
 })
 
 -- Initialize the store eagerly at module level so createPluginSettingsStore's

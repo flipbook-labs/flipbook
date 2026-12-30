@@ -2,10 +2,12 @@ local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local Foundation = require("@rbxpkg/Foundation")
 local Storyteller = require("@pkg/Storyteller")
 
+local QuickstartTypes = require("@root/Quickstart/types")
 local useColorMode = require("@root/Common/useColorMode")
 
 type ColorMode = useColorMode.ColorMode
 type Pluginlike = FlipbookRuntime.Pluginlike
+type VirtualStoryDefinition = QuickstartTypes.VirtualStoryDefinition
 
 export type SelectedStory = {
 	kind: "Story",
@@ -13,7 +15,12 @@ export type SelectedStory = {
 	storybook: Storyteller.LoadedStorybook,
 }
 
-export type StorySelection = { kind: "None" } | SelectedStory | {
+export type SelectedVirtualStory = {
+	kind: "VirtualStory",
+	story: VirtualStoryDefinition,
+}
+
+export type StorySelection = { kind: "None" } | SelectedStory | SelectedVirtualStory | {
 	kind: "UnavailableStorybook",
 	unavailableStorybook: Storyteller.UnavailableStorybook,
 }
