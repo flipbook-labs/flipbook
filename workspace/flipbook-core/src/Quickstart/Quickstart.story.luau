@@ -188,8 +188,9 @@ return {
 
 				j.clickText("2. Themes & Color Modes")
 				j.expectText("Theme & Color Mode Preview")
-				j.clickText("Switch to compact density")
-				j.expectText("Switch to comfortable density")
+				j.expectText("Surface 0")
+				j.expectText("Surface 100")
+				j.expectText("Surface 200")
 
 				j.clickText("3. Story Journeys")
 				j.expectText("Hello, Creator!")
