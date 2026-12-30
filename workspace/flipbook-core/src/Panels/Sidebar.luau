@@ -2,6 +2,7 @@ local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
+local GettingStartedChecklist = require("@root/Wayfinding/GettingStartedChecklist")
 local StorybookTreeView = require("@root/Storybook/StorybookTreeView")
 
 local InputSize = Foundation.Enums.InputSize
@@ -66,6 +67,10 @@ local function Sidebar(props: SidebarProps)
 				StorybookTreeView = e(StorybookTreeView, {
 					searchTerm = searchTerm,
 				}),
+			}),
+
+			Wayfinding = e(GettingStartedChecklist, {
+				layoutOrder = 3,
 			}),
 		}
 	)

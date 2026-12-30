@@ -5,6 +5,8 @@ local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
 local Storyteller = require("@pkg/Storyteller")
 
+local AchievementId = require("@root/Wayfinding/AchievementId")
+local AchievementsStore = require("@root/Wayfinding/AchievementsStore")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 
 local AppMode = FlipbookRuntime.AppMode
@@ -232,6 +234,7 @@ local function StoryJourneysPanel(props: StoryJourneysPanelProps)
 	)
 
 	local onPlay = useCallback(function()
+		AchievementsStore.get().markCompleted(AchievementId.PlayedJourney)
 		startRun({ resetFirst = true })
 	end, { startRun })
 
