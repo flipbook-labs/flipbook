@@ -8,8 +8,10 @@ local AboutView = require("@root/About/AboutView")
 local EmbedIntoExperienceDialog = require("@root/Embedding/EmbedIntoExperienceDialog")
 local FeedbackDialog = require("@root/Feedback/FeedbackDialog")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
+local QuickstartStore = require("@root/Quickstart/QuickstartStore")
 local UserSettingsStore = require("@root/UserSettings/UserSettingsStore")
 local defaultSettings = require("@root/UserSettings/defaultSettings")
+local quickstartStories = require("@root/Quickstart/quickstartStories")
 
 local AppMode = FlipbookRuntime.AppMode
 local Object = LuauPolyfill.Object
@@ -70,8 +72,10 @@ local function Topbar(props: TopbarProps)
 
 	local flipbookStore = FlipbookStoreContext.use()
 	local currentScreen = useSignalState(flipbookStore.navigation.getCurrentScreen)
-	local areStoryActionsDisabled = useSignalState(flipbookStore.story.getAreStoryActionsDisabled)
+	local arePreviewActionsDisabled = useSignalState(flipbookStore.story.getArePreviewActionsDisabled)
+	local isViewSourceDisabled = useSignalState(flipbookStore.story.getIsViewSourceDisabled)
 	local storyMode = flipbookStore.story.getMode()
+	local quickstartStore = useSignalState(QuickstartStore.get)
 	local userSettingsStore = useSignalState(UserSettingsStore.get)
 	local userSettings = useSignalState(userSettingsStore.getStorage)
 
@@ -161,7 +165,7 @@ local function Topbar(props: TopbarProps)
 					}, {
 						Trigger = e(IconButton, {
 							icon = IconName.MagnifyingGlassPlus,
-							isDisabled = areStoryActionsDisabled,
+							isDisabled = arePreviewActionsDisabled,
 							onActivated = flipbookStore.story.zoomIn,
 							size = InputSize.Small,
 						}),
@@ -175,7 +179,7 @@ local function Topbar(props: TopbarProps)
 					}, {
 						Trigger = e(IconButton, {
 							icon = IconName.MagnifyingGlassMinus,
-							isDisabled = areStoryActionsDisabled,
+							isDisabled = arePreviewActionsDisabled,
 							onActivated = flipbookStore.story.zoomOut,
 							size = InputSize.Small,
 						}),
@@ -199,7 +203,7 @@ local function Topbar(props: TopbarProps)
 					}, {
 						Trigger = e(IconButton, {
 							icon = IconName.Code,
-							isDisabled = areStoryActionsDisabled,
+							isDisabled = isViewSourceDisabled,
 							onActivated = flipbookStore.story.viewCode,
 							size = InputSize.Small,
 						}),
@@ -213,7 +217,7 @@ local function Topbar(props: TopbarProps)
 					}, {
 						Trigger = e(IconButton, {
 							icon = IconName.Eye,
-							isDisabled = areStoryActionsDisabled,
+							isDisabled = arePreviewActionsDisabled,
 							onActivated = flipbookStore.story.viewportPreview,
 							size = InputSize.Small,
 						}),
@@ -227,7 +231,7 @@ local function Topbar(props: TopbarProps)
 					}, {
 						Trigger = e(IconButton, {
 							icon = IconName.MagnifyingGlass,
-							isDisabled = areStoryActionsDisabled,
+							isDisabled = arePreviewActionsDisabled,
 							onActivated = flipbookStore.story.viewExplorer,
 							size = InputSize.Small,
 						}),
@@ -406,6 +410,15 @@ local function Topbar(props: TopbarProps)
 				anchorRef = helpButtonRef,
 				isOpen = isHelpMenuOpen,
 				items = {
+					{
+						id = "ShowQuickstart",
+						text = "Show Quickstart",
+						onActivated = function()
+							quickstartStore.show()
+							flipbookStore.openVirtualStory(quickstartStories.getFirst())
+							setIsHelpMenuOpen(false)
+						end,
+					},
 					{
 						id = "About",
 						text = "About",
