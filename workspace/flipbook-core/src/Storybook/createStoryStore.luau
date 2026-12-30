@@ -6,6 +6,8 @@ local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local Storyteller = require("@pkg/Storyteller")
 local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
+local AchievementId = require("@root/Wayfinding/AchievementId")
+local AchievementsStore = require("@root/Wayfinding/AchievementsStore")
 local StorySelectionKind = require("@root/Storybook/StorySelectionKind")
 local types = require("@root/Storybook/types")
 
@@ -38,6 +40,8 @@ export type StoryStore = {
 
 	getActiveControlsStore: () -> StoryControlsStore?,
 	setActiveControlsStore: (store: StoryControlsStore?) -> (),
+	getRequestedBottomPanelTab: () -> string?,
+	requestBottomPanelTab: (tab: string?) -> (),
 
 	getAreStoryActionsDisabled: () -> boolean,
 	getIsMountedInViewport: () -> boolean,
@@ -58,6 +62,7 @@ local function createStoryStore(options: Options): StoryStore
 		kind = StorySelectionKind.None,
 	})
 	local getActiveControlsStore, setActiveControlsStore = Charm.signal<<StoryControlsStore?>>(nil)
+	local getRequestedBottomPanelTab, setRequestedBottomPanelTab = Charm.signal<<string?>>(nil)
 	local getIsMountedInViewport, setIsMountedInViewport = Charm.signal(false)
 	local getStoryContainer, setStoryContainer = Charm.signal<<GuiBase2d?>>(nil)
 	local getZoom, setZoom = Charm.signal(0)
@@ -110,6 +115,9 @@ local function createStoryStore(options: Options): StoryStore
 				storybook = storybook or defaultStorybook,
 			})
 		end)
+		if storyModule ~= nil then
+			AchievementsStore.get().markCompleted(AchievementId.OpenedStory)
+		end
 		reportStoryOpened()
 	end
 
@@ -170,6 +178,8 @@ local function createStoryStore(options: Options): StoryStore
 
 		getActiveControlsStore = getActiveControlsStore,
 		setActiveControlsStore = setActiveControlsStore,
+		getRequestedBottomPanelTab = getRequestedBottomPanelTab,
+		requestBottomPanelTab = setRequestedBottomPanelTab,
 
 		getAreStoryActionsDisabled = getAreStoryActionsDisabled,
 		getIsMountedInViewport = getIsMountedInViewport,

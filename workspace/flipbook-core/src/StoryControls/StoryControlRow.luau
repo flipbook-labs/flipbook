@@ -2,6 +2,8 @@ local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local Storyteller = require("@pkg/Storyteller")
 
+local AchievementId = require("@root/Wayfinding/AchievementId")
+local AchievementsStore = require("@root/Wayfinding/AchievementsStore")
 local BooleanControl = require("@root/StoryControls/ControlElements/BooleanControl")
 local CheckControl = require("@root/StoryControls/ControlElements/CheckControl")
 local ColorControl = require("@root/StoryControls/ControlElements/ColorControl")
@@ -47,6 +49,7 @@ local function StoryControlRow(props: Props)
 		end
 
 		storyControls.setControl(props.controlName, newValue)
+		AchievementsStore.get().markCompleted(AchievementId.ChangedControl)
 	end, { props.controlName, shouldCoerceToNumber, storyControls } :: { unknown })
 
 	local controlValue = useStoryControlValue(props.controlName)

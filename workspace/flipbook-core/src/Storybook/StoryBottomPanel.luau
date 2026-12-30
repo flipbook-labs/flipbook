@@ -5,6 +5,7 @@ local ReactCharm = require("@pkg/ReactCharm")
 local Storyteller = require("@pkg/Storyteller")
 
 local Constants = require("@root/constants")
+local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local PanelTypes = require("@root/Panels/types")
 local ResizablePanel = require("@root/Panels/ResizablePanel")
 local StoryControls = require("@root/StoryControls/StoryControls")
@@ -50,6 +51,8 @@ local function countEntries(dictionary: { [string]: unknown }?): number
 end
 
 local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
+	local flipbookStore = FlipbookStoreContext.use()
+	local requestedTab = useSignalState(flipbookStore.story.getRequestedBottomPanelTab)
 	local userSettingsStore = useSignalState(UserSettingsStore.get)
 	local userSettings = useSignalState(userSettingsStore.getStorage)
 
@@ -60,6 +63,26 @@ local function StoryBottomPanel(props: StoryBottomPanelProps): React.Node
 	local defaultTab = if hasControls then "controls" else "journeys"
 	local activeTabId, setActiveTabId = useState(defaultTab)
 	local isCollapsed, setIsCollapsed = useState(false)
+
+	useEffect(
+		function()
+			if requestedTab == "controls" and hasControls then
+				setActiveTabId("controls")
+				setIsCollapsed(false)
+				flipbookStore.story.requestBottomPanelTab(nil)
+			elseif requestedTab == "journeys" and hasJourneys then
+				setActiveTabId("journeys")
+				setIsCollapsed(false)
+				flipbookStore.story.requestBottomPanelTab(nil)
+			end
+		end,
+		{
+			requestedTab,
+			hasControls,
+			hasJourneys,
+			flipbookStore,
+		} :: { unknown }
+	)
 
 	useEffect(function()
 		if activeTabId == "controls" and not hasControls and hasJourneys then
