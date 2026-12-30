@@ -1,3 +1,4 @@
+local FlipbookRuntime = require("@workspace/flipbook-runtime/src")
 local FlipbookStoryteller = require("@workspace/flipbook-storyteller/src")
 local React = require("@pkg/React")
 local ReactCharm = require("@pkg/ReactCharm")
@@ -7,20 +8,25 @@ local TreeView = require("@root/TreeView")
 
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local PinnedInstanceStore = require("@root/Storybook/PinnedInstanceStore")
+local QuickstartStore = require("@root/Quickstart/QuickstartStore")
+local QuickstartTypes = require("@root/Quickstart/types")
 local createTreeNodeForStoryModule = require("@root/Storybook/createTreeNodeForStoryModule")
 local createTreeNodesForStorybook = require("@root/Storybook/createTreeNodesForStorybook")
 local doesTreeNodeMatchSearch = require("@root/Storybook/doesTreeNodeMatchSearch")
 local findTreeNodeFromPath = require("@root/TreeView/findTreeNodeFromPath")
+local quickstartStories = require("@root/Quickstart/quickstartStories")
 local syncStoryNodes = require("@root/Storybook/syncStoryNodes")
 local useLastOpenedStory = require("@root/Storybook/useLastOpenedStory")
 local usePrevious = require("@root/Common/usePrevious")
 
+local AppMode = FlipbookRuntime.AppMode
 local watchStoryRoots = FlipbookStoryteller.watchStoryRoots
 
 type TreeNodeStore = TreeView.TreeNodeStore
 type LoadedStorybook = Storyteller.LoadedStorybook
 type UnavailableStorybook = Storyteller.UnavailableStorybook
 type LoadedStory<T> = Storyteller.LoadedStory<T>
+type VirtualStoryDefinition = QuickstartTypes.VirtualStoryDefinition
 
 local useCallback = React.useCallback
 local useEffect = React.useEffect
@@ -39,6 +45,8 @@ local function StorybookTreeView(props: Props)
 	local flipbookStore = FlipbookStoreContext.use()
 	local storybookByNodeId = useRef<<{ [string]: LoadedStorybook }>>({})
 	local unavailableStorybookByNodeId = useRef<<{ [string]: UnavailableStorybook }>>({})
+	local virtualStoryByNodeId = useRef<<{ [string]: VirtualStoryDefinition }>>({})
+	local nodeByVirtualStoryId = useRef<<{ [string]: TreeNodeStore }>>({})
 	local lastOpenedStory, setLastOpenedStory = useLastOpenedStory()
 	local storybooks = useStorybooks()
 	local orphanedStoryModules = useOrphanedStoryModules()
@@ -46,6 +54,10 @@ local function StorybookTreeView(props: Props)
 	local stopWatchingByInstance = useRef<<{ [Instance]: () -> () }>>({})
 
 	local pinnedInstanceStore = useSignalState(PinnedInstanceStore.get)
+	local quickstartStore = useSignalState(QuickstartStore.get)
+	local isQuickstartDismissed = useSignalState(quickstartStore.getIsDismissed)
+	local isQuickstartLoading = useSignalState(quickstartStore.getIsLoading)
+	local selectedVirtualStory = useSignalState(flipbookStore.story.getSelectedVirtualStory)
 
 	local rootNode = useMemo(function()
 		local node = TreeView.createTreeNodeStore()
@@ -60,6 +72,27 @@ local function StorybookTreeView(props: Props)
 		node.setIsExpanded(true)
 		node.setIsVisible(false)
 		node.parentTo(rootNode)
+
+		return node
+	end, { rootNode })
+
+	local quickstartNode = useMemo(function()
+		local node = TreeView.createTreeNodeStore()
+		node.setName("Quickstart")
+		node.setIcon(TreeView.TreeNodeIcon.Storybook)
+		node.setIsExpanded(true)
+		node.setIsVisible(true)
+		node.parentTo(rootNode)
+
+		for _, virtualStory in quickstartStories.list do
+			local storyNode = TreeView.createTreeNodeStore()
+			storyNode.setName(virtualStory.name)
+			storyNode.setIcon(TreeView.TreeNodeIcon.Story)
+			storyNode.parentTo(node)
+
+			virtualStoryByNodeId.current[storyNode.id] = virtualStory
+			nodeByVirtualStoryId.current[virtualStory.id] = storyNode
+		end
 
 		return node
 	end, { rootNode })
@@ -238,6 +271,55 @@ local function StorybookTreeView(props: Props)
 		end
 	end, {})
 
+	useEffect(function()
+		quickstartNode.setIsVisible(not isQuickstartDismissed)
+	end, { quickstartNode, isQuickstartDismissed } :: { unknown })
+
+	useEffect(
+		function()
+			quickstartNode.setContextActions({
+				{
+					id = "dismiss-quickstart",
+					text = "Dismiss Quickstart",
+					onActivated = function()
+						quickstartStore.dismiss()
+						if flipbookStore.story.getSelectedVirtualStory() ~= nil then
+							for _, selected in rootNode.getSelectedDescendants() do
+								selected.setIsSelected(false)
+							end
+							flipbookStore.openStory(nil, nil)
+						end
+					end,
+				},
+			})
+		end,
+		{
+			quickstartNode,
+			quickstartStore,
+			flipbookStore,
+			rootNode,
+		} :: { unknown }
+	)
+
+	useEffect(function()
+		if selectedVirtualStory == nil then
+			return
+		end
+
+		local targetNode = nodeByVirtualStoryId.current[selectedVirtualStory.story.id]
+		if targetNode ~= nil then
+			if not targetNode.getIsSelected() then
+				for _, selected in rootNode.getSelectedDescendants() do
+					if selected ~= targetNode then
+						selected.setIsSelected(false)
+					end
+				end
+				targetNode.setIsSelected(true)
+			end
+			targetNode.expandUp()
+		end
+	end, { selectedVirtualStory, rootNode } :: { unknown })
+
 	-- Open the requested story, or reopen the story from the previous session.
 	local wasInitialStoryOpened = useRef(false)
 	local descendants = useSignalState(rootNode.getDescendants)
@@ -262,12 +344,40 @@ local function StorybookTreeView(props: Props)
 					node.activate()
 				end
 				node.expandUp()
+				return
+			end
+
+			local isEmptyPlace = #storybooks.available == 0
+				and #storybooks.unavailable == 0
+				and #orphanedStoryModules == 0
+
+			if
+				flipbookStore.story.getMode() == AppMode.PluginWidget
+				and isEmptyPlace
+				and not isQuickstartLoading
+				and not isQuickstartDismissed
+				and storyPath == nil
+				and lastOpenedStory == nil
+			then
+				local firstQuickstartNode = nodeByVirtualStoryId.current[quickstartStories.getFirst().id]
+				if firstQuickstartNode ~= nil then
+					wasInitialStoryOpened.current = true
+					if not firstQuickstartNode.getIsSelected() then
+						firstQuickstartNode.activate()
+					end
+					firstQuickstartNode.expandUp()
+				end
 			end
 		end,
 		{
 			flipbookStore,
 			lastOpenedStory,
 			rootNode,
+			storybooks.available,
+			storybooks.unavailable,
+			orphanedStoryModules,
+			isQuickstartLoading,
+			isQuickstartDismissed,
 			-- This value isn't used in the effect body but is necessary so that
 			-- the effect runs again while the target story is still being added.
 			descendants,
@@ -279,6 +389,12 @@ local function StorybookTreeView(props: Props)
 			if selectedNode ~= prevSelectedNode then
 				if selectedNode == nil then
 					flipbookStore.openStory(nil, nil)
+					return
+				end
+
+				local virtualStory = virtualStoryByNodeId.current[selectedNode.id]
+				if virtualStory ~= nil then
+					flipbookStore.openVirtualStory(virtualStory)
 					return
 				end
 

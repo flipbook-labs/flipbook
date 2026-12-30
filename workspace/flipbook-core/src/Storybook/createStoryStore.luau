@@ -8,6 +8,7 @@ local Telemetry = require(script.Parent.Parent.Parent["flipbook-telemetry"])
 
 local AchievementId = require("@root/Wayfinding/AchievementId")
 local AchievementsStore = require("@root/Wayfinding/AchievementsStore")
+local QuickstartTypes = require("@root/Quickstart/types")
 local StorySelectionKind = require("@root/Storybook/StorySelectionKind")
 local types = require("@root/Storybook/types")
 
@@ -17,11 +18,13 @@ type AppMode = FlipbookRuntime.AppMode
 type LoadedStorybook = Storyteller.LoadedStorybook
 type Pluginlike = FlipbookRuntime.Pluginlike
 type SelectedStory = types.SelectedStory
+type SelectedVirtualStory = types.SelectedVirtualStory
 type StoryControlsStore = FlipbookStoryteller.StoryControlsStore
 type StorySelection = types.StorySelection
 type StorySelectionKind = StorySelectionKind.StorySelectionKind
 type TelemetryClient = Telemetry.TelemetryClient
 type UnavailableStorybook = Storyteller.UnavailableStorybook
+type VirtualStoryDefinition = QuickstartTypes.VirtualStoryDefinition
 
 local ZOOM_INCREMENT = 0.25
 
@@ -34,8 +37,10 @@ export type Options = {
 export type StoryStore = {
 	getSelectionKind: () -> StorySelectionKind,
 	getSelectedStory: () -> SelectedStory?,
+	getSelectedVirtualStory: () -> SelectedVirtualStory?,
 	getUnavailableStorybook: () -> UnavailableStorybook?,
 	openStory: (storyModule: ModuleScript?, storybook: LoadedStorybook?) -> (),
+	openVirtualStory: (story: VirtualStoryDefinition) -> (),
 	showUnavailableStorybook: (unavailableStorybook: UnavailableStorybook) -> (),
 
 	getActiveControlsStore: () -> StoryControlsStore?,
@@ -43,7 +48,9 @@ export type StoryStore = {
 	getRequestedBottomPanelTab: () -> string?,
 	requestBottomPanelTab: (tab: string?) -> (),
 
+	getArePreviewActionsDisabled: () -> boolean,
 	getAreStoryActionsDisabled: () -> boolean,
+	getIsViewSourceDisabled: () -> boolean,
 	getIsMountedInViewport: () -> boolean,
 	getMode: () -> AppMode,
 	getStoryContainer: () -> GuiBase2d?,
@@ -76,12 +83,21 @@ local function createStoryStore(options: Options): StoryStore
 		return if selection.kind == StorySelectionKind.Story then selection else nil
 	end)
 
+	local getSelectedVirtualStory = Charm.computed(function(): SelectedVirtualStory?
+		local selection = getSelection()
+		return if selection.kind == StorySelectionKind.VirtualStory then selection else nil
+	end)
+
 	local getUnavailableStorybook = Charm.computed(function(): UnavailableStorybook?
 		local selection = getSelection()
 		return if selection.kind == StorySelectionKind.UnavailableStorybook then selection.unavailableStorybook else nil
 	end)
 
-	local getAreStoryActionsDisabled = Charm.computed(function()
+	local getArePreviewActionsDisabled = Charm.computed(function()
+		return getSelectedStory() == nil and getSelectedVirtualStory() == nil
+	end)
+
+	local getIsViewSourceDisabled = Charm.computed(function()
 		return getSelectedStory() == nil
 	end)
 
@@ -119,6 +135,17 @@ local function createStoryStore(options: Options): StoryStore
 			AchievementsStore.get().markCompleted(AchievementId.OpenedStory)
 		end
 		reportStoryOpened()
+	end
+
+	local function openVirtualStory(story: VirtualStoryDefinition)
+		Charm.batch(function()
+			setActiveControlsStore(nil)
+			setZoom(0)
+			setSelection({
+				kind = StorySelectionKind.VirtualStory,
+				story = story,
+			})
+		end)
 	end
 
 	local function showUnavailableStorybook(unavailableStorybook: UnavailableStorybook)
@@ -172,8 +199,10 @@ local function createStoryStore(options: Options): StoryStore
 	return {
 		getSelectionKind = getSelectionKind,
 		getSelectedStory = getSelectedStory,
+		getSelectedVirtualStory = getSelectedVirtualStory,
 		getUnavailableStorybook = getUnavailableStorybook,
 		openStory = openStory,
+		openVirtualStory = openVirtualStory,
 		showUnavailableStorybook = showUnavailableStorybook,
 
 		getActiveControlsStore = getActiveControlsStore,
@@ -181,7 +210,9 @@ local function createStoryStore(options: Options): StoryStore
 		getRequestedBottomPanelTab = getRequestedBottomPanelTab,
 		requestBottomPanelTab = setRequestedBottomPanelTab,
 
-		getAreStoryActionsDisabled = getAreStoryActionsDisabled,
+		getArePreviewActionsDisabled = getArePreviewActionsDisabled,
+		getAreStoryActionsDisabled = getArePreviewActionsDisabled,
+		getIsViewSourceDisabled = getIsViewSourceDisabled,
 		getIsMountedInViewport = getIsMountedInViewport,
 		getMode = getMode,
 		getStoryContainer = getStoryContainer,

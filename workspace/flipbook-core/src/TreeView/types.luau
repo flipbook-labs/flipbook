@@ -17,6 +17,12 @@ export type TreeNodeFilter = (node: TreeNodeStore) -> boolean
 
 export type TreeNodeSort = (a: TreeNodeStore, b: TreeNodeStore) -> boolean
 
+export type TreeNodeContextAction = {
+	id: string,
+	text: string,
+	onActivated: () -> (),
+}
+
 export type TreeNodeStore = {
 	id: string,
 
@@ -62,6 +68,10 @@ export type TreeNodeStore = {
 	-- DataModel
 	getInstance: CharmTypes.Getter<Instance?>,
 	setInstance: CharmTypes.Setter<Instance?>,
+
+	-- Context actions
+	getContextActions: CharmTypes.Getter<{ TreeNodeContextAction }>,
+	setContextActions: CharmTypes.Setter<{ TreeNodeContextAction }>,
 
 	-- Other
 	snapshot: () -> TreeNodeSnapshot,

@@ -10,6 +10,7 @@ local SettingsView = require("@root/UserSettings/SettingsView")
 local StorySelectionKind = require("@root/Storybook/StorySelectionKind")
 local StoryView = require("@root/Storybook/StoryView")
 local StorybookError = require("@root/Storybook/StorybookError")
+local VirtualStoryView = require("@root/Quickstart/VirtualStoryView")
 
 local AppMode = FlipbookRuntime.AppMode
 local useMemo = React.useMemo
@@ -26,6 +27,8 @@ local function Screen()
 			if currentScreen == "Home" then
 				if storySelectionKind == StorySelectionKind.Story then
 					return React.createElement(StoryView)
+				elseif storySelectionKind == StorySelectionKind.VirtualStory then
+					return React.createElement(VirtualStoryView)
 				elseif storySelectionKind == StorySelectionKind.UnavailableStorybook and unavailableStorybook then
 					return React.createElement(StorybookError, {
 						unavailableStorybook = unavailableStorybook,

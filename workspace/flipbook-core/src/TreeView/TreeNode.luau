@@ -36,6 +36,7 @@ type TreeNodeProps = {
 local function TreeNode(props: TreeNodeProps)
 	local flipbookStore = FlipbookStoreContext.use()
 	local ancestors = useSignalState(props.node.getAncestors)
+	local contextActions = useSignalState(props.node.getContextActions)
 	local icon = useSignalState(props.node.getIcon)
 	local instance = useSignalState(props.node.getInstance)
 	local isExpanded = useSignalState(props.node.getIsExpanded)
@@ -107,12 +108,23 @@ local function TreeNode(props: TreeNodeProps)
 		function()
 			local items: { Foundation.MenuItem } = {}
 
-			if icon == Types.TreeNodeIcon.Storybook then
+			if icon == Types.TreeNodeIcon.Storybook and instance ~= nil then
 				table.insert(items, {
 					id = "pin",
 					text = if isPinned then "Unpin" else "Pin",
 					onActivated = function()
 						onTogglePin()
+						setIsContextMenuOpen(false)
+					end,
+				})
+			end
+
+			for _, action in contextActions do
+				table.insert(items, {
+					id = action.id,
+					text = action.text,
+					onActivated = function()
+						action.onActivated()
 						setIsContextMenuOpen(false)
 					end,
 				})
@@ -151,6 +163,7 @@ local function TreeNode(props: TreeNodeProps)
 			return items
 		end,
 		{
+			contextActions,
 			isPinned,
 			icon,
 			instance,
