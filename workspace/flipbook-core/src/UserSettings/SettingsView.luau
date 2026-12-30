@@ -3,6 +3,8 @@ local Foundation = require("@rbxpkg/Foundation")
 local React = require("@pkg/React")
 local Sift = require("@pkg/Sift")
 
+local AchievementId = require("@root/Wayfinding/AchievementId")
+local AchievementsStore = require("@root/Wayfinding/AchievementsStore")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
 local SettingRow = require("@root/UserSettings/SettingRow")
 local TelemetrySettingRow = require("@root/UserSettings/TelemetrySettingRow")
@@ -10,6 +12,7 @@ local defaultSettings = require("@root/UserSettings/defaultSettings")
 local nextLayoutOrder = require("@root/Common/nextLayoutOrder")
 
 local AppMode = FlipbookRuntime.AppMode
+local useEffect = React.useEffect
 local useMemo = React.useMemo
 
 type Setting = defaultSettings.Setting
@@ -22,6 +25,10 @@ type SettingsGroup = {
 
 local function SettingsView()
 	local flipbookStore = FlipbookStoreContext.use()
+
+	useEffect(function()
+		AchievementsStore.get().markCompleted(AchievementId.VisitedSettings)
+	end, {})
 	local settingsByGroup: { SettingsGroup } = useMemo(function()
 		local settings = Sift.Dictionary.values(defaultSettings)
 

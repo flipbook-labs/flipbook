@@ -5,6 +5,8 @@ local React = require("@pkg/React")
 local ReactSignals = require("@pkg/ReactCharm")
 
 local AboutView = require("@root/About/AboutView")
+local AchievementId = require("@root/Wayfinding/AchievementId")
+local AchievementsStore = require("@root/Wayfinding/AchievementsStore")
 local EmbedIntoExperienceDialog = require("@root/Embedding/EmbedIntoExperienceDialog")
 local FeedbackDialog = require("@root/Feedback/FeedbackDialog")
 local FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
@@ -78,6 +80,7 @@ local function Topbar(props: TopbarProps)
 	local hasBadges = props.showDevBadge or props.showBetaBadge or props.showInternalBadge
 
 	local onColorModeChanged = useCallback(function(itemId: ItemId)
+		AchievementsStore.get().markCompleted(AchievementId.SwitchedTheme)
 		userSettingsStore.setStorage(function(currentValue)
 			return Object.assign({}, currentValue, {
 				colorMode = itemId,
@@ -86,6 +89,7 @@ local function Topbar(props: TopbarProps)
 	end, { userSettingsStore.setStorage })
 
 	local onThemeNameChanged = useCallback(function(itemId: ItemId)
+		AchievementsStore.get().markCompleted(AchievementId.SwitchedTheme)
 		userSettingsStore.setStorage(function(currentValue)
 			return Object.assign({}, currentValue, {
 				themeName = itemId,
@@ -406,6 +410,14 @@ local function Topbar(props: TopbarProps)
 				anchorRef = helpButtonRef,
 				isOpen = isHelpMenuOpen,
 				items = {
+					{
+						id = "GettingStarted",
+						text = "Getting Started checklist",
+						onActivated = function()
+							AchievementsStore.get().showChecklist()
+							setIsHelpMenuOpen(false)
+						end,
+					},
 					{
 						id = "About",
 						text = "About",
