@@ -18,11 +18,13 @@ local test = JestGlobals.test
 type AppMode = FlipbookRuntime.AppMode
 type Pluginlike = FlipbookRuntime.Pluginlike
 
+local ALLOW_LABEL = "Share usage data"
+local DECLINE_LABEL = "No thanks"
 local SAVE_ERROR = "Flipbook couldn't save your choice. Try again."
 
 -- Required in beforeEach, after requestAsync and Foundation are mocked.
 local FlipbookStoreContext: typeof(require("@root/FlipbookStore/FlipbookStoreContext"))
-local TelemetryConsentDialog: typeof(require("./TelemetryConsentDialog"))
+local TelemetryConsentBanner: typeof(require("./TelemetryConsentBanner"))
 local createFlipbookStore: typeof(require("@root/FlipbookStore/createFlipbookStore"))
 
 local foundation = createFoundationStub()
@@ -47,7 +49,7 @@ beforeEach(function()
 	end)
 
 	FlipbookStoreContext = require("@root/FlipbookStore/FlipbookStoreContext")
-	TelemetryConsentDialog = require("./TelemetryConsentDialog")
+	TelemetryConsentBanner = require("./TelemetryConsentBanner")
 	createFlipbookStore = require("@root/FlipbookStore/createFlipbookStore")
 
 	settings = {}
@@ -73,7 +75,7 @@ afterEach(function()
 	end)
 end)
 
-local function renderDialog(mode: AppMode?)
+local function renderBanner(mode: AppMode?)
 	local store = createFlipbookStore({
 		mode = mode or AppMode.PluginWidget,
 		plugin = plugin,
@@ -83,19 +85,19 @@ local function renderDialog(mode: AppMode?)
 		root:render(React.createElement(FlipbookStoreContext.Provider, {
 			store = store,
 		}, {
-			Dialog = React.createElement(TelemetryConsentDialog),
+			Banner = React.createElement(TelemetryConsentBanner),
 		}))
 	end)
 
 	return store.telemetry
 end
 
-local function isDialogOpen(): boolean
-	return #foundation.getMountedProps("Dialog.Root") > 0
+local function isBannerShown(): boolean
+	return #foundation.getMountedProps("Button") > 0
 end
 
 local function isSaveErrorShown(): boolean
-	for _, props in foundation.getMountedProps("Dialog.Text") do
+	for _, props in foundation.getMountedProps("Text") do
 		if props.Text == SAVE_ERROR then
 			return true
 		end
@@ -103,40 +105,36 @@ local function isSaveErrorShown(): boolean
 	return false
 end
 
-local function setChecked(isChecked: boolean)
-	act(function()
-		foundation.getMountedProps("Checkbox")[1].onActivated(isChecked)
-	end)
+local function pressButton(label: string)
+	for _, props in foundation.getMountedProps("Button") do
+		if props.text == label then
+			act(function()
+				props.onActivated()
+			end)
+			return
+		end
+	end
+	error(`Button "{label}" is not mounted`)
 end
 
-local function pressDone()
-	act(function()
-		foundation.getMountedProps("Dialog.Actions")[1].actions[1].onActivated()
-	end)
-end
+test("shows a non-blocking banner without a modal dialog when no choice is saved", function()
+	local telemetry = renderBanner()
 
-local function dismiss()
-	act(function()
-		foundation.getMountedProps("Dialog.Root")[1].onClose()
-	end)
-end
-
-test("asks with the box unchecked when no choice is saved", function()
-	renderDialog()
-
-	expect(isDialogOpen()).toBe(true)
-	expect(foundation.getMountedProps("Checkbox")[1].isChecked).toBe(false)
+	expect(isBannerShown()).toBe(true)
+	expect(#foundation.getMountedProps("Dialog.Root")).toBe(0)
+	expect(telemetry.getConsent()).toBe(ConsentState.Unknown)
+	expect(mockSentEvents).toEqual({})
 end)
 
-test("waits for consent to load before asking", function()
+test("waits for consent to load before showing the banner", function()
 	local loading: thread?
 	plugin.GetSetting = function()
 		loading = coroutine.running()
 		return coroutine.yield()
 	end
 
-	renderDialog()
-	expect(isDialogOpen()).toBe(false)
+	renderBanner()
+	expect(isBannerShown()).toBe(false)
 
 	plugin.GetSetting = function()
 		return nil
@@ -145,81 +143,85 @@ test("waits for consent to load before asking", function()
 		assert(loading, "consent did not start loading")
 		task.spawn(loading, nil)
 	end)
-	expect(isDialogOpen()).toBe(true)
+	expect(isBannerShown()).toBe(true)
 end)
 
-test("shares usage data once the box is checked and Done is pressed", function()
-	local telemetry = renderDialog()
+test("shares usage data once the user explicitly opts in", function()
+	local telemetry = renderBanner()
 
-	setChecked(true)
-	expect(telemetry.getConsent()).toBe(ConsentState.Unknown)
+	pressButton(ALLOW_LABEL)
 
-	pressDone()
 	expect(telemetry.getConsent()).toBe(ConsentState.Granted)
 	expect(mockSentEvents).toEqual({ "TelemetryOptedIn" })
-	expect(isDialogOpen()).toBe(false)
+	expect(isBannerShown()).toBe(false)
 end)
 
-test("declines when Done is pressed with the box unchecked", function()
-	local telemetry = renderDialog()
+test("declines without sending events when the user chooses No thanks", function()
+	local telemetry = renderBanner()
 
-	pressDone()
+	pressButton(DECLINE_LABEL)
 
 	expect(telemetry.getConsent()).toBe(ConsentState.Denied)
 	expect(mockSentEvents).toEqual({})
-	expect(isDialogOpen()).toBe(false)
-end)
-
-test("declines when dismissed with the box unchecked", function()
-	local telemetry = renderDialog()
-
-	dismiss()
-
-	expect(telemetry.getConsent()).toBe(ConsentState.Denied)
-	expect(mockSentEvents).toEqual({})
-	expect(isDialogOpen()).toBe(false)
+	expect(isBannerShown()).toBe(false)
 end)
 
 test("doesn't ask again after a choice is saved", function()
-	renderDialog()
-	pressDone()
+	renderBanner()
+	pressButton(DECLINE_LABEL)
 	act(function()
 		root:unmount()
 	end)
 
 	root = ReactRoblox.createRoot(Instance.new("Folder"))
-	local telemetry = renderDialog()
+	local telemetry = renderBanner()
 
 	expect(telemetry.getConsent()).toBe(ConsentState.Denied)
-	expect(isDialogOpen()).toBe(false)
+	expect(isBannerShown()).toBe(false)
 end)
 
 test("doesn't ask in embedded clients", function()
-	renderDialog(AppMode.EmbeddedClient)
+	renderBanner(AppMode.EmbeddedClient)
 
-	expect(isDialogOpen()).toBe(false)
+	expect(isBannerShown()).toBe(false)
 end)
 
-for _, isChecked in { true, false } do
-	test(
-		`stays open with an error when saving fails with the box {if isChecked then "checked" else "unchecked"}`,
-		function()
-			local telemetry = renderDialog()
-			setChecked(isChecked)
+type SaveFailureCase = {
+	label: string,
+	expectedConsent: Telemetry.ConsentState,
+	expectedEvents: { string },
+}
 
-			canSave = false
-			pressDone()
+local SAVE_FAILURE_CASES: { SaveFailureCase } = {
+	{
+		label = ALLOW_LABEL,
+		expectedConsent = ConsentState.Granted,
+		expectedEvents = { "TelemetryOptedIn" },
+	},
+	{
+		label = DECLINE_LABEL,
+		expectedConsent = ConsentState.Denied,
+		expectedEvents = {},
+	},
+}
 
-			expect(isDialogOpen()).toBe(true)
-			expect(isSaveErrorShown()).toBe(true)
-			expect(telemetry.getConsent()).never.toBe(ConsentState.Granted)
-			expect(mockSentEvents).toEqual({})
+for _, case in SAVE_FAILURE_CASES do
+	test(`stays visible with an error when saving fails after pressing {case.label}`, function()
+		local telemetry = renderBanner()
 
-			canSave = true
-			pressDone()
+		canSave = false
+		pressButton(case.label)
 
-			expect(isDialogOpen()).toBe(false)
-			expect(telemetry.getConsent()).toBe(if isChecked then ConsentState.Granted else ConsentState.Denied)
-		end
-	)
+		expect(isBannerShown()).toBe(true)
+		expect(isSaveErrorShown()).toBe(true)
+		expect(telemetry.getConsent()).never.toBe(ConsentState.Granted)
+		expect(mockSentEvents).toEqual({})
+
+		canSave = true
+		pressButton(case.label)
+
+		expect(isBannerShown()).toBe(false)
+		expect(telemetry.getConsent()).toBe(case.expectedConsent)
+		expect(mockSentEvents).toEqual(case.expectedEvents)
+	end)
 end
