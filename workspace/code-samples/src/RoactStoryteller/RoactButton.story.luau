@@ -1,9 +1,9 @@
+local Flipbook = require("@pkg/Flipbook")
 local Roact = require("@pkg/Roact")
-local Storyteller = require("@pkg/Storyteller")
 
 local RoactButton = require("./RoactButton")
 
-local story: Storyteller.Story<unknown> = {
+return Flipbook.story({
 	story = function()
 		return Roact.createElement(RoactButton, {
 			text = "Click Me",
@@ -12,6 +12,4 @@ local story: Storyteller.Story<unknown> = {
 			end,
 		})
 	end,
-}
-
-return story
+})

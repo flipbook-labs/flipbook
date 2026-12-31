@@ -82,6 +82,6 @@ jobs:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
 
       - name: Deploy smoketest plugin to Creator Store
-        run: lute run publish-plugin --smoketest
+        run: lute run publish plugin --smoketest
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}

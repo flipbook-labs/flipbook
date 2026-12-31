@@ -1,4 +1,4 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@pkg/Flipbook")
 
 local labels: { [number]: string } = {
 	[500] = "Mobile",
@@ -7,14 +7,10 @@ local labels: { [number]: string } = {
 }
 
 local controls = {
-	windowSize = Storyteller.createSelectControl({ 500, 1000, 1500 }, {
+	windowSize = Flipbook.select({ 500, 1000, 1500 }, {
 		default = 500,
 		tostring = function(value)
-			if type(value) == "number" then
-				return labels[value] or tostring(value)
-			end
-
-			return tostring(value)
+			return labels[value] or tostring(value)
 		end,
 	}),
 }

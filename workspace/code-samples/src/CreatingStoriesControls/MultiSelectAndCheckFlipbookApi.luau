@@ -1,10 +1,10 @@
-local Storyteller = require("@pkg/Storyteller")
+local Flipbook = require("@pkg/Flipbook")
 
 local controls = {
-	tags = Storyteller.createMultiSelectControl({ "New", "Featured", "Sale" }, {
+	tags = Flipbook.multiSelect({ "New", "Featured", "Sale" }, {
 		default = { "New" },
 	}),
-	options = Storyteller.createCheckControl({ "Bold", "Italic", "Underline" }),
+	options = Flipbook.check({ "Bold", "Italic", "Underline" }),
 }
 
 local story = {

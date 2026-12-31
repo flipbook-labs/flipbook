@@ -1,6 +1,6 @@
 --[[
 	The Creator Store assets that Flipbook's plugin builds are published to.
-	`lute run publish-plugin` and `lute run rollback` read them from here.
+	`lute run publish plugin` and `lute run rollback` read them from here.
 
 	Prod is the public plugin. Dev is the development plugin, which the dev and
 	beta channels both publish to, so nightly builds from `main` land there.

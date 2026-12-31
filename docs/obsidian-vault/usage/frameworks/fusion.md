@@ -7,7 +7,7 @@ linter-yaml-title-alias: Fusion
 
 [Fusion](https://elttob.uk/Fusion/0.3/) is a reactive UI library created and maintained by Daniel P H Fox. Flipbook supports Fusion via the `packages` object. Pass in your installation of Fusion to your Storybook and all stories will be rendered with it.
 
-The Storybook and Story below are each shown in two forms, **Default** and **Storyteller**. See [Frameworks](./index.md) for what sets them apart.
+The Storybook and Story below are each shown in two forms, **Default** and **Typed**. See [Frameworks](./index.md) for what sets them apart.
 
 ## Storybook
 
@@ -17,7 +17,7 @@ The Storybook and Story below are each shown in two forms, **Default** and **Sto
 workspace/code-samples/src/Fusion/Fusion.storybook.luau
 ```
 
-### Storyteller
+### Typed
 
 ```code-sample
 workspace/code-samples/src/FusionStoryteller/Fusion.storybook.luau
@@ -37,7 +37,7 @@ workspace/code-samples/src/Fusion/FusionButton.luau
 workspace/code-samples/src/Fusion/FusionButton.story.luau
 ```
 
-### Storyteller
+### Typed
 
 ```code-sample
 workspace/code-samples/src/FusionStoryteller/FusionButton.story.luau

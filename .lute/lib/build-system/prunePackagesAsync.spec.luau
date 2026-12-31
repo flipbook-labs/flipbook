@@ -160,4 +160,20 @@ test.suite("prunePackagesAsync", function(suite)
 			true
 		)
 	end)
+
+	suite:case("removes a workspace linker whose member was pruned and keeps one whose member stays", function(assert)
+		local root = writeTree({
+			["Plugin.plugin.luau"] = "local Kept = require(script.Parent.Packages.Kept)\n",
+			["Packages/Kept.lua"] = 'return require(script.Parent.Parent.workspace["kept-member"])\n',
+			["Packages/Pruned.lua"] = 'return require(script.Parent.Parent.workspace["pruned-member"])\n',
+			["Packages/_Index/.keep"] = "",
+			["RobloxPackages/_Index/.keep"] = "",
+			["workspace/kept-member/init.luau"] = "return {}\n",
+		})
+
+		prune(root)
+
+		assert.eq(fs.exists(path.join(root, "Packages/Kept.lua")), true)
+		assert.eq(fs.exists(path.join(root, "Packages/Pruned.lua")), false)
+	end)
 end)

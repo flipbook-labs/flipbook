@@ -11,6 +11,9 @@
     "flipbook-agents": {
       "$path": "flipbook-agents"
     },
+    "flipbook-api": {
+      "$path": "flipbook-api/src"
+    },
     "flipbook-core": {
       "$path": "flipbook-core"
     },
