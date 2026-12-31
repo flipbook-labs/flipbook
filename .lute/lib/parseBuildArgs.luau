@@ -3,7 +3,7 @@ local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 local types = require("@scripts/lib/build-system/types")
 
 export type BuildArgs = {
-	subcommand: "plugin" | "workspace" | "storybook" | "package",
+	subcommand: "plugin" | "workspace" | "storybook" | "api",
 	channel: types.Channel,
 	target: types.Target,
 	output: string,
@@ -62,7 +62,7 @@ local function parseBuildArgs(argv: { string }, defaultOutput: string): BuildArg
 	addBuildOptions(args:subcommand("storybook", {
 		help = "Build the place that hosts Flipbook's own Stories",
 	}))
-	addBuildOptions(args:subcommand("package", {
+	addBuildOptions(args:subcommand("api", {
 		help = "Build the Flipbook companion package into workspace/flipbook-api/dist and verify the Wally archive",
 	}))
 
@@ -108,7 +108,7 @@ local function parseBuildArgs(argv: { string }, defaultOutput: string): BuildArg
 	-- The checks above narrow each value to its union, which the type
 	-- checker can't follow through string comparisons.
 	return {
-		subcommand = (selected or "plugin") :: "plugin" | "workspace" | "storybook" | "package",
+		subcommand = (selected or "plugin") :: "plugin" | "workspace" | "storybook" | "api",
 		channel = channel :: types.Channel,
 		target = target :: types.Target,
 		output = getOption("output") or defaultOutput,

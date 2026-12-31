@@ -1,26 +1,25 @@
 local ControlType = require("@self/ControlType")
-local createBooleanControl = require("@self/controls/boolean")
-local createCheckControl = require("@self/controls/check")
-local createColorControl = require("@self/controls/color")
-local createDateControl = require("@self/controls/date")
-local createMultiSelectControl = require("@self/controls/multiSelect")
-local createNumberControl = require("@self/controls/number")
-local createObjectControl = require("@self/controls/object")
-local createRadioControl = require("@self/controls/radio")
-local createSelectControl = require("@self/controls/select")
-local createSliderControl = require("@self/controls/slider")
-local createStringControl = require("@self/controls/string")
+local createBooleanControl = require("@self/controls/createBooleanControl")
+local createCheckControl = require("@self/controls/createCheckControl")
+local createColorControl = require("@self/controls/createColorControl")
+local createDateControl = require("@self/controls/createDateControl")
+local createMultiSelectControl = require("@self/controls/createMultiSelectControl")
+local createNumberControl = require("@self/controls/createNumberControl")
+local createObjectControl = require("@self/controls/createObjectControl")
+local createRadioControl = require("@self/controls/createRadioControl")
+local createSelectControl = require("@self/controls/createSelectControl")
+local createSliderControl = require("@self/controls/createSliderControl")
+local createStringControl = require("@self/controls/createStringControl")
 local story = require("@self/story")
 local storyGroup = require("@self/storyGroup")
 local storybook = require("@self/storybook")
 local types = require("@self/types")
 
 --[[
-	`wally-package-types` (which generates type re-exports for Wally consumers)
-	strips a generic's default type argument unless that default type is also
-	exported from the package root. Exporting these two aliases keeps
-	unparameterized references like `Flipbook.StoryProps` and
-	`Flipbook.CheckControl` working in Wally consumers.
+	Export these two aliases so unparameterized references like `CheckControl`
+	and `StoryProps` keep working for Wally consumers. `wally-package-types`,
+	which generates Wally's type re-exports, strips a generic's default type
+	argument unless that default type is also exported from the package root.
 ]]
 export type DefaultListControlItem = types.DefaultListControlItem
 export type DefaultStoryControls = types.DefaultStoryControls

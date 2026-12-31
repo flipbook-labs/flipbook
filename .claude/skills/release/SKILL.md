@@ -23,7 +23,7 @@ The `beta` channel publishes to the dev asset on purpose. Nightly builds from `m
 
 The smoketest has its own asset, `smoketest`, selected by the `--smoketest` flag rather than by channel. `strict.yml` builds a prod plugin on a secretless runner, then publishes it to the smoketest asset from the gated job. A smoketest failure means the Creator Store rejected the build or the asset is misconfigured. It does not mean the tests failed.
 
-`lute run publish-plugin` only uploads a built `.rbxm`, so each publish job builds or downloads `Flipbook.rbxm` first. The Open Cloud Assets API rejects plugin uploads made with an API key, so the script uploads through a Luau Execution task that calls `AssetService:CreateAssetVersionAsync`. That task is `.lute/tasks/publish-plugin.luau`.
+`lute run publish plugin` only uploads a built `.rbxm`, so each publish job builds or downloads `Flipbook.rbxm` first. The Open Cloud Assets API rejects plugin uploads made with an API key, so the script uploads through a Luau Execution task that calls `AssetService:CreateAssetVersionAsync`. That task is `.lute/tasks/publish-plugin.luau`.
 
 ## Environments and secrets
 

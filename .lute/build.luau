@@ -167,7 +167,7 @@ if subcommand == "storybook" then
 	return
 end
 
-if subcommand == "package" then
+if subcommand == "api" then
 	buildPackageAsync(channel)
 	return
 end
