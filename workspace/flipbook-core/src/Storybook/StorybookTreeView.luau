@@ -219,6 +219,8 @@ local function StorybookTreeView(props: Props)
 			if not table.find(instances, instance) then
 				node.parentTo(nil)
 				nodesByInstance.current[instance] = nil
+				storybookByNodeId.current[node.id] = nil
+				unavailableStorybookByNodeId.current[node.id] = nil
 
 				local stopWatching = stopWatchingByInstance.current[instance]
 				if stopWatching then
@@ -235,6 +237,8 @@ local function StorybookTreeView(props: Props)
 				stopWatching()
 			end
 			table.clear(stopWatchingByInstance.current)
+			table.clear(storybookByNodeId.current)
+			table.clear(unavailableStorybookByNodeId.current)
 		end
 	end, {})
 
